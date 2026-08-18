@@ -19,7 +19,7 @@
 | J01 推荐触达 | MP-REFERRAL-01 → MP-REFERRAL-02 | createInvitation；四种 share channel | 分享动作写 share_event_id、channel、invitation_id |
 | J02 权益理解 | MP-BENEFITS-01、MP-REFERRAL-01、MP-REFERRAL-03 | getBenefits、getReferralRules | 奖励、时效、适用条件和未知项可理解 |
 | J03 身份校核与绑定 | MP-REFERRAL-03 → PC-STORE-01 → PC-EXCEPTION-01 | checkReferralEligibility、bindReferral、submitBindingReview | 重复/保护期/已有会员/权限拒绝分支可解释 |
-| J04 到店测听 | MP-SERVICE-01、MP-STORES-01 → MP-STORE-DETAIL-01、MP-REFERRAL-04 | getStores、getStoreDetail、ingestBusinessEvent | 仅保留现有预约入口；本期无新增预约链 |
+| J04 到店测听 | MP-SERVICE-01、MP-HEARING-TEST-01、MP-STORES-01 → MP-STORE-DETAIL-01、MP-REFERRAL-04 | getStores、getStoreDetail、ingestBusinessEvent | 保留听力测试；服务诉求引导门店/400，本期无预约链 |
 | J05 购机/退机与结算 | MP-REFERRAL-04 → MP-POINTS-01 → PC-REWARDS-01 / PC-EXCEPTION-01 | getReferralProgress、getPointsAccounts、getRewardReconciliation | REWARDED / CLAWED_BACK 产生可审计流水 |
 | J06 会员积分与权益 | MP-BENEFITS-01 → MP-POINTS-01 → MP-MALL-01 → MP-MALL-PRODUCT-01 → MP-MALL-ADDRESS-01 → MP-MALL-CONFIRM-01 | getPointsAccounts、getMallCatalog、getMallProduct、getAddresses、upsertAddress、createRedemption | 兑换只扣可用积分；余额和订单同步变化 |
 | J07 售后服务与提醒 | MP-HOME-01、MP-SERVICE-01、MP-PRODUCTS-01 → MP-PRODUCT-DETAIL-01、MP-STORES-01 → MP-STORE-DETAIL-01 | getServiceSummary、getProducts、getProductDetail、getStores、getStoreDetail | 产品/门店现有能力保留；失败时联系门店 |
@@ -39,14 +39,14 @@
 | Gate | 通过条件 | 当前状态 |
 |---|---|---|
 | G0 范围 | Phase 1 不新增预约流程、不做家庭协同；现有产品/门店/商城保留 | PROTOTYPE_READY |
-| G1 设计 | 27 个 Phase 1/Conditional Canonical Screen 均关联 Persona/Journey/Scenario/Use Case/Criteria/状态 | 自动验证 |
-| G2 可点击链 | 18 个小程序页面、10 个 PC 页面/视图；所有主入口和后台 8 个导航均可达 | 浏览器验证 |
+| G1 设计 | 28 个 Phase 1/Conditional Canonical Screen 均关联 Persona/Journey/Scenario/Use Case/Criteria/状态 | 自动验证 |
+| G2 可点击链 | 19 个小程序页面、10 个 PC 页面/视图；所有主入口和后台 8 个导航均可达 | 浏览器验证 |
 | G3 数据与接口 | 34 个 operation、Demo Store 5 个 operational actor、L1–L4 等级、产品/门店/商城/组织/积分共享状态 | 契约验证；真实接口待 IT |
 | G4 安全与联调 | 鉴权、组织权限、PII、幂等、错误码、审计、真实 SoT、SLA、样例报文通过 | PENDING_INTEGRATION |
 | G5 Pilot | 王阿姨端到端、门店补绑、总部对账、退机扣回、商城兑换在 Pilot 数据上通过 | PENDING_INTEGRATION |
 
 ## 明确排除
 
-- 不设计新的服务项目、日期、时段、确认、改期或取消预约链；仅保留现有入口说明。
+- 不设计新的服务项目、日期、时段、确认、改期或取消预约链；相关诉求引导门店或 400。
 - 家庭协同不进入本期。
 - PC 仅为可交互演示；生产规则发布、真实下载、真实消息触达和自动处置均需后端及权限支持。

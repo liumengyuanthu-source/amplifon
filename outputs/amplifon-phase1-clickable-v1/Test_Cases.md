@@ -8,17 +8,20 @@
 |---|---|---|---|
 | UI-001 | 390×844 打开首页 | ZIP 视觉结构完整，无水平滚动 | PASS_PROTOTYPE |
 | UI-002 | 1440×900 打开总部看板 | PC 后台布局与 ZIP 视觉语言一致 | PASS_PROTOTYPE |
-| NAV-001 | 首页点击服务 | 进入 MP-SERVICE-01 | PASS_PROTOTYPE |
+| NAV-001 | 滚动首页并点击固定 Header/底栏 | Header 与五入口底栏保持固定，主 CTA 不被遮挡，进入目标页面 | PASS_PROTOTYPE |
 | NAV-002 | 任意底栏点击会员码 | 进入 MP-MEMBER-CODE-01 | PASS_PROTOTYPE |
 | NAV-003 | 任意底栏点击权益/我的/首页 | 进入对应 Canonical 页面 | PASS_PROTOTYPE |
 | SVC-001 | 首页点击查看详情 | 进入服务页 | PASS_PROTOTYPE |
-| SVC-002 | 点击现有预约或改期入口 | 保留现有入口并提示沿用当前能力；不进入新预约开发链 | PASS_PROTOTYPE |
+| SVC-002 | 点击预约、改期或其他不在本期的服务诉求 | 提供“查看门店”或“拨打400”，不进入新预约开发链 | PASS_PROTOTYPE |
 | SVC-003 | 点击听力档案 | 显示 mock 成功/错误状态 | PASS_PROTOTYPE |
 | BEN-001 | 点击去推荐 | 进入推荐有礼 | PASS_PROTOTYPE |
 | BEN-002 | 点击积分商城 | 进入现有积分商城列表，可继续查看商品、地址与确认兑换演示 | PASS_PROTOTYPE |
 | BEN-003 | 点击尚未纳入本期的权益核销 | 显示清晰边界与现有客服/门店兜底，不伪造新交易能力 | PASS_PROTOTYPE |
 | CODE-001 | 点击会员码 | 执行 refreshMemberCode mock 并显示成功态 | PASS_PROTOTYPE |
 | CODE-002 | `?state=expired` | 显示失效状态与刷新/返回路径 | PASS_PROTOTYPE |
+| CODE-003 | 进入会员码后点击返回 | 返回首页，不形成死路 | PASS_PROTOTYPE |
+| HOME-CARE-001 | 点击“建议本月做一次清洁保养” | 进入寻找门店，不出现预约 CTA | PASS_PROTOTYPE |
+| HOTLINE-001 | 任意小程序页点击右侧 400 悬浮按钮 | 显示 400 联系确认与拨号动作 | PASS_PROTOTYPE |
 | REF-001 | 首页点击生成邀请海报 | mock 成功后进入 MP-REFERRAL-02 | PASS_PROTOTYPE |
 | REF-002 | 推荐页点击复制邀请码/活动规则 | 显示对应 mock 结果 | PASS_PROTOTYPE |
 | REF-003 | 海报页分享/保存 | 显示独立成功反馈 | PASS_PROTOTYPE |
@@ -29,18 +32,21 @@
 | REF-008 | 依次点击微信好友、朋友圈海报、保存相册、复制邀请码 | 四种动作均生成独立埋点，保存 channel、displayName、inviteCode 与事件时间 | PASS_PROTOTYPE |
 | REF-009 | 查看邀请人姓名 | 前台显示微信昵称“爱听戏的王阿姨”；会员实名仍为“王秀兰”并按场景掩码，二者不互相覆盖 | PASS_PROTOTYPE |
 | REF-010 | 推进王阿姨完整链路 | CREATED→SHARED→VIEWED→AUTHORIZED→BOUND→ARRIVED→TESTED→PURCHASED→REWARDED 可连续演示 | PASS_PROTOTYPE |
+| REF-011 | 在邀请进度页点击提醒好友 | 显示提醒已发送的模拟反馈，并记录提醒事件 | PASS_PROTOTYPE |
 | POINT-001 | 点击积分摘要 | 进入积分明细页 | PASS_PROTOTYPE |
 | POINT-002 | 完成测听、购机、奖励到账与退机扣回 | 1260→38760；扣回购机奖励后为 8760，流水与 PC 统计同步 | PASS_PROTOTYPE |
 | EXIST-001 | 点击“我的产品” | 进入现有产品列表，显示产品编号/状态/服务信息示例 | PASS_PROTOTYPE |
 | EXIST-002 | 点击“寻找门店” | 进入现有门店列表，显示门店、城市、电话、距离与营业信息示例 | PASS_PROTOTYPE |
 | EXIST-003 | 产品列表点击产品 | 进入 MP-PRODUCT-DETAIL-01，显示脱敏序列号、保修和验配门店待确认字段 | PASS_PROTOTYPE |
-| EXIST-004 | 门店列表点击门店 | 进入 MP-STORE-DETAIL-01，电话、导航、选店和现有预约入口说明可操作 | PASS_PROTOTYPE |
+| EXIST-004 | 门店列表点击门店 | 进入 MP-STORE-DETAIL-01，电话、导航、选店与联系门店可操作，不出现新预约链 | PASS_PROTOTYPE |
 | MALL-001 | 从权益/我的进入积分商城 | 进入现有商城首页并显示积分余额与商品列表 | PASS_PROTOTYPE |
 | MALL-002 | 选择商品 | 进入商品详情并可选择数量 | PASS_PROTOTYPE |
 | MALL-003 | 确认地址 | 进入地址确认页并保留收件人掩码 | PASS_PROTOTYPE |
 | MALL-004 | 确认兑换 | 王阿姨可用积分 1,260→60，生成演示订单及 `MALL_REDEMPTION` 流水；真实事务仍待联调 | PASS_PROTOTYPE |
-| MY-001 | 查看“我的” | 显示微信昵称、会员等级、我的产品、寻找门店；不出现家庭协同入口 | PASS_PROTOTYPE |
+| MY-001 | 查看“我的” | 显示微信昵称、会员等级、订单五状态及产品/门店/听力/权益/商城/积分/优惠券/个人信息/协议入口；不出现家庭协同 | PASS_PROTOTYPE |
 | MY-002 | 点击订单/帮助/电话 | 显示信息或门店联系兜底 | PASS_PROTOTYPE |
+| MY-003 | 逐项点击个人中心 13 个模块 | 已有链进入对应页；待真实接口能力显示边界或门店/400 兜底，无死链 | PASS_PROTOTYPE |
+| HEARING-001 | 完成听力测试三步问答 | 显示规则演示结果，可返回或寻找门店；不把演示结果写作诊断 | PASS_PROTOTYPE |
 | STATE-001 | `?state=loading` | 显示加载态并可取消 | PASS_PROTOTYPE |
 | STATE-002 | `?state=empty/error/permission-denied` | 显示对应文案与下一步 | PASS_PROTOTYPE |
 | PC-001 | 总部打开看板 | 初始范围为 GLOBAL | PASS_PROTOTYPE |
@@ -93,6 +99,9 @@
 | INT-028 | 复聪大使迁移 | 历史 ID、目标会员、权益快照、冲突、回滚与审计可追溯 | PENDING_INTEGRATION |
 | INT-029 | 积分与奖励对账 | CRM/YS/SCRM 的 relation/source event/txn/rule/balance 可串联且差异可复核 | PENDING_INTEGRATION |
 | INT-030 | 规则版本 | 生效、审批、回滚、历史重算与灰度规则由后端校验并留审计 | PENDING_INTEGRATION |
+| INT-031 | 听力测试题库与结果 | 题库版本、选项、评分规则、同意/隐私、结果保存与听力档案映射逐项确认 | PENDING_INTEGRATION |
+| INT-032 | 全局 400 与门店联系策略 | 400 号码、服务时间、拨号权限、门店号码、不可用兜底和埋点口径确认 | PENDING_INTEGRATION |
+| INT-033 | 个人中心现有能力 | 订单、优惠券、我的预约、听力档案与账户资料的接口、字段、权限和空/错状态逐项对账 | PENDING_INTEGRATION |
 
 ## C. 退出标准
 

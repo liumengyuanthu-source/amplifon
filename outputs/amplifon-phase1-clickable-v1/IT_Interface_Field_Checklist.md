@@ -90,15 +90,29 @@
 
 建议接口：`GET /mall/catalog`、`GET /mall/products/{sku_id}`、`GET/POST /member/addresses`、`POST /mall/redemptions`。若仍由现有小程序/第三方直接承接，只需提供跳转方式与返回边界。
 
-### 3.6 现有预约入口
+### 3.6 门店/400 服务兜底与个人中心现有能力
 
 | 建议字段 | 状态 | IT需要提供 |
 |---|---|---|
-| `existing_appointment_url/path` | `TO_MAP` | 现有页面路径或跳转协议 |
-| `appointment_entry_enabled` | `CONFIG` | 入口开关和不可用文案 |
-| `appt_id/status` | `EXISTING_CONFIRMED` | 如现有“我的预约”需展示摘要，提供只读样例 |
+| `national_hotline_display/dialable` | `TO_MAP/CONFIG` | 400 展示号、拨打号、服务时间和不可用兜底 |
+| `store_contact_policy` | `CONFIG` | 服务诉求进入门店列表、门店详情或直接拨号的规则 |
+| `order_status/count` | `UI_OBSERVED/TO_MAP` | 待支付/待发货/待收货/已完成/售后接口和枚举 |
+| `coupon_count/status` | `UI_OBSERVED/TO_MAP` | 优惠券接口、有效期、空态与错误码 |
+| `appt_id/status` | `UI_OBSERVED/TO_MAP` | 个人中心如需只读展示历史“我的预约”，提供脱敏样例与既有跳转；不新增预约链 |
 
-新的预约、排班、改期、取消和预约后台为 `OUT_OF_SCOPE`；本清单不要求其新接口。
+新的预约、排班、改期、取消和预约后台为 `OUT_OF_SCOPE`；服务诉求统一引导门店或 400，本清单不要求预约新接口。
+
+### 3.7 听力测试与听力档案
+
+| 建议字段 | 当前判断 | IT需要提供 |
+|---|---|---|
+| `questionnaire_id/version`、`question_id`、`option_code` | `UI_OBSERVED/TO_MAP` | 现有题库、版本、生效范围与多语言规则 |
+| `assessment_id`、`member_id`、`completed_at` | `TO_MAP` | 结果主键、身份映射、保存/撤回规则 |
+| `score/result_code/result_display` | `TO_MAP/DERIVED` | 评分公式、展示文案与非诊断免责声明 |
+| `consent_version`、`consented_at` | `TO_MAP` | 同意文本、隐私保留期与听力健康数据权限 |
+| `hearing_record_id` | `TO_MAP` | 测试结果与“听力档案”的映射、可见范围和更新 SLA |
+
+建议接口：`GET /hearing-assessments/questionnaire`、`POST /hearing-assessments`、`GET /member/hearing-records`。如果现有能力由 H5/第三方承接，请提供既有跳转协议、回跳地址、身份透传和结果回写边界。
 
 ## 4. 转介绍新增接口与字段
 

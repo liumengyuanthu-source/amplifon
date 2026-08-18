@@ -4,9 +4,9 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const mobilePages = ['home', 'service', 'benefits', 'code', 'r1', 'r2', 'r3', 'r4', 'points', 'me', 'products', 'product-detail', 'stores', 'store-detail', 'mall', 'mall-product', 'mall-address', 'mall-confirm'];
+const mobilePages = ['home', 'service', 'hearing-test', 'benefits', 'code', 'r1', 'r2', 'r3', 'r4', 'points', 'me', 'products', 'product-detail', 'stores', 'store-detail', 'mall', 'mall-product', 'mall-address', 'mall-confirm'];
 const requiredRoutes = ['首页', '服务', '会员码', '权益', '我的'];
-const requiredActions = ['查看详情', '生成邀请海报', '生成我的邀请海报', '去推荐', '立即预约', '改期', '我的产品', '寻找门店', '积分商城', '接受邀请', '我的邀请进度', '积分明细', '听力档案', '联系验配师', '一键拨打门店电话', '复制邀请码', '活动规则', '先逛逛', '提醒好友'];
+const requiredActions = ['查看详情', '生成邀请海报', '生成我的邀请海报', '去推荐', '立即预约', '改期', '我的产品', '寻找门店', '积分商城', '接受邀请', '我的邀请进度', '积分明细', '听力档案', '听力测试', '联系验配师', '一键拨打门店电话', '复制邀请码', '活动规则', '先逛逛', '提醒好友'];
 const requiredStates = ['default', 'loading', 'empty', 'error', 'permission-denied', 'expired', 'duplicate-binding', 'success'];
 const failures = [];
 const expect = (condition, message) => { if (!condition) failures.push(message); };
@@ -31,7 +31,7 @@ if (runtimeSource) {
   for (const label of requiredRoutes) expect(Boolean(config?.nav?.[label]), `navigation missing ${label}`);
   for (const label of requiredActions) expect(Boolean(config?.actions?.[label]), `action missing ${label}`);
   for (const state of requiredStates) expect(config?.states?.includes(state), `state catalog missing ${state}`);
-  expect(config?.actions?.['立即预约']?.kind === 'info', 'existing appointment entry must be retained without building a new flow');
+  expect(config?.actions?.['立即预约']?.kind === 'store-support', 'appointment request must use the store/400 fallback without building a new flow');
   expect(config?.actions?.['积分商城']?.kind === 'route', 'existing points mall must be reachable');
   expect(!config?.actions?.['家人授权'], 'family collaboration must not appear in Phase 1 actions');
   expect(config?.phase2Fallback === '联系门店', 'Phase 2 boundary must offer 联系门店 fallback');

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
-const validators = ['validate-source-mapping.mjs','validate-contracts.mjs','validate-mobile-runtime.mjs','validate-pc-runtime.mjs','validate-delivery-package.mjs','validate-phase1-corrected-scope.mjs','validate-referral-simulation.mjs','validate-it-checklist.mjs'];
+const validators = ['validate-source-mapping.mjs','validate-contracts.mjs','validate-mobile-runtime.mjs','validate-pc-runtime.mjs','validate-delivery-package.mjs','validate-phase1-corrected-scope.mjs','validate-referral-simulation.mjs','validate-it-checklist.mjs','validate-mobile-prototype-v2.mjs'];
 const failures = [];
 for (const validator of validators) {
   const result = spawnSync(process.execPath, [path.join(directory, validator)], { encoding:'utf8' });

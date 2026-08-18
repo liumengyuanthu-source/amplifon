@@ -9,7 +9,7 @@ const required = ['BRD_Phase1.md','Frontend_Backend_Integration.md','Test_Cases.
 for (const file of required) await access(path.join(root, file)).catch(() => failures.push(`missing delivery artifact ${file}`));
 
 const index = await readFile(path.join(root, 'app/index.html'), 'utf8');
-const screenIds = ['MP-HOME-01','MP-SERVICE-01','MP-BENEFITS-01','MP-MEMBER-CODE-01','MP-REFERRAL-01','MP-REFERRAL-02','MP-REFERRAL-03','MP-REFERRAL-04','MP-POINTS-01','MP-MY-01','MP-PRODUCTS-01','MP-PRODUCT-DETAIL-01','MP-STORES-01','MP-STORE-DETAIL-01','MP-MALL-01','MP-MALL-PRODUCT-01','MP-MALL-ADDRESS-01','MP-MALL-CONFIRM-01','PC-DASHBOARD-HQ','PC-DASHBOARD-STORE','PC-STORE-01','PC-EXCEPTION-01','PC-ANALYTICS-01','PC-REWARDS-01','PC-MEMBERS-01','PC-AMBASSADORS-01','PC-REPORTS-01','PC-RULES-01'];
+const screenIds = ['MP-HOME-01','MP-SERVICE-01','MP-HEARING-TEST-01','MP-BENEFITS-01','MP-MEMBER-CODE-01','MP-REFERRAL-01','MP-REFERRAL-02','MP-REFERRAL-03','MP-REFERRAL-04','MP-POINTS-01','MP-MY-01','MP-PRODUCTS-01','MP-PRODUCT-DETAIL-01','MP-STORES-01','MP-STORE-DETAIL-01','MP-MALL-01','MP-MALL-PRODUCT-01','MP-MALL-ADDRESS-01','MP-MALL-CONFIRM-01','PC-DASHBOARD-HQ','PC-DASHBOARD-STORE','PC-STORE-01','PC-EXCEPTION-01','PC-ANALYTICS-01','PC-REWARDS-01','PC-MEMBERS-01','PC-AMBASSADORS-01','PC-REPORTS-01','PC-RULES-01'];
 for (const screenId of screenIds) expect(index.includes(screenId), `delivery hub missing ${screenId}`);
 expect(!/pages\/(?:b[1-4]|f[1-3])\.html/.test(index), 'Phase 2 source pages must not be in the Phase 1 delivery hub');
 expect(!/https?:\/\//.test(index), 'delivery hub must not require external URLs');

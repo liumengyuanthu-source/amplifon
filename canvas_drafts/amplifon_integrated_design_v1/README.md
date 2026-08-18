@@ -15,9 +15,9 @@
 
 ## 当前范围
 
-2026-08-18 纠偏：录屏已证实“我的产品”“寻找门店”和“积分商城”属于现有能力，Clickable 交付必须保留；转介绍为全新前后端闭环。新的预约/排班/改期/取消与家庭协同不进入 Phase 1。现有能力和完整 PC 后台已经升格进入 Canonical、Criteria 与开发交付层。
+2026-08-18 纠偏：录屏已证实“我的产品”“寻找门店”“听力测试”、个人中心小功能和“积分商城”属于现有能力，Clickable 交付必须保留；转介绍为全新前后端闭环。新的预约/排班/改期/取消与家庭协同不进入 Phase 1，相关服务诉求引导门店或 400。现有能力和完整 PC 后台已经升格进入 Canonical、Criteria 与开发交付层。
 
-- 34 个 Canonical Screen：27 个 Phase 1/Conditional 页面入口，7 个 Phase 2 参考页。
+- 35 个 Canonical Screen：28 个 Phase 1/Conditional 页面入口，7 个 Phase 2 参考页。
 - 18 个 Kimi 页面和 4 张医疗产品参考图均有 Adopt / Adapt / Reference / Reject 结论。
 - 32 个来源均使用稳定本地路径；REC-0818 以本地证据摘要引用录屏，不发布原始 MOV。
 - `traceability-data.js` 是页面关系和状态合同的唯一数据源；旧 `P01–P15` 仅作为 non-primary legacy alias。
@@ -25,7 +25,7 @@
 ### 第七泳道：Development Delivery
 
 - `development-delivery.js` 在六层设计追溯后追加第七层开发交付，不复制页面事实。
-- 交付节点覆盖 BRD、28页面/视图 Clickable HTML、34个 API、字段契约、测试/验证、ZIP+录屏来源、IT输入清单、等级 Persona、王阿姨完整链、埋点规则建议和 Integration Pending Gate。
+- 交付节点覆盖 BRD、29页面/视图 Clickable HTML、Before/After 模块对照、34个 API、字段契约、测试/验证、ZIP+录屏来源、IT输入清单、等级 Persona、王阿姨完整链、埋点规则建议和 Integration Pending Gate。
 - 每个节点都映射到 Canonical Screen，并通过本地相对路径打开 `outputs/amplifon-phase1-clickable-v1` 中的真实交付物。
 - `PASS_PROTOTYPE` 与 `PENDING_INTEGRATION` 严格分离；CRM/SCRM/YS/微信/组织权限/积分/报表/Pilot 未接入前，不能把 SIT/UAT 标为通过。
 

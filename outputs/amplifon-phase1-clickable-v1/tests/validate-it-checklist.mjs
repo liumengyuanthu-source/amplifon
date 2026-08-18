@@ -8,7 +8,7 @@ const failures = [];
 try { await access(checklistPath); } catch { failures.push('IT_Interface_Field_Checklist.md missing'); }
 let source = '';
 try { source = await readFile(checklistPath, 'utf8'); } catch {}
-const requiredSections = ['身份与会员','会员等级','我的产品','寻找门店','积分商城','现有预约入口','转介绍','到店事件','测听事件','购机与退机','积分账户与流水','组织树与权限','埋点与统计'];
+const requiredSections = ['身份与会员','会员等级','我的产品','寻找门店','积分商城','门店/400 服务兜底','听力测试与听力档案','转介绍','到店事件','测听事件','购机与退机','积分账户与流水','组织树与权限','埋点与统计'];
 const requiredColumns = ['接口 Owner','事实源','鉴权','请求字段','响应字段','错误码','刷新 SLA','样例','验收证据'];
 for (const text of requiredSections) if (!source.includes(text)) failures.push(`IT checklist missing section ${text}`);
 for (const text of requiredColumns) if (!source.includes(text)) failures.push(`IT checklist missing contract item ${text}`);

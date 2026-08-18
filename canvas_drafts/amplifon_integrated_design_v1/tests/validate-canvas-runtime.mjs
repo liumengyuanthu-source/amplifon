@@ -103,7 +103,7 @@ try {
   await poll(`document.querySelectorAll('.trace-card').length > 20`, 'canvas render');
 
   const baseline = await evaluate(`({ lanes: document.querySelectorAll('.lane').length, screens: document.querySelectorAll('.screen-card').length, phase2Closed: !document.getElementById('phase-2-group').open, phase2Gates: document.querySelectorAll('[data-reference-gate="future-preview"]').length, integrityStatus: document.getElementById('integrity-warning').dataset.integrityStatus || '', warningHidden: document.getElementById('integrity-warning').hidden })`);
-  check(baseline.lanes === 7 && baseline.screens === 34, 'seven-lane canonical canvas renders', `${baseline.lanes} lanes / ${baseline.screens} screens`);
+  check(baseline.lanes === 7 && baseline.screens === 35, 'seven-lane canonical canvas renders', `${baseline.lanes} lanes / ${baseline.screens} screens`);
   check(baseline.phase2Closed && baseline.phase2Gates === 7, 'Phase 2 folded/reference gate', `closed=${baseline.phase2Closed}; gates=${baseline.phase2Gates}`);
   check(baseline.integrityStatus === 'pass' && baseline.warningHidden, 'integrity warning healthy state', `status=${baseline.integrityStatus || 'missing'}; hidden=${baseline.warningHidden}`);
 

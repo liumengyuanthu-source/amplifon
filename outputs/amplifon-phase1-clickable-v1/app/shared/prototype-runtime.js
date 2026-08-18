@@ -7,19 +7,30 @@
     '生成邀请海报': { kind: 'operation', operationId: 'createInvitation', target: 'r2.html', successTitle: '邀请海报已生成' },
     '生成我的邀请海报': { kind: 'operation', operationId: 'createInvitation', target: 'r2.html', successTitle: '邀请海报已生成' },
     '去推荐': { kind: 'route', target: 'r1.html' },
-    '立即预约': { kind: 'info', title:'现有预约入口', body:'生产环境沿用现有预约能力；本次不重做新的预约、排班、改期或取消链。接口路径待 IT 提供。' },
-    '预约到店服务': { kind: 'info', title:'现有预约入口', body:'生产环境沿用现有预约能力；本次不重做新的预约流程。' },
-    '改期': { kind: 'info', title:'现有预约入口', body:'改期继续由现有预约能力承接，本次不新增改期流程。' },
-    '去使用': { kind: 'phase2-boundary', capability: '权益核销' },
+    '查看门店': { kind: 'route', target: 'stores.html' },
+    '寻找门店安排服务': { kind: 'route', target: 'stores.html' },
+    '立即预约': { kind: 'store-support', capability:'预约与排班' },
+    '预约到店服务': { kind: 'store-support', capability:'预约与排班' },
+    '改期': { kind: 'store-support', capability:'预约改期' },
+    '去使用': { kind: 'store-support', capability: '权益核销' },
     '积分商城': { kind: 'route', target: 'mall.html' },
     '我的产品': { kind: 'route', target: 'products.html' },
     '寻找门店': { kind: 'route', target: 'stores.html' },
     '附近门店': { kind: 'route', target: 'stores.html' },
     '听力档案': { kind: 'operation', operationId: 'getServiceSummary', successTitle: '听力档案已读取（示例）' },
+    '听力测试': { kind: 'route', target: 'hearing-test.html' },
+    '听力评估': { kind: 'route', target: 'hearing-test.html' },
     '联系验配师': { kind: 'store-contact' },
     '一键拨打门店电话': { kind: 'store-contact' },
     '关注安湃声公众号': { kind: 'info', title: '关注公众号', body: '演示环境不唤起真实微信关注页；生产跳转方式待确认。' },
-    '我的订单': { kind: 'info', title: '我的订单', body: '订单入口视觉沿用源设计，订单系统和查询接口待确认。' },
+    '我的订单': { kind: 'store-support', capability:'订单与售后查询' },
+    '优惠券': { kind: 'store-support', capability:'优惠券使用' },
+    '我的预约': { kind: 'store-support', capability:'预约查询' },
+    '会员权益': { kind: 'route', target:'benefits.html' },
+    '我的积分': { kind: 'route', target:'points.html' },
+    '个人信息': { kind: 'info', title:'个人信息', body:'演示环境不修改真实会员资料；姓名、手机号、城市等字段以 CRM/SCRM 返回为准。' },
+    '安全与隐私政策': { kind: 'info', title:'安全与隐私政策', body:'本入口保留现有能力。正式文本、版本号与生效日期由 Amplifon 法务提供。' },
+    '用户服务协议': { kind: 'info', title:'用户服务协议', body:'本入口保留现有能力。正式文本、版本号与生效日期由 Amplifon 法务提供。' },
     '使用帮助': { kind: 'info', title: '使用帮助', body: '帮助内容、客服渠道和服务时段待确认。' },
     '接受邀请': { kind: 'operation', operationId: 'bindReferral', target: 'r4.html', successTitle: '邀请关系已提交' },
     '手机号一键授权': { kind: 'operation', operationId: 'bindReferral', target: 'r4.html', successTitle: '邀请关系已提交' },
@@ -31,7 +42,7 @@
     '复制邀请码': { kind: 'demo-share', channel:'COPY_CODE', successTitle: '邀请码已复制（示例）' },
     '活动规则': { kind: 'operation', operationId: 'getReferralRules', successTitle: '活动规则已读取（示例）' },
     '先逛逛': { kind: 'route', target: 'home.html' },
-    '提醒好友': { kind: 'operation', operationId: 'getReferralProgress', successTitle: '提醒已准备（示例）' },
+    '提醒好友': { kind: 'demo-reminder' },
     '查看商品': { kind:'route', target:'mall-product.html' },
     '管理地址': { kind:'route', target:'mall-address.html' }
   });
@@ -86,15 +97,49 @@
   }
 
   function showBoundary(capability) {
+    showStoreSupport(capability);
+  }
+
+  function showStoreSupport(capability = '该服务') {
     showSheet({
-      eyebrow: 'PHASE 2 BOUNDARY',
-      title: `${capability}暂不在 Phase 1 实现`,
-      body: '本期不进入新的预约或完整权益核销链。现有能力继续由原系统承接；您仍可联系门店完成服务。',
-      icon: '2',
-      primaryLabel: '联系门店',
-      secondaryLabel: '继续浏览',
-      onPrimary: () => showSheet({ title: '联系门店', body: '演示环境不发起真实电话。生产号码与呼叫方式待确认。', icon: '☎' }),
-      meta: 'Phase 2 reference-only · 不代表本期开发承诺'
+      eyebrow:'PHASE 1 SERVICE FALLBACK',
+      title:`${capability}请联系门店`,
+      body:'本期不新建该业务流程。您可以查找附近门店，由门店工作人员继续协助；也可以拨打 400 客服。',
+      icon:'店',
+      primaryLabel:'查看门店',
+      secondaryLabel:'拨打400',
+      onPrimary:()=>go('stores.html'),
+      onSecondary:()=>global.setTimeout(()=>showHotline(),190),
+      meta:'Phase 1 统一兜底 · 不新增预约、排班、核销或售后后台'
+    });
+  }
+
+  function showHotline() {
+    showSheet({
+      eyebrow:'AMPLIFON CUSTOMER CARE',
+      title:'400 客服',
+      body:'演示：拨打安湃声 400 客服。正式号码、服务时间及呼叫方式需由业务与 IT 确认后配置。',
+      icon:'☎',
+      primaryLabel:'知道了',
+      secondaryLabel:'查看门店',
+      onSecondary:()=>go('stores.html'),
+      meta:'Prototype 不会发起真实电话'
+    });
+  }
+
+  function showReminder() {
+    showSheet({
+      eyebrow:'REFERRAL REMINDER',
+      title:'提醒好友',
+      body:'将以微信昵称「爱听戏的王阿姨」发送一张轻提醒卡，提示好友联系门店完成听力检查；不会暴露会员姓名或手机号。',
+      icon:'信',
+      primaryLabel:'模拟发送',
+      secondaryLabel:'暂不发送',
+      onPrimary:()=>{
+        global.AmplifonDemoStore?.track?.('referral_reminder_send',{channel:'WECHAT_FRIEND',relationId:'REL-DEMO-003'});
+        global.setTimeout(()=>showSheet({title:'提醒已发送（演示）',body:'已记录 reminder_send 埋点；真实微信分享回调、频控和失败码待 IT 提供。',icon:'✓'}),190);
+      },
+      meta:'Rule-based：同一好友 24 小时最多提醒 1 次（建议规则，待确认）'
     });
   }
 
@@ -146,6 +191,20 @@
       '生成邀请海报': '.banner,.cta', '生成我的邀请海报': '.cta', '立即预约': '.care,.hero', '去推荐': '.rec', '去使用': '.cpn',
       '积分商城': '.mall', '我的产品': '.li,.product-entry', '寻找门店': '.li,.store-entry', '附近门店': '.care,.store-entry', '关注安湃声公众号': '.li', '我的订单': '.li', '使用帮助': '.li'
     };
+    const dispatch = (action) => {
+      if (action.kind === 'route') go(action.target);
+      else if (action.kind === 'phase2-boundary') showBoundary(action.capability);
+      else if (action.kind === 'store-support') showStoreSupport(action.capability);
+      else if (action.kind === 'store-contact') showSheet({ title: '联系门店', body: '演示环境不发起真实电话。生产门店号码、呼叫方式与服务时间待确认。', icon: '☎' });
+      else if (action.kind === 'info') showSheet({ title: action.title, body: action.body, icon: 'i' });
+      else if (action.kind === 'demo-reminder') showReminder();
+      else if (action.kind === 'demo-share') {
+        const updated = global.AmplifonDemoStore?.share?.(action.channel);
+        const persona = updated?.personas?.find((item) => item.personaId === updated.activePersonaId);
+        showSheet({ title:action.successTitle, body:`已记录渠道 ${action.channel}。好友看到的邀请人名称为微信昵称「${persona?.wechatNickname || '待授权昵称'}」，不使用会员姓名作分享主键。`, icon:'✓', meta:'可交互演示 · 真实微信回调、授权与失败码待 IT 提供' });
+      }
+      else runOperation(action);
+    };
     const candidates = [...global.document.querySelectorAll('button,a,[class]')]
       .filter((element) => !element.closest('.tabbar') && element.children.length <= 3)
       .sort((a, b) => a.textContent.length - b.textContent.length);
@@ -155,20 +214,15 @@
       if (!match || claimed.has(match[0])) continue;
       const [label, action] = match;
       const target = promoteSelector[label] ? element.closest(promoteSelector[label]) || element : element;
-      makeInteractive(target, label, () => {
-        if (action.kind === 'route') go(action.target);
-        else if (action.kind === 'phase2-boundary') showBoundary(action.capability);
-        else if (action.kind === 'store-contact') showSheet({ title: '联系门店', body: '演示环境不发起真实电话。生产门店号码、呼叫方式与服务时间待确认。', icon: '☎' });
-        else if (action.kind === 'info') showSheet({ title: action.title, body: action.body, icon: 'i' });
-        else if (action.kind === 'demo-share') {
-          const updated = global.AmplifonDemoStore?.share?.(action.channel);
-          const persona = updated?.personas?.find((item) => item.personaId === updated.activePersonaId);
-          showSheet({ title:action.successTitle, body:`已记录渠道 ${action.channel}。好友看到的邀请人名称为微信昵称「${persona?.wechatNickname || '待授权昵称'}」，不使用会员姓名作分享主键。`, icon:'✓', meta:'可交互演示 · 真实微信回调、授权与失败码待 IT 提供' });
-        }
-        else runOperation(action);
-      });
+      makeInteractive(target, label, () => dispatch(action));
       claimed.add(label);
     }
+    global.document.querySelectorAll('[data-personal-module]').forEach((element) => {
+      const match=actionForText(element.textContent);
+      if (match) makeInteractive(element, `personal:${match[0]}`, () => dispatch(match[1]));
+    });
+    const careStore=global.document.querySelector('[data-care-store]');
+    if (careStore) makeInteractive(careStore,'care:stores',()=>go('stores.html'));
     const screenId = global.document.body.dataset.screenId;
     const back = global.document.querySelector('.back2');
     if (back && screenBackRoutes[screenId]) makeInteractive(back, 'back', () => go(screenBackRoutes[screenId]));
@@ -182,6 +236,18 @@
     if (memberCode) makeInteractive(memberCode, '刷新会员码', () => runOperation({ operationId:'refreshMemberCode', successTitle:'会员码已刷新（示例）' }));
   }
 
+  function addHotline() {
+    if (!global.document.body?.dataset?.screenId?.startsWith('MP-') || global.document.querySelector('[data-prototype-hotline]')) return;
+    const button=global.document.createElement('button');
+    button.type='button';
+    button.className='prototype-hotline';
+    button.dataset.prototypeHotline='true';
+    button.setAttribute('aria-label','拨打 400 客服');
+    button.innerHTML='<span>400<br>客服</span>';
+    button.addEventListener('click',showHotline);
+    global.document.body.appendChild(button);
+  }
+
   function addEvidenceLabel() {
     const badge = global.document.createElement('div');
     badge.className = 'delivery-evidence';
@@ -193,6 +259,7 @@
   global.document.addEventListener('DOMContentLoaded', () => {
     wireNavigation();
     wireActions();
+    addHotline();
     const query = new URLSearchParams(global.location.search);
     if (query.get('evidence') === '1') addEvidenceLabel();
     showState(query.get('state') || 'default');

@@ -28,6 +28,7 @@
   const requiredStateBaselines = Object.freeze({
     'MP-HOME-01': baseline(globalRequiredStates, 'has-status', 'no-record', 'stale-data'),
     'MP-SERVICE-01': baseline(globalRequiredStates, 'has-status', 'no-record', 'stale-data', 'store-contact-fallback'),
+    'MP-HEARING-TEST-01': baseline(globalRequiredStates),
     'MP-BENEFITS-01': baseline(globalRequiredStates, 'available', 'near-available', 'expired', 'used', 'temporarily-unavailable'),
     'MP-MEMBER-CODE-01': baseline(permissionRequiredStates, 'expired', 'offline'),
     'MP-REFERRAL-01': baseline(globalRequiredStates),
@@ -76,9 +77,9 @@
     schemaVersion: '1.0.0',
     decisions: [
       { decisionId: 'D01', title: '首页主任务', acceptance: 'Phase 1 首页以服务状态和联系门店为主，不以新增预约作为主 CTA。' },
-      { decisionId: 'D02', title: '底部导航', acceptance: 'C 端统一四栏：首页、服务、权益、我的；会员码不是第五个 Tab。' },
+      { decisionId: 'D02', title: '底部导航', acceptance: 'C 端统一五入口：首页、服务、会员码、权益、我的；底栏固定并保证 44px 以上点击区域。' },
       { decisionId: 'D03', title: '会员码定位', acceptance: 'Phase 1 仅承接现有会员身份展示，不承诺完整核销状态。' },
-      { decisionId: 'D04', title: 'Phase 1 能力边界', acceptance: '保留现有预约入口、产品、门店和积分商城；不新增预约流程，家庭协同和完整核销不进入 Phase 1 主链。' },
+      { decisionId: 'D04', title: 'Phase 1 能力边界', acceptance: '保留产品、寻找门店、听力测试和积分商城；不新增预约流程，非本期能力统一引导门店或 400，家庭协同和完整核销不进入 Phase 1 主链。' },
     ],
     personas: [
       { personaId: 'PER-01', title: '王阿姨·银龄会员/推荐人', acceptance: '能以大字、低步骤完成查服务、查权益、推荐和查进度。' },
@@ -143,6 +144,7 @@
     screens: [
       { screenId: 'MP-HOME-01', title: '首页', phase: 'Phase 1', source: source('KIMI-01', 'Adapt', '服务状态的真实来源待 CRM/业务确认；不新增预约。'), visualReferences: ['REF-MED-04'], personas: ['PER-01', 'PER-03'], journeys: ['J07'], scenarios: ['SCN-02', 'SCN-03'], useCases: ['UC-04'], states: [...phase1States, state('has-status', '有服务状态', '已有服务记录可读时展示。'), state('no-record', '无服务记录', '引导联系门店。'), state('stale-data', '数据延迟', '标明更新时间和人工兜底。')], criteria: [...consumerCriteria, 'Q-UX-07'], htmlPath: 'pages/mp-home-01.html', readiness: 'design-ready; service SoT unknown', decision: 'D01', legacyAliases: ['P01'] },
       { screenId: 'MP-SERVICE-01', title: '服务', phase: 'Phase 1', source: source('KIMI-02', 'Adapt', '仅呈现既有服务状态；预约能力为 Phase 2。'), visualReferences: ['REF-MED-01', 'REF-MED-04'], personas: ['PER-01', 'PER-03'], journeys: ['J04', 'J07'], scenarios: ['SCN-03'], useCases: ['UC-04', 'UC-05'], states: [...phase1States, state('has-status', '有服务状态', '既有记录。'), state('no-record', '无记录', '解释并联系门店。'), state('stale-data', '数据延迟', '数据证据待确认。'), state('store-contact-fallback', '联系门店兜底', '人工承接。')], criteria: [...consumerCriteria], htmlPath: 'pages/mp-service-01.html', readiness: 'design-ready; source evidence unknown', decision: 'D01', legacyAliases: ['P02'] },
+      deliveryScreen({ screenId:'MP-HEARING-TEST-01', title:'听力测试', evidence:'录屏 02:50 证实现有听力评估入口；正式问卷、评分、隐私和结果文案待业务、法务与 IT 确认。', personas:['PER-01'], journeys:['J04','J07'], scenarios:['SCN-02'], useCases:['UC-04'], htmlPath:'../../outputs/amplifon-phase1-clickable-v1/app/pages/hearing-test.html' }),
       { screenId: 'MP-BENEFITS-01', title: '权益', phase: 'Phase 1', source: source('KIMI-04', 'Adapt', '等级、可用积分、定级积分和权益状态需由后续数据合同确认。'), visualReferences: ['REF-MED-02', 'REF-MED-04'], personas: ['PER-01', 'PER-03'], journeys: ['J02', 'J06'], scenarios: ['SCN-02', 'SCN-03'], useCases: ['UC-04', 'UC-05'], states: [...phase1States, state('available', '可用', '权益可使用。'), state('near-available', '即将可用', '说明条件。'), state('expired', '已过期', '说明原因和下一步。'), state('used', '已使用', '保留记录。'), state('temporarily-unavailable', '暂不可用', '提供兜底。')], criteria: [...consumerCriteria], htmlPath: 'pages/mp-benefits-01.html', readiness: 'design-ready; entitlement SoT unknown', decision: 'D02', legacyAliases: ['P04'] },
       { screenId: 'MP-MEMBER-CODE-01', title: '会员码', phase: 'Phase 1', source: source('KIMI-03', 'Adapt', 'Phase 1 仅身份展示；完整核销及状态回写为 Phase 2。'), personas: ['PER-01', 'PER-03'], journeys: ['J06'], scenarios: ['SCN-03'], useCases: ['UC-04'], states: [...phase1States, state('expired', '已过期', '刷新或联系门店。'), state('permission-denied', '权限被拒绝', '解释并退出。'), state('offline', '离线', '离线时不承诺身份码可用。', { message: '当前处于离线状态；离线身份展示能力待确认。', nextAction: '恢复网络后刷新，或联系门店人工核对。', sot: '待确认：离线状态与身份码有效性事实源', event: '待确认：离线识别、恢复与刷新事件', tracking: '待确认：离线展示、刷新与人工核对埋点口径' })], criteria: [...consumerCriteria, 'Q-SEC-04'], htmlPath: 'pages/mp-member-code-01.html', readiness: 'design-ready; redemption capability excluded', decision: 'D03', legacyAliases: ['P05'] },
       { screenId: 'MP-REFERRAL-01', title: '推荐有礼', phase: 'Phase 1', source: source('KIMI-15', 'Adapt', '奖励、时效和退机规则文案待合规确认。'), personas: ['PER-01'], journeys: ['J01', 'J02', 'J08'], scenarios: ['SCN-01'], useCases: ['UC-01'], states: [...phase1States], criteria: [...consumerCriteria], htmlPath: 'pages/mp-referral-01.html', readiness: 'design-ready; compliance wording unknown', decision: 'D04', legacyAliases: ['P06'] },
@@ -157,7 +159,7 @@
       deliveryScreen({ screenId:'MP-PRODUCTS-01', title:'我的产品', evidence:'录屏 01:45 证实现有产品列表与页签；字段由现有产品接口确认。', personas:['PER-01'], journeys:['J07'], scenarios:['SCN-02'], useCases:['UC-04'], htmlPath:'../../outputs/amplifon-phase1-clickable-v1/app/pages/products.html' }),
       deliveryScreen({ screenId:'MP-PRODUCT-DETAIL-01', title:'产品详情', evidence:'由现有产品列表进入详情；产品实例、保修与验配门店字段待接口。', personas:['PER-01','PER-03'], journeys:['J07'], scenarios:['SCN-02','SCN-03'], useCases:['UC-04'], htmlPath:'../../outputs/amplifon-phase1-clickable-v1/app/pages/product-detail.html' }),
       deliveryScreen({ screenId:'MP-STORES-01', title:'寻找门店', evidence:'录屏 01:25 证实寻找门店；定位、坐标和电话字段待接口。', personas:['PER-01'], journeys:['J04','J07'], scenarios:['SCN-02'], useCases:['UC-04'], htmlPath:'../../outputs/amplifon-phase1-clickable-v1/app/pages/stores.html' }),
-      deliveryScreen({ screenId:'MP-STORE-DETAIL-01', title:'门店详情', evidence:'复用现有门店详情与电话/导航/选店能力；仅说明现有预约入口。', personas:['PER-01','PER-03'], journeys:['J04','J07'], scenarios:['SCN-02','SCN-03'], useCases:['UC-04','UC-05'], htmlPath:'../../outputs/amplifon-phase1-clickable-v1/app/pages/store-detail.html' }),
+      deliveryScreen({ screenId:'MP-STORE-DETAIL-01', title:'门店详情', evidence:'复用现有门店详情与电话/导航/选店能力；不新增预约流程，服务安排引导门店或 400。', personas:['PER-01','PER-03'], journeys:['J04','J07'], scenarios:['SCN-02','SCN-03'], useCases:['UC-04','UC-05'], htmlPath:'../../outputs/amplifon-phase1-clickable-v1/app/pages/store-detail.html' }),
       deliveryScreen({ screenId:'MP-MALL-01', title:'积分商城', evidence:'录屏 00:05 证实现有积分商城入口与商品列表。', personas:['PER-01'], journeys:['J06'], scenarios:['SCN-02'], useCases:['UC-04'], htmlPath:'../../outputs/amplifon-phase1-clickable-v1/app/pages/mall.html' }),
       deliveryScreen({ screenId:'MP-MALL-PRODUCT-01', title:'商城商品详情', evidence:'录屏 00:20 证实商品详情和积分价格。', personas:['PER-01'], journeys:['J06'], scenarios:['SCN-02'], useCases:['UC-04'], htmlPath:'../../outputs/amplifon-phase1-clickable-v1/app/pages/mall-product.html' }),
       deliveryScreen({ screenId:'MP-MALL-ADDRESS-01', title:'收货地址', evidence:'录屏 00:40 证实地址管理；生产必须脱敏和授权。', personas:['PER-01'], journeys:['J06'], scenarios:['SCN-02'], useCases:['UC-04'], htmlPath:'../../outputs/amplifon-phase1-clickable-v1/app/pages/mall-address.html', permission:true }),

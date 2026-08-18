@@ -102,9 +102,13 @@
 | warranty_start/end | 保修期 | ASSUMPTION / TO_MAP | 仅接口存在才显示 |
 | purchase_date/order_id | 购买事实 | ASSUMPTION / TO_MAP | 可能来自 YS；本期不扩展 |
 
-### 4.3 现有预约入口
+### 4.3 门店/400 服务兜底
 
-`appt_id`、`member_id`、`status` 在概念模型中已有，Master 为 CRM，YS 有副本。本期只保留现有入口和现有数据读取；不增加时段、容量、改期/取消等新字段。
+本期不建设预约、排班、时段、容量、改期或取消链。首页保养提醒和不在本期的服务诉求统一进入寻找门店、门店电话或 400；IT 需提供 `national_hotline_display/dialable`、服务时间、门店号码与不可用兜底。个人中心如保留录屏可见的历史“我的预约”，仅映射现有 `appt_id/member_id/status` 只读能力，不扩展预约字段。
+
+### 4.4 听力测试与档案
+
+录屏证明听力评估入口存在。正式实现需映射 `questionnaire_id/version`、`question_id`、`option_code`、`assessment_id`、`score/result_code`、`consent_version`、`hearing_record_id`；题库、评分、隐私、结果保存及听力档案关系均由 IT/业务确认，原型规则不构成医学诊断。
 
 ## 5. 现有积分商城字段
 

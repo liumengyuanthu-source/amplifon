@@ -1,65 +1,44 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=390, initial-scale=1"><style>
-* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-html,body { width:390px; height:844px; overflow:hidden; }
-body { font-family:"PingFang SC","MiSans","Microsoft YaHei",sans-serif; background:#F7F4F2; color:#25161A; position:relative; }
-.bgfx { position:absolute; inset:0; pointer-events:none; }
-.bgfx .glow { position:absolute; top:0; left:0; right:0; height:360px; background:linear-gradient(180deg, #FBE7EA 0%, rgba(251,231,234,0) 100%); }
-.bgfx svg { position:absolute; top:36px; right:-30px; opacity:.07; }
-.bgfx .circle { position:absolute; width:200px; height:200px; border-radius:50%; background:radial-gradient(circle, rgba(197,22,50,.06) 0%, rgba(197,22,50,0) 70%); top:-60px; left:-70px; }
-.status { height:44px; display:flex; align-items:center; justify-content:space-between; padding:0 24px 0 28px; position:relative; }
-.status .time { font-size:15px; font-weight:600; }
-.status .icons { display:flex; align-items:center; gap:6px; }
-.topbar { display:flex; align-items:center; justify-content:space-between; padding:6px 20px 0; position:relative; }
-.logo { font-size:19px; font-weight:800; color:#C51632; letter-spacing:.2px; }
-.logo small { font-size:11px; font-weight:500; color:#8A8284; margin-left:5px; letter-spacing:1px; }
-.ptitle { font-size:24px; font-weight:700; padding:10px 20px 0; position:relative; }
-.bell { width:38px; height:38px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(37,22,26,.05); position:relative; }
-.bell .dot { position:absolute; top:9px; right:10px; width:8px; height:8px; border-radius:50%; background:#C51632; border:2px solid #fff; }
-.card { background:#fff; border-radius:20px; box-shadow:0 8px 24px rgba(37,22,26,.06); position:relative; }
-.btn-primary { height:54px; border-radius:999px; background:#C51632; color:#fff; font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:6px; }
-.btn-ghost { height:54px; border-radius:999px; border:1.5px solid #E7E1E2; color:#25161A; font-size:16px; font-weight:600; display:flex; align-items:center; justify-content:center; background:#fff; }
-.tabbar { position:absolute; left:0; right:0; bottom:0; height:84px; background:#fff; box-shadow:0 -6px 20px rgba(37,22,26,.06); display:flex; align-items:flex-start; padding:10px 6px 0; z-index:5; }
-.tab { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; color:#8A8284; }
-.tab span { font-size:11px; font-weight:600; }
-.tab.on { color:#C51632; }
-.tabcode { flex:1; display:flex; flex-direction:column; align-items:center; }
-.tabcode .circle { width:56px; height:56px; border-radius:50%; background:#C51632; margin-top:-24px; box-shadow:0 8px 18px rgba(197,22,50,.35); display:flex; align-items:center; justify-content:center; border:4px solid #F7F4F2; }
-.tabcode span { font-size:11px; font-weight:700; color:#C51632; margin-top:3px; }
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>我的</title>
+  <style>
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:390px;height:844px;overflow:hidden;background:#f7f4f2;color:#25161a;font-family:"PingFang SC","Microsoft YaHei",sans-serif}.status{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 28px}.status .time{font-size:15px;font-weight:700}.icons{display:flex;gap:6px;align-items:center}.topbar{display:flex;min-height:54px;align-items:center;justify-content:space-between;padding:4px 20px 8px}.topbar h1{margin:0;font-size:25px}.gear{display:grid;width:40px;height:40px;place-items:center;border-radius:50%;background:#fff;color:#c51632;font-size:19px;box-shadow:0 5px 14px #25161a0b}.member{margin:12px 20px 0;padding:18px;border-radius:22px;background:linear-gradient(145deg,#29171b,#512530);color:#fff;box-shadow:0 14px 34px #25161a24}.member__top{display:flex;align-items:center;gap:12px}.avatar{display:grid;width:52px;height:52px;place-items:center;border:2px solid #fff5;border-radius:50%;background:#c51632;font-size:20px;font-weight:900}.member h2{margin:0;font-size:18px}.member p{margin:4px 0 0;color:#ffffffa8;font-size:12px}.level{margin-left:auto;padding:6px 10px;border-radius:999px;background:#f3d9a4;color:#6d4c14;font-size:11px;font-weight:900}.member__stats{display:grid;grid-template-columns:1fr 1fr;margin-top:17px;padding-top:15px;border-top:1px solid #ffffff1f}.member__stats div{padding-left:14px}.member__stats div+div{border-left:1px solid #ffffff1f}.member__stats b{display:block;font-size:21px}.member__stats small{color:#ffffffa8}.section-title{display:flex;align-items:end;justify-content:space-between;margin:20px 20px 10px}.section-title h2{margin:0;font-size:17px}.section-title span{color:#8a8284;font-size:12px}.order-card{margin:0 20px;padding:16px 14px;border-radius:20px;background:#fff;box-shadow:0 8px 22px #25161a0b}.order-head{display:flex;align-items:center;justify-content:space-between;min-height:36px}.order-head b{font-size:15px}.order-head span{color:#c51632;font-size:12px;font-weight:800}.order-states{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:10px}.order-state{text-align:center;color:#746b6d;font-size:10px}.order-state i{display:grid;width:38px;height:38px;margin:0 auto 6px;place-items:center;border-radius:13px;background:#fff1f2;color:#c51632;font-style:normal;font-weight:900}.modules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 20px}.module{display:flex;min-height:92px;flex-direction:column;justify-content:space-between;padding:13px;border:1px solid #ede5e3;border-radius:18px;background:#fff;color:#25161a;text-decoration:none;box-shadow:0 6px 18px #25161a08}.module::before{content:attr(data-icon);display:grid;width:34px;height:34px;place-items:center;border-radius:12px;background:#fff1f2;color:#c51632;font-size:12px;font-weight:900}.module b{font-size:13px;line-height:1.25}.module small{display:block;margin-top:3px;color:#8a8284;font-size:10px;line-height:1.3}.support{display:flex;align-items:center;gap:12px;margin:16px 20px 0;padding:15px 16px;border:1px solid #f0cbd1;border-radius:18px;background:#fff1f2}.support b{font-size:14px}.support small{display:block;margin-top:3px;color:#8a8284}.support span{margin-left:auto;color:#c51632;font-weight:900}.tabbar{position:absolute;left:0;right:0;bottom:0;height:84px;display:flex;align-items:flex-start;padding:10px 6px 0;background:#fff;box-shadow:0 -6px 20px #25161a0f;z-index:5}.tab,.tabcode{display:flex;min-width:0;flex:1;flex-direction:column;align-items:center;gap:4px;color:#8a8284}.tab i,.tabcode i{display:grid;width:30px;height:25px;place-items:center;font-style:normal;font-size:16px;font-weight:900}.tab span,.tabcode span{font-size:11px;font-weight:700}.tab.on{color:#c51632}.tabcode i{width:56px;height:56px;margin-top:-24px;border:4px solid #f7f4f2;border-radius:50%;background:#c51632;color:#fff;box-shadow:0 8px 18px #c5163259}
+  </style>
+  <link rel="stylesheet" href="../shared/delivery.css">
+</head>
+<body data-screen-id="MP-MY-01">
+  <div class="status"><div class="time">9:41</div><div class="icons">● ◒</div></div>
+  <div class="topbar"><h1>我的</h1><div class="gear" aria-label="设置">设</div></div>
+  <section class="member"><div class="member__top"><div class="avatar">王</div><div><h2>爱听戏的王阿姨</h2><p>微信昵称 · 会员姓名王** · 138****5678</p></div><span class="level">金卡</span></div><div class="member__stats"><div><b>1,260</b><small>我的积分</small></div><div><b>3</b><small>可用权益</small></div></div></section>
 
-.user { margin:16px 20px 0; padding:20px; display:flex; align-items:center; gap:14px; }
-.avatar { width:60px; height:60px; border-radius:50%; background:linear-gradient(135deg,#C51632,#E5314D); color:#fff; font-size:24px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-.user .ut { flex:1; }
-.user h3 { font-size:19px; font-weight:800; display:flex; align-items:center; gap:8px; }
-.user .vipchip { font-size:11px; font-weight:700; color:#8A6A1F; background:linear-gradient(90deg,#F3D9A4,#EAD29B); border-radius:999px; padding:3px 9px; }
-.user .ph { font-size:13px; color:#8A8284; margin-top:4px; font-variant-numeric:tabular-nums; }
-.lst { margin:14px 20px 0; padding:6px 18px; }
-.li { display:flex; align-items:center; gap:12px; padding:15px 0; border-bottom:1px solid #F3EEEC; }
-.li:last-child { border-bottom:0; }
-.li .lic { width:40px; height:40px; border-radius:13px; background:#FFF1F2; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-.li .lt { flex:1; }
-.li h4 { font-size:15.5px; font-weight:700; }
-.li p { font-size:12px; color:#8A8284; margin-top:2px; }
-.call { margin:16px 20px 0; }
-</style><link rel="stylesheet" href="../shared/delivery.css"></head><body data-screen-id="MP-MY-01"><div class="bgfx"><div class="glow"></div><div class="circle"></div>
-<svg width="240" height="200" viewBox="0 0 240 200" fill="none" stroke="#C51632" stroke-width="6" stroke-linecap="round">
-<path d="M10 120 Q40 60 70 120 T130 120 T190 120"/><path d="M30 150 Q60 95 90 150 T150 150 T210 150"/>
-</svg></div><div class="status"><div class="time">9:41</div><div class="icons">
-<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="7" width="3" height="5" rx="1" fill="#25161A"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#25161A"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#25161A"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#25161A"/></svg>
-<svg width="24" height="12" viewBox="0 0 25 12"><rect x="0" y="1" width="20" height="10" rx="3" fill="none" stroke="#25161A" stroke-opacity=".4"/><rect x="2" y="3" width="14" height="6" rx="1.5" fill="#25161A"/><rect x="22" y="4" width="2.5" height="4" rx="1" fill="#25161A" fill-opacity=".4"/></svg>
-</div></div>
-<div class="topbar"><div class="ptitle" style="padding:10px 0 0">我的</div><div class="bell"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#25161A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.9 2.9M16.9 16.9l2.9 2.9M1 12h4M19 12h4M4.2 19.8l2.9-2.9M16.9 7.1l2.9-2.9"/></svg></div></div>
-<div class="card user">
-  <div class="avatar">王</div>
-  <div class="ut"><h3>爱听戏的王阿姨 <span class="vipchip">金卡会员</span></h3><div class="ph">微信昵称 · 会员姓名王** · 138****5678</div></div>
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-</div>
-<div class="card lst">
-  <div class="li"><div class="lic"><b>产</b></div><div class="lt"><h4>我的产品</h4><p>在保 / 已过保 · 复用现有功能</p></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
-  <div class="li"><div class="lic"><b>店</b></div><div class="lt"><h4>寻找门店</h4><p>地图、电话与导航 · 复用现有功能</p></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
-  <div class="li"><div class="lic" style="background:#E9F9EF"><svg width="22" height="22" viewBox="0 0 24 24" fill="#07C160"><path d="M8.7 4C4.9 4 2 6.5 2 9.6c0 1.8.9 3.3 2.4 4.4l-.6 1.9 2.2-1.1c.7.2 1.4.3 2.1.3h.6A5.8 5.8 0 0 1 8.5 14c0-3.1 3-5.6 6.6-5.6h.6C15 5.8 12.2 4 8.7 4zm-2.2 3a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm4.5 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z"/><path d="M15.3 9.5c-3.2 0-5.8 2.1-5.8 4.8s2.6 4.8 5.8 4.8c.6 0 1.2-.1 1.8-.2l1.9.9-.5-1.6c1.5-.9 2.5-2.3 2.5-3.9 0-2.7-2.6-4.8-5.7-4.8zm-1.9 2.9a.8.8 0 1 1 0 1.5.8.8 0 0 1 0-1.5zm3.8 0a.8.8 0 1 1 0 1.5.8.8 0 0 1 0-1.5z"/></svg></div><div class="lt"><h4>关注安湃声公众号</h4><p>听力知识 · 会员活动早知道</p></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></div>
-  <div class="li"><div class="lic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#C51632" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg></div><div class="lt"><h4>我的订单</h4></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></div>
-  <div class="li"><div class="lic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#C51632" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></div><div class="lt"><h4>使用帮助</h4></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></div>
-</div>
-<div class="call"><div class="btn-primary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>一键拨打门店电话</div></div>
-<div class="tabbar"><div class="tab"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg><span>首页</span></div><div class="tab"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span>服务</span></div><div class="tabcode"><div class="circle"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg></div><span>会员码</span></div><div class="tab"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg><span>权益</span></div><div class="tab on"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#C51632" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>我的</span></div></div>
-<script src="../shared/demo-store.js"></script><script src="../shared/contracts.js"></script><script src="../shared/mock-api.js"></script><script src="../shared/prototype-runtime.js?v=20260818c"></script></body></html>
+  <div class="section-title"><h2>我的订单</h2><span>保留现有五状态</span></div>
+  <section class="order-card"><div class="order-head" data-personal-module="orders"><b>我的订单</b><span>查看全部 ›</span></div><div class="order-states"><div class="order-state"><i>付</i>待支付</div><div class="order-state"><i>发</i>待发货</div><div class="order-state"><i>收</i>待收货</div><div class="order-state"><i>成</i>已完成</div><div class="order-state"><i>售</i>售后</div></div></section>
+
+  <div class="section-title"><h2>服务与听力</h2><span>合并高频入口</span></div>
+  <section class="modules">
+    <a class="module" data-personal-module="products" data-icon="产品" href="products.html"><div><b>我的产品</b><small>在保与服务</small></div></a>
+    <a class="module" data-personal-module="stores" data-icon="门店" href="stores.html"><div><b>寻找门店</b><small>电话与导航</small></div></a>
+    <a class="module" data-personal-module="hearing-test" data-icon="测听" href="hearing-test.html"><div><b>听力测试</b><small>保留现有评估</small></div></a>
+    <div class="module" data-personal-module="appointments" data-icon="到店"><div><b>我的预约</b><small>由门店协助</small></div></div>
+    <div class="module" data-personal-module="hearing-record" data-icon="档案"><div><b>听力档案</b><small>现有记录</small></div></div>
+    <a class="module" data-personal-module="benefits" data-icon="权益" href="benefits.html"><div><b>会员权益</b><small>等级与权益</small></div></a>
+  </section>
+
+  <div class="section-title"><h2>积分与账户</h2><span>低频功能归组</span></div>
+  <section class="modules">
+    <a class="module" data-personal-module="mall" data-icon="商城" href="mall.html"><div><b>积分商城</b><small>兑换商品</small></div></a>
+    <a class="module" data-personal-module="points" data-icon="积分" href="points.html"><div><b>我的积分</b><small>余额与明细</small></div></a>
+    <div class="module" data-personal-module="coupons" data-icon="券"><div><b>优惠券</b><small>使用请联系门店</small></div></div>
+    <div class="module" data-personal-module="profile" data-icon="资料"><div><b>个人信息</b><small>会员资料</small></div></div>
+    <div class="module" data-personal-module="privacy" data-icon="隐私"><div><b>安全与隐私政策</b><small>法务文本</small></div></div>
+    <div class="module" data-personal-module="agreement" data-icon="协议"><div><b>用户服务协议</b><small>版本待确认</small></div></div>
+  </section>
+  <div class="support"><div><b>需要人工协助？</b><small>查找门店或使用右侧 400 客服</small></div><span>›</span></div>
+
+  <nav class="tabbar" aria-label="主导航"><div class="tab"><i>首</i><span>首页</span></div><div class="tab"><i>服</i><span>服务</span></div><div class="tabcode"><i>码</i><span>会员码</span></div><div class="tab"><i>益</i><span>权益</span></div><div class="tab on"><i>我</i><span>我的</span></div></nav>
+  <script src="../shared/demo-store.js"></script><script src="../shared/contracts.js"></script><script src="../shared/mock-api.js"></script><script src="../shared/prototype-runtime.js?v=20260818d"></script>
+</body>
+</html>

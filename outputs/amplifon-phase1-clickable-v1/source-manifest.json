@@ -1,6 +1,7 @@
 [
   { "sourcePage": "zip:pages/home.html", "targetPage": "app/pages/home.html", "screenId": "MP-HOME-01", "phase": "Phase 1", "treatment": "Adopt", "viewport": "390x844" },
   { "sourcePage": "zip:pages/service.html", "targetPage": "app/pages/service.html", "screenId": "MP-SERVICE-01", "phase": "Phase 1", "treatment": "Adopt", "viewport": "390x844" },
+  { "sourcePage": "screen-recording:02:50", "targetPage": "app/pages/hearing-test.html", "screenId": "MP-HEARING-TEST-01", "phase": "Phase 1", "treatment": "Adapt", "viewport": "390x844" },
   { "sourcePage": "zip:pages/benefits.html", "targetPage": "app/pages/benefits.html", "screenId": "MP-BENEFITS-01", "phase": "Phase 1", "treatment": "Adopt", "viewport": "390x844" },
   { "sourcePage": "zip:pages/code.html", "targetPage": "app/pages/code.html", "screenId": "MP-MEMBER-CODE-01", "phase": "Phase 1", "treatment": "Adapt", "viewport": "390x844" },
   { "sourcePage": "zip:pages/r1.html", "targetPage": "app/pages/r1.html", "screenId": "MP-REFERRAL-01", "phase": "Phase 1", "treatment": "Adopt", "viewport": "390x844" },

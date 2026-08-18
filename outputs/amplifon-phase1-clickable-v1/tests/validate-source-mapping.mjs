@@ -8,6 +8,7 @@ const manifestPath = path.join(root, 'source-manifest.json');
 const expected = new Map([
   ['MP-HOME-01', 'app/pages/home.html'],
   ['MP-SERVICE-01', 'app/pages/service.html'],
+  ['MP-HEARING-TEST-01', 'app/pages/hearing-test.html'],
   ['MP-BENEFITS-01', 'app/pages/benefits.html'],
   ['MP-MEMBER-CODE-01', 'app/pages/code.html'],
   ['MP-REFERRAL-01', 'app/pages/r1.html'],

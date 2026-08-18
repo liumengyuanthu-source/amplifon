@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>听力测试</title>
+  <style>
+    *{box-sizing:border-box}html,body{margin:0;background:#f7f4f2;color:#25161a;font-family:"PingFang SC","Microsoft YaHei",sans-serif}header{display:flex;min-height:60px;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid #ece4e2;background:#f7f4f2}header a{display:grid;width:44px;height:44px;place-items:center;border-radius:50%;color:#25161a;text-decoration:none;font-size:28px}header h1{margin:0;font-size:22px}.hero{padding:30px 24px 24px;background:linear-gradient(160deg,#fff0f2,#f7f4f2)}.hero__mark{display:grid;width:76px;height:76px;place-items:center;border-radius:26px;background:#c51632;color:#fff;font-size:34px;box-shadow:0 16px 36px #c5163230}.hero h2{margin:22px 0 8px;font-size:28px;line-height:1.25}.hero p{margin:0;color:#746b6d;font-size:14px;line-height:1.7}.card{margin:18px 20px 0;padding:20px;border-radius:22px;background:#fff;box-shadow:0 10px 30px #25161a0d}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fact{padding:12px 8px;border-radius:14px;background:#fbf7f5;text-align:center}.fact b{display:block;color:#c51632;font-size:16px}.fact small{display:block;margin-top:4px;color:#746b6d;font-size:11px}.primary{width:100%;min-height:54px;margin-top:18px;border:0;border-radius:999px;background:#c51632;color:#fff;font-size:16px;font-weight:800}.note{margin:14px 20px;color:#8a8284;font-size:12px;line-height:1.6}.question[hidden],.result[hidden],.intro[hidden]{display:none}.progress{height:7px;border-radius:99px;background:#f0e8e6;overflow:hidden}.progress i{display:block;height:100%;width:33%;border-radius:inherit;background:#c51632;transition:width .2s}.question small{color:#c51632;font-weight:800}.question h2{margin:10px 0 18px;font-size:22px;line-height:1.45}.answers{display:grid;gap:10px}.answers button{min-height:52px;border:1px solid #e6dddb;border-radius:16px;background:#fff;color:#25161a;font-size:15px;font-weight:700}.answers button:active{border-color:#c51632;background:#fff0f2}.result__score{font-size:42px;font-weight:900;color:#c51632}.result h2{margin:6px 0 8px}.result p{color:#746b6d;line-height:1.65}.result__actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.result__actions a,.result__actions button{display:grid;min-height:50px;place-items:center;border:1px solid #e4d9d7;border-radius:999px;background:#fff;color:#25161a;text-decoration:none;font-weight:800}.result__actions a{border-color:#c51632;background:#c51632;color:#fff}
+  </style>
+  <link rel="stylesheet" href="../shared/delivery.css">
+</head>
+<body data-screen-id="MP-HEARING-TEST-01">
+  <header><a href="service.html" aria-label="返回服务">‹</a><h1>听力测试</h1></header>
+  <main>
+    <section class="intro" data-hearing-intro>
+      <div class="hero"><div class="hero__mark">耳</div><h2>一分钟了解当前听力状态</h2><p>保留现有小程序的听力评估入口。结果仅用于健康提示，不能代替专业听力检查或医学诊断。</p></div>
+      <div class="card"><div class="facts"><div class="fact"><b>3 题</b><small>生活场景</small></div><div class="fact"><b>约 1 分钟</b><small>无需设备</small></div><div class="fact"><b>本地演示</b><small>不上传答案</small></div></div><button class="primary" type="button" data-hearing-start>开始测试</button></div>
+      <p class="note">正式问卷、评分规则、隐私告知和结果文案需由业务、法务及 IT 确认。</p>
+    </section>
+    <section class="card question" data-hearing-question hidden>
+      <div class="progress"><i data-hearing-progress></i></div><small data-hearing-step>第 1 / 3 题</small><h2 data-hearing-copy></h2>
+      <div class="answers"><button type="button" data-hearing-answer="2">经常</button><button type="button" data-hearing-answer="1">偶尔</button><button type="button" data-hearing-answer="0">很少或没有</button></div>
+    </section>
+    <section class="card result" data-hearing-result hidden><div class="result__score" data-hearing-score>0</div><h2 data-hearing-result-title>测试完成</h2><p data-hearing-result-copy></p><div class="result__actions"><a href="stores.html">查看附近门店</a><button type="button" data-hearing-restart>重新测试</button></div></section>
+  </main>
+  <script src="../shared/demo-store.js"></script><script src="../shared/contracts.js"></script><script src="../shared/mock-api.js"></script><script src="../shared/prototype-runtime.js?v=20260818d"></script>
+  <script>
+    (()=>{
+      const questions=['与家人交谈时，是否经常需要对方重复？','看电视时，音量是否常常高于家人习惯？','在餐厅或多人交谈时，是否较难听清？'];
+      const intro=document.querySelector('[data-hearing-intro]'),panel=document.querySelector('[data-hearing-question]'),result=document.querySelector('[data-hearing-result]');
+      const copy=document.querySelector('[data-hearing-copy]'),step=document.querySelector('[data-hearing-step]'),bar=document.querySelector('[data-hearing-progress]');let index=0,score=0;
+      function renderQuestion(){copy.textContent=questions[index];step.textContent=`第 ${index+1} / ${questions.length} 题`;bar.style.width=`${(index+1)/questions.length*100}%`;}
+      function start(){index=0;score=0;intro.hidden=true;result.hidden=true;panel.hidden=false;renderQuestion();}
+      document.querySelector('[data-hearing-start]').onclick=start;document.querySelector('[data-hearing-restart]').onclick=start;
+      document.querySelectorAll('[data-hearing-answer]').forEach(button=>button.onclick=()=>{score+=Number(button.dataset.hearingAnswer);index+=1;if(index<questions.length){renderQuestion();return;}panel.hidden=true;result.hidden=false;document.querySelector('[data-hearing-score]').textContent=`${score} / 6`;document.querySelector('[data-hearing-result-title]').textContent=score>=3?'建议到店做专业听力检查':'建议持续关注听力变化';document.querySelector('[data-hearing-result-copy]').textContent=score>=3?'这是规则演示结果。请联系附近门店，由专业人员进一步检查。':'当前回答未显示明显困扰；如出现持续耳鸣、听不清或家人反馈，仍建议联系门店。';window.AmplifonDemoStore?.track?.('hearing_test_complete',{score});});
+    })();
+  </script>
+</body>
+</html>

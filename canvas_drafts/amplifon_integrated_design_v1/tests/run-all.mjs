@@ -146,8 +146,8 @@ const brokenLinks = await auditLocalLinks();
 const phaseBoundaryIssues = await auditPhaseBoundary(data);
 
 const expectedCounts = [
-  [data.screens.length, 34, 'canonical screens'],
-  [phase1Count, 27, 'Phase 1/Conditional screens'],
+  [data.screens.length, 35, 'canonical screens'],
+  [phase1Count, 28, 'Phase 1/Conditional screens'],
   [phase2Count, 7, 'Phase 2 reference screens'],
   [kimiCount, 18, 'Kimi sources'],
   [inspirationCount, 4, 'inspiration sources'],
@@ -181,8 +181,8 @@ requireDocument(readme, 'README.md', [
   ['Q-OPS-08', 'dashboard criteria range'],
 ]);
 requireDocument(report, 'verification-report.html', [
-  ['34 个 Canonical Screen', 'canonical-screen count'],
-  ['27 个 Phase 1/Conditional', 'Phase 1/Conditional count'],
+  ['35 个 Canonical Screen', 'canonical-screen count'],
+  ['28 个 Phase 1/Conditional', 'Phase 1/Conditional count'],
   ['7 个 Phase 2', 'Phase 2 count'],
   ['32 个来源', 'source count'],
   ['CHAIN-01', 'trace chain 1'],

@@ -17,7 +17,7 @@ vm.runInContext(traceSource, sandbox, { filename:'traceability-data.js' });
 const trace = sandbox.window.AMPLIFON_TRACEABILITY;
 
 const expectedPhase1 = [
-  'MP-HOME-01','MP-SERVICE-01','MP-BENEFITS-01','MP-MEMBER-CODE-01',
+  'MP-HOME-01','MP-SERVICE-01','MP-HEARING-TEST-01','MP-BENEFITS-01','MP-MEMBER-CODE-01',
   'MP-REFERRAL-01','MP-REFERRAL-02','MP-REFERRAL-03','MP-REFERRAL-04',
   'MP-POINTS-01','MP-MY-01','MP-PRODUCTS-01','MP-PRODUCT-DETAIL-01',
   'MP-STORES-01','MP-STORE-DETAIL-01','MP-MALL-01','MP-MALL-PRODUCT-01',
@@ -30,9 +30,9 @@ const expectedPhase2 = [
   'P2-FAMILY-01','P2-FAMILY-02','P2-FAMILY-03'
 ];
 const byId = new Map((trace?.screens || []).map((screen) => [screen.screenId, screen]));
-expect(byId.size === 34, `expected 34 canonical screens, found ${byId.size}`);
+expect(byId.size === 35, `expected 35 canonical screens, found ${byId.size}`);
 for (const screenId of [...expectedPhase1, ...expectedPhase2]) expect(byId.has(screenId), `missing canonical screen ${screenId}`);
-expect(expectedPhase1.every((id) => ['Phase 1','Conditional'].includes(byId.get(id)?.phase)), 'all 27 delivery screens must be Phase 1/Conditional');
+expect(expectedPhase1.every((id) => ['Phase 1','Conditional'].includes(byId.get(id)?.phase)), 'all 28 delivery screens must be Phase 1/Conditional');
 expect(expectedPhase2.every((id) => byId.get(id)?.phase === 'Phase 2'), 'all seven reference screens must remain Phase 2');
 
 for (const screenId of expectedPhase1) {
@@ -54,7 +54,7 @@ for (const id of [
 ]) expect(coverage.includes(id), `coverage matrix missing ${id}`);
 
 const manifest = JSON.parse(await readFile(path.join(outputDir, 'source-manifest.json'), 'utf8'));
-expect(manifest.length === 28, `expected 28 clickable views in source manifest, found ${manifest.length}`);
+expect(manifest.length === 29, `expected 29 clickable views in source manifest, found ${manifest.length}`);
 for (const row of manifest) expect(await readable(path.resolve(outputDir, row.targetPage)), `manifest output unreadable: ${row.targetPage}`);
 
 const hub = await readFile(path.join(outputDir, 'app/index.html'), 'utf8');
@@ -103,5 +103,5 @@ if (failures.length) {
   failures.forEach((failure) => console.error(`- ${failure}`));
   process.exitCode = 1;
 } else {
-  console.log('PASS 34 canonical screens; PASS 28 clickable views; PASS Persona/Journey/Scenario/Use Case coverage; PASS 34 API operations; PASS Phase boundary');
+  console.log('PASS 35 canonical screens; PASS 29 clickable views; PASS Persona/Journey/Scenario/Use Case coverage; PASS 34 API operations; PASS Phase boundary');
 }

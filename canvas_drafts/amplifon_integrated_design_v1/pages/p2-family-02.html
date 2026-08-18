@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>家庭协同：授权管理 · Phase 2 概念稿</title>
+    <link rel="stylesheet" href="../design-system.css">
+    <link rel="stylesheet" href="../phase2-pages.css">
+  </head>
+  <body>
+    <div class="phase2-lab">
+      <header class="phase2-lab__bar"><a class="phase2-lab__back" href="../index.html">← 返回设计追溯画布</a><span class="phase2-lab__meta">P2-FAMILY-02 · future reference</span></header>
+      <div class="phase2-workbench">
+        <div class="phase2-device">
+          <main id="P2-FAMILY-02" class="phase2-screen" data-screen-id="P2-FAMILY-02" data-personas="PER-01" data-journeys="J07" data-scenarios="SCN-02" data-usecases="UC-04" data-criteria="R1 R2 Q-SCOPE-01 Q-SEC-04" data-phase="Phase 2" data-visual-source="KIMI-13" data-readiness="future-preview">
+            <p class="phase-boundary phase-boundary--top" data-phase-warning="top">Phase 2 概念稿 / 不是本期承诺</p>
+            <header class="p2-header"><span class="p2-brand">amplifon 安湃声</span><span class="p2-step">授权管理概念</span></header>
+            <section data-state-view="preview">
+              <h1 class="p2-title">管理家人协助范围</h1>
+              <p class="p2-lead">下列开关只验证权限分组的理解方式；最终权限项、默认值、生效与撤回机制均待确认。</p>
+              <article class="p2-card">
+                <div class="p2-member"><span class="p2-avatar" aria-hidden="true">家</span><span><b>家人 A · 关系待确认</b><span>授权人、被授权人和有效期待确认</span></span><span class="care-pill care-pill--warning">概念</span></div>
+              </article>
+              <article class="p2-card" style="margin-top:16px"><div class="p2-switch-list">
+                <div class="p2-switch-row"><span><b>接收服务提醒 · 权限项待确认</b><span>提醒类型、通知渠道和可见范围待确认</span></span><button class="p2-switch" type="button" data-concept-toggle="reminder" aria-label="切换提醒权限概念" aria-pressed="true"></button></div>
+                <div class="p2-switch-row"><span><b>协助查看服务状态 · 权限项待确认</b><span>可见字段、脱敏和审计要求待确认</span></span><button class="p2-switch" type="button" data-concept-toggle="service-status" aria-label="切换查看服务状态权限概念" aria-pressed="false"></button></div>
+                <div class="p2-switch-row"><span><b>协助联系门店 · 权限项待确认</b><span>联系渠道、代理身份提示和留痕待确认</span></span><button class="p2-switch" type="button" data-concept-toggle="store-contact" aria-label="切换联系门店权限概念" aria-pressed="false"></button></div>
+              </div></article>
+              <article class="p2-card" style="margin-top:16px"><h2>高敏感信息</h2><p>默认不展示。是否存在、可见字段、单独授权和撤回要求均待确认。</p></article>
+              <p class="p2-note" data-assumption-boundary>边界：不把 L1–L5 等级或任何权限集合当作既定事实；不假设授权 API、角色映射、有效期或审计字段。</p>
+              <div class="p2-action"><button class="care-button care-button--primary" type="button" data-concept-action="permission-preview" data-feedback="已预览权限确认反馈；没有保存授权，权限模型与审计证据待确认">预览确认反馈（不保存）</button></div>
+              <p class="p2-feedback" data-concept-feedback role="status" aria-live="polite" hidden></p>
+            </section>
+            <p class="phase-boundary phase-boundary--bottom" data-phase-warning="bottom">Phase 2 概念稿 / 不是本期承诺</p>
+          </main>
+        </div>
+        <aside class="p2-source-panel"><h2>视觉与范围依据</h2><p>视觉来源：KIMI-13 / f2。借鉴权限行、开关和高敏感信息分区；明确拒绝把 Kimi 的 L1–L5 当作已确认模型。</p><ul class="p2-boundary-list"><li><b>Borrow</b>权限分组、开关反馈和撤回意识。</li><li><b>Adapt</b>所有权限名称都标记“待确认”。</li><li><b>不推演</b>角色、授权 API、有效期或审计字段。</li></ul><p><a href="../references/kimi-source-map.html#KIMI-13">查看 KIMI-13 取舍</a> · <a href="../references/kimi-pages/pages/f2.html">查看原始 f2</a></p></aside>
+      </div>
+    </div>
+    <script src="../traceability-data.js"></script>
+    <script src="../phase2-shell.js"></script>
+  </body>
+</html>

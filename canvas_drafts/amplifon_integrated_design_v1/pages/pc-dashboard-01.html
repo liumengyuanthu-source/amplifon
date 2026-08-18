@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>运营看板 · Amplifon Operations</title>
+    <link rel="stylesheet" href="../design-system.css">
+    <link rel="stylesheet" href="../business-pages.css">
+  </head>
+  <body>
+    <main id="PC-DASHBOARD-01" class="ops-page ops-dashboard-pc" data-screen-id="PC-DASHBOARD-01" data-personas="PER-04 PER-05" data-journeys="J03 J05 J06" data-scenarios="SCN-04" data-usecases="UC-03 UC-06" data-criteria="R1 R2 R3 R4 R5 Q-SCOPE-01 Q-UX-03 Q-UX-05 Q-FE-02 Q-SEC-03 Q-SEC-04 Q-OPS-01 Q-OPS-02 Q-OPS-03 Q-OPS-04 Q-OPS-05 Q-OPS-06 Q-OPS-07 Q-OPS-08" data-phase="Phase 1" data-required-states="default loading empty success error unavailable permission-denied manual-fallback" data-active-ops="dashboard" data-shell-navigation="ops-navigation" data-dashboard-contract="dashboardContract">
+      <section class="ops-page__content" id="dashboard">
+        <header class="ops-page-header">
+          <div><p class="eyebrow">运营中心 / 推荐与会员</p><h1>运营看板</h1><p>总部与门店视角的业务观察台；数值、来源与统计时点均待确认。</p></div>
+          <div class="ops-actions"><button class="care-button care-button--secondary" type="button" data-action="refresh">刷新数据</button><button class="care-button care-button--primary" type="button" data-action="export-excel">Excel 导出</button></div>
+        </header>
+        <nav class="ops-dashboard-nav" aria-label="看板业务导航">
+          <a href="#dashboard" data-dashboard-destination="dashboard">总览</a>
+          <a href="#referral-binding" data-dashboard-destination="referral-binding">推荐 / 绑定</a>
+          <a href="#points-reconciliation" data-dashboard-destination="points-reconciliation">积分 / 对账</a>
+          <a href="#membership-levels" data-dashboard-destination="membership-levels">会员 / 等级</a>
+          <a href="#ambassador-migration" data-dashboard-destination="ambassador-migration">大使迁移</a>
+          <a href="#business-report" data-dashboard-destination="business-report">经营报告</a>
+        </nav>
+        <section class="business-panel" aria-label="查看范围">
+          <div class="ops-actions"><strong>查看范围</strong><button type="button" class="care-button care-button--primary" data-action="dashboard-context" data-dashboard-action="select-hq" data-dashboard-view="HQ" data-state-id="HQ_VIEW">总部视角</button><button type="button" class="care-button care-button--secondary" data-action="dashboard-context" data-dashboard-action="select-store" data-dashboard-view="STORE" data-state-id="STORE_VIEW">门店视角</button><button type="button" class="care-button care-button--secondary" data-action="dashboard-context" data-dashboard-action="reset-context">重置范围</button></div>
+          <p aria-label="组织面包屑" data-dashboard-breadcrumb>GLOBAL（当前范围：待确认）</p>
+          <div class="ops-actions" aria-label="组织层级" data-dashboard-control="hierarchy-selector">
+            <button type="button" class="care-button care-button--secondary" data-action="dashboard-context" data-dashboard-action="breadcrumb-up">返回上级</button>
+            <button type="button" class="care-button care-button--secondary" data-action="dashboard-context" data-dashboard-action="drill-down">下钻</button>
+          </div>
+          <p data-dashboard-control="cross-store-selector">跨门店选择：待确认。</p>
+          <p data-dashboard-control="hq-summary">总部汇总：待确认。</p>
+          <p data-dashboard-control="unauthorized-entry">未授权条目不展示；授权边界：待确认。</p>
+          <p><span class="care-pill" data-state-id="PARTIAL-SCOPE">PARTIAL-SCOPE</span> 当前仅展示已授权范围，授权边界：待确认。</p>
+        </section>
+
+        <section class="state-view" data-state-view="default">
+          <section class="ops-metrics ops-kpi-strip" data-dashboard-module="kpi-strip" aria-label="关键指标">
+            <article class="ops-metric" data-dashboard-kpi="INVITES"><span data-kpi-field="label">本月发起邀请</span><b data-kpi-field="value">待确认</b><span data-kpi-field="definition">定义：待确认</span><span data-kpi-field="comparison">对比周期：待确认</span><span data-kpi-field="source">数据源：待确认</span><span data-kpi-field="status">截至 / 状态：待确认</span></article>
+            <article class="ops-metric" data-dashboard-kpi="BIND_RATE"><span data-kpi-field="label">绑定率</span><b data-kpi-field="value">待确认</b><span data-kpi-field="definition">定义：待确认</span><span data-kpi-field="comparison">对比周期：待确认</span><span data-kpi-field="source">数据源：待确认</span><span data-kpi-field="status">截至 / 状态：待确认</span></article>
+            <article class="ops-metric" data-dashboard-kpi="TEST_CONVERSION"><span data-kpi-field="label">测听转化率</span><b data-kpi-field="value">待确认</b><span data-kpi-field="definition">定义：待确认</span><span data-kpi-field="comparison">对比周期：待确认</span><span data-kpi-field="source">数据源：待确认</span><span data-kpi-field="status">截至 / 状态：待确认</span></article>
+            <article class="ops-metric" data-dashboard-kpi="PURCHASE_CONVERSION"><span data-kpi-field="label">购机转化率</span><b data-kpi-field="value">待确认</b><span data-kpi-field="definition">定义：待确认</span><span data-kpi-field="comparison">对比周期：待确认</span><span data-kpi-field="source">数据源：待确认</span><span data-kpi-field="status">截至 / 状态：待确认</span></article>
+            <article class="ops-metric" data-dashboard-kpi="POINTS_ACCURACY"><span data-kpi-field="label">积分发放准确率（T+0/T+1）</span><b data-kpi-field="value">待确认</b><span data-kpi-field="definition">定义：待确认</span><span data-kpi-field="comparison">对比周期：待确认</span><span data-kpi-field="source">数据源：待确认</span><span data-kpi-field="status">截至 / 状态：待确认</span></article>
+          </section>
+
+          <details class="business-panel ops-state-evidence" aria-label="看板状态证据" data-dashboard-state-evidence>
+            <summary>状态证据（按需展开）</summary>
+            <dl class="ops-contract">
+              <div><dt>用户文案</dt><dd data-dashboard-evidence="message">待确认。</dd></div>
+              <div><dt>下一步</dt><dd data-dashboard-evidence="nextAction">待确认。</dd></div>
+              <div><dt>事实源（SoT）</dt><dd data-dashboard-evidence="sot">待确认。</dd></div>
+              <div><dt>状态事件</dt><dd data-dashboard-evidence="event">待确认。</dd></div>
+              <div><dt>证据</dt><dd data-dashboard-evidence="evidence">待确认。</dd></div>
+              <div><dt>埋点口径</dt><dd data-dashboard-evidence="tracking">待确认。</dd></div>
+            </dl>
+          </details>
+
+          <div class="business-grid">
+            <article class="business-panel ops-funnel" id="referral-binding" data-dashboard-module="referral-funnel"><h2>推荐转化漏斗</h2><p>漏斗口径：邀请 → 绑定 → 测听 → 购机。每个节点的定义、负责人、事件与来源：待确认。</p><div class="ops-table-wrap"><table class="ops-table"><thead><tr><th>节点</th><th>当前值</th><th>转化率</th><th>当前层级</th><th>来源 / 证据</th></tr></thead><tbody><tr data-funnel-stage="invite"><td>邀请发起</td><td data-funnel-field="value">待确认</td><td data-funnel-field="conversion">待确认</td><td data-funnel-field="context">HQ / GLOBAL（当前层级上下文；组织名称待确认）</td><td><span data-funnel-field="source">数据源：待确认</span><br><span data-funnel-field="evidence">证据：待确认</span></td></tr><tr data-funnel-stage="bind"><td>成功绑定</td><td data-funnel-field="value">待确认</td><td data-funnel-field="conversion">待确认</td><td data-funnel-field="context">HQ / GLOBAL（当前层级上下文；组织名称待确认）</td><td><span data-funnel-field="source">数据源：待确认</span><br><span data-funnel-field="evidence">证据：待确认</span></td></tr><tr data-funnel-stage="hearing-test"><td>完成测听</td><td data-funnel-field="value">待确认</td><td data-funnel-field="conversion">待确认</td><td data-funnel-field="context">HQ / GLOBAL（当前层级上下文；组织名称待确认）</td><td><span data-funnel-field="source">数据源：待确认</span><br><span data-funnel-field="evidence">证据：待确认</span></td></tr><tr data-funnel-stage="purchase"><td>完成购机</td><td data-funnel-field="value">待确认</td><td data-funnel-field="conversion">待确认</td><td data-funnel-field="context">HQ / GLOBAL（当前层级上下文；组织名称待确认）</td><td><span data-funnel-field="source">数据源：待确认</span><br><span data-funnel-field="evidence">证据：待确认</span></td></tr></tbody></table></div></article>
+            <article class="business-panel" id="membership-levels" data-dashboard-module="membership-distribution"><h2>会员等级分布</h2><p>各会员等级人数与占比：待确认。</p><p>白金会员占比 3%仅为业务观察，计算周期与分母：待确认。</p><ul><li>普通会员：待确认</li><li>银卡会员：待确认</li><li>金卡会员：待确认</li><li>白金会员：待确认</li></ul></article>
+          </div>
+
+          <article class="business-panel ops-hierarchy-table" id="hierarchy" data-dashboard-module="hierarchy-table"><h2>组织层级表现</h2><p>仅显示当前节点的直接子级；组织实例与名称待确认。</p><div class="ops-table-wrap"><table class="ops-table"><thead><tr><th>层级</th><th>组织名称</th><th>本月发起邀请</th><th>购机转化率</th><th>操作</th></tr></thead><tbody data-dashboard-hierarchy-body><tr data-dashboard-child-row="true" data-hierarchy-level="REGION" data-hierarchy-path="GLOBAL/REGION"><td>大区</td><td>待确认</td><td>待确认</td><td>待确认</td><td><button type="button" data-action="drill-hierarchy" data-dashboard-action="drill-down" data-drill-target="REGION">下钻</button></td></tr></tbody></table></div><span class="visually-hidden" data-state-id="STORE-LEAF">STORE-LEAF</span></article>
+
+          <div class="business-grid">
+            <article class="business-panel" id="ambassador-migration" data-dashboard-module="ambassador-migration"><h2>大使迁移</h2><p>迁移规则、来源系统、负责人和截至时间：待确认。</p><ul><li data-migration-status="mapped">已映射：待确认</li><li data-migration-status="pending-activation">待激活：待确认</li><li data-migration-status="store-claim">门店认领：待确认</li><li data-migration-status="exception-list">异常清单：待确认</li></ul></article>
+            <article class="business-panel business-panel--warning" id="points-reconciliation" data-dashboard-module="exceptions"><h2>异常与待处理事项</h2><ul><li data-exception-type="arrived-unbound">已到店未绑定：待确认</li><li data-exception-type="protection-warning">保护期预警：待确认</li><li data-exception-type="migration-inactive">迁移未激活：待确认</li><li data-exception-type="points-discrepancy">积分对账差异：待确认</li></ul><p data-state-id="STALE-DATA">STALE-DATA：数据新鲜度与最新更新时间待确认。</p><p data-state-id="PARTIAL-DATA">PARTIAL-DATA：当前仅展示已返回的数据，缺失范围待确认。</p><p data-state-id="UNAVAILABLE">UNAVAILABLE：组织或权限服务不可用时，不展示未经核验范围。</p><button type="button" class="care-button care-button--secondary" data-action="manual-review">人工核对</button></article>
+          </div>
+
+          <article class="business-panel ops-report-center" id="business-report" data-dashboard-module="report-center"><h2>月度经营报告</h2><p>报告月份、生成时间、数据来源与负责人：待确认。</p><div class="ops-actions"><button type="button" class="care-button care-button--secondary" data-action="generate-monthly-report">月度经营报告生成</button><button type="button" class="care-button care-button--primary" data-action="export-excel">Excel 导出</button></div></article>
+        </section>
+
+        <section class="state-view" data-state-view="loading" hidden><article class="business-panel" aria-busy="true"><h2>正在读取运营指标</h2><p>数据源、查询时点与刷新事件：待确认。</p><div class="skeleton"></div></article></section>
+        <section class="state-view" data-state-view="empty" hidden><div class="care-empty-state"><h2 class="care-empty-state__title">当前筛选下暂无数据</h2><p class="care-empty-state__message">请核对时间范围与数据源状态，筛选口径：待确认。</p><button class="care-button care-button--secondary" type="button" data-action="refresh">重新读取</button></div></section>
+        <section class="state-view" data-state-view="success" hidden><article class="business-panel"><h2>看板数据已加载</h2><p>数值、时间范围和指标定义仍以待确认数据合同为准。</p><button type="button" class="care-button care-button--primary" data-action="export-excel">Excel 导出</button></article></section>
+        <section class="state-view" data-state-view="error" hidden><div class="care-error-state"><h2 class="care-error-state__title">看板读取失败</h2><p class="care-error-state__message">失败系统与原因：待确认。</p><button class="care-button care-button--secondary" type="button" data-action="manual-review">人工核对</button></div></section>
+        <section class="state-view" data-state-view="unavailable" hidden><article class="business-panel business-panel--warning"><h2>运营看板暂不可用</h2><p>恢复时间：待确认。Excel 导出在数据不可用时不会伪造结果。</p></article></section>
+        <section class="state-view" data-state-view="permission-denied" hidden><article class="business-panel business-panel--warning"><h2>无权查看当前指标</h2><p>角色权限、数据范围与申请流程：待确认。</p><button class="care-button care-button--secondary" type="button" data-action="manual-review">申请权限核对</button></article></section>
+        <section class="state-view" data-state-view="manual-fallback" hidden><article class="business-panel"><h2>转人工数据核对</h2><p>受理角色、工单方式、导出权限与审计字段：待确认。</p><button class="care-button care-button--primary" type="button" data-action="manual-review">记录人工复核</button></article></section>
+      </section>
+    </main>
+    <script src="../traceability-data.js"></script>
+    <script>
+      const screen = window.AMPLIFON_TRACEABILITY?.screens?.find((item) => item.screenId === 'PC-DASHBOARD-01');
+      const dashboardContract = screen && screen.dashboardContract;
+      document.querySelector('#PC-DASHBOARD-01').dataset.dashboardStateIds = (dashboardContract?.stateIds ?? []).join(' ');
+    </script>
+    <script src="../ops-shell.js"></script>
+  </body>
+</html>

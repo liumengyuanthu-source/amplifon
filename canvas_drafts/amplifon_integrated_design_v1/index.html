@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Amplifon 设计追溯画布</title>
+    <link rel="stylesheet" href="design-system.css">
+    <style>
+      :root { --canvas-ink: #26211e; --canvas-muted: #746e69; --canvas-grid: rgb(116 110 105 / 11%); }
+      html, body { height: 100%; overflow: hidden; }
+      body { background: var(--care-bg); color: var(--canvas-ink); }
+      button, select, input { min-height: 42px; }
+      .canvas-app { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); height: 100%; min-height: 0; }
+      .canvas-header { grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 20px 12px; background: #fff; border-bottom: 1px solid var(--line); }
+      .canvas-header h1 { margin: 0; font-size: 24px; letter-spacing: -.025em; }
+      .canvas-header p { margin: 4px 0 0; color: var(--text-muted); font-size: 14px; }
+      .header-meta { display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+      .brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: var(--amplifon-red); color: #fff; font-weight: 800; }
+      .toolbar { grid-row: 3; display: grid; grid-template-columns: minmax(180px, 1.5fr) repeat(5, minmax(120px, 1fr)) auto; gap: 8px; padding: 10px 20px; border-bottom: 1px solid var(--line); background: rgb(255 255 255 / 96%); box-shadow: 0 6px 18px rgb(23 23 23 / 5%); z-index: 5; }
+      .toolbar label { display: grid; gap: 3px; color: var(--text-muted); font-size: 12px; font-weight: 700; }
+      .toolbar input, .toolbar select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text-main); font-size: 14px; }
+      .zoom-controls { display: flex; gap: 5px; align-self: end; }
+      .icon-button { min-width: 42px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text-main); cursor: pointer; font-size: 14px; font-weight: 800; }
+      .workspace { grid-row: 4; position: relative; min-height: 0; overflow: hidden; cursor: grab; background-color: #eeebe6; background-image: linear-gradient(var(--canvas-grid) 1px, transparent 1px), linear-gradient(90deg, var(--canvas-grid) 1px, transparent 1px); background-size: 24px 24px; }
+      .workspace.is-dragging { cursor: grabbing; }
+      .canvas-viewport { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+      .canvas-world { display: grid; grid-template-columns: 260px 280px 320px 300px 390px 310px 340px; gap: 18px; width: max-content; min-height: 1000px; padding: 28px 360px 220px 28px; }
+      .lane { align-self: start; border: 1px solid rgb(222 217 211 / 90%); border-radius: 22px; background: rgb(247 245 242 / 86%); box-shadow: 0 8px 28px rgb(23 23 23 / 7%); overflow: hidden; backdrop-filter: blur(8px); }
+      .lane-header { position: sticky; top: 0; z-index: 2; padding: 16px; border-bottom: 1px solid var(--line); background: rgb(255 255 255 / 94%); }
+      .lane-kicker { color: var(--amplifon-red); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+      .lane h2 { margin: 4px 0 0; font-size: 18px; }
+      .lane-count { margin: 5px 0 0; color: var(--text-muted); font-size: 12px; }
+      .lane-content { display: grid; gap: 10px; padding: 12px; }
+      .trace-card { position: relative; display: grid; gap: 8px; padding: 13px; border: 1px solid var(--line); border-radius: 15px; background: #fff; box-shadow: 0 3px 10px rgb(23 23 23 / 5%); transition: opacity .18s, border-color .18s, box-shadow .18s, transform .18s; cursor: pointer; }
+      .trace-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-card); }
+      .trace-card.is-selected, .trace-card.is-related { border-color: var(--amplifon-red); box-shadow: 0 0 0 2px rgb(200 16 46 / 12%); }
+      .trace-card.is-selected { background: #fff8f8; }
+      .trace-card.is-dimmed, .trace-card.is-filter-dimmed { opacity: .2; }
+      .trace-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+      .trace-id { color: var(--amplifon-red); font-size: 12px; font-weight: 850; letter-spacing: .035em; }
+      .trace-title { margin: 2px 0 0; font-size: 16px; line-height: 1.35; }
+      .trace-copy { margin: 0; color: var(--text-muted); font-size: 12px; line-height: 1.55; }
+      .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+      .tag { display: inline-flex; align-items: center; min-height: 23px; padding: 3px 7px; border-radius: 999px; background: #f0ede9; color: #5f5954; font-size: 11px; font-weight: 700; }
+      .tag.phase-1 { background: var(--success-bg); color: var(--success); }
+      .tag.phase-2 { background: var(--warning-bg); color: var(--warning); }
+      .tag.conditional { background: var(--info-bg); color: var(--info); }
+      .screen-card { gap: 10px; }
+      .screen-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .metric { padding: 8px; border-radius: 10px; background: #f7f5f2; }
+      .metric b { display: block; font-size: 13px; }
+      .metric span { color: var(--text-muted); font-size: 10px; }
+      .card-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+      .card-actions button { min-height: 36px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--text-main); cursor: pointer; font-size: 11px; font-weight: 750; }
+      .card-actions button:first-child { border-color: var(--amplifon-red); color: var(--amplifon-red); }
+      details.phase-two { margin-top: 5px; border-top: 1px solid var(--line); }
+      details.phase-two > summary { padding: 13px 14px; color: var(--warning); font-size: 13px; font-weight: 800; cursor: pointer; list-style-position: inside; }
+      .phase2-watermark { margin: 0 12px 10px; padding: 9px; border: 1px dashed #d49a42; border-radius: 10px; background: var(--warning-bg); color: var(--warning); font-size: 11px; font-weight: 800; text-align: center; }
+      .canvas-sidecar { position: absolute; z-index: 8; top: 16px; right: 16px; display: grid; gap: 10px; width: min(390px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow-y: auto; overscroll-behavior: contain; pointer-events: none; scrollbar-gutter: stable; }
+      .panel { border: 1px solid var(--line); border-radius: 18px; background: rgb(255 255 255 / 97%); box-shadow: var(--shadow-float); overflow: hidden; pointer-events: auto; }
+      .panel[hidden] { display: none; }
+      .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+      .panel-head h2 { margin: 2px 0 0; font-size: 18px; }
+      .panel-body { max-height: 52vh; padding: 14px 16px; overflow: auto; }
+      .close-button { min-width: 38px; min-height: 38px; border: 0; border-radius: 10px; background: #f2efeb; cursor: pointer; }
+      .preview-stage { position: relative; height: 360px; background: #f4f1ed; }
+      .preview-placeholder { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; gap: 8px; padding: 24px; text-align: center; }
+      .preview-placeholder b { font-size: 18px; }
+      .preview-placeholder p { margin: 0; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+      .preview-placeholder a { display: inline-flex; justify-self: center; padding: 8px 12px; border: 1px solid var(--amplifon-red); border-radius: 9px; color: var(--amplifon-red); font-size: 12px; font-weight: 800; text-decoration: none; }
+      .preview-stage iframe { width: 100%; height: 100%; border: 0; background: #fff; visibility: hidden; }
+      .preview-stage iframe.is-ready { visibility: visible; }
+      .detail-section + .detail-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+      .detail-section h3 { margin: 0 0 8px; font-size: 14px; }
+      .detail-grid { display: grid; gap: 7px; }
+      .detail-row { padding: 9px 10px; border-radius: 10px; background: #f7f5f2; font-size: 12px; line-height: 1.5; }
+      .detail-row b { color: var(--text-main); }
+      .detail-row span { color: var(--text-muted); }
+      .integrity-warning { grid-row: 2; margin: 0; padding: 9px 20px; border-bottom: 1px solid #efb8b0; background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 700; }
+      .integrity-warning[hidden] { display: none; }
+      .inspiration-dock { position: absolute; z-index: 6; left: 16px; bottom: 14px; width: 320px; border: 1px solid var(--line); border-radius: 16px; background: rgb(255 255 255 / 94%); box-shadow: var(--shadow-card); overflow: hidden; }
+      .inspiration-dock summary { padding: 12px 14px; font-size: 13px; font-weight: 800; cursor: pointer; }
+      .inspiration-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0 10px 10px; }
+      .inspiration-grid a { display: block; min-width: 0; }
+      .inspiration-grid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 9px; border: 1px solid var(--line); }
+      .zoom-readout { min-width: 54px; text-align: center; }
+      @media (max-width: 1100px) { .toolbar { grid-template-columns: repeat(3, 1fr); } .zoom-controls { align-self: end; } }
+      @media (max-width: 720px) { .canvas-header { padding: 12px; } .header-meta { display: none; } .toolbar { grid-template-columns: 1fr 1fr; padding: 8px 12px; } .canvas-sidecar { right: 8px; width: calc(100% - 16px); } .inspiration-dock { left: 8px; bottom: 8px; width: 250px; } }
+    </style>
+  </head>
+  <body>
+    <main class="canvas-app" aria-label="Amplifon 设计追溯画布">
+      <header class="canvas-header">
+        <div>
+          <h1>Amplifon 设计追溯画布</h1>
+          <p>从设计决策到验收证据 · 点击任意节点查看完整关联</p>
+        </div>
+        <div class="header-meta"><span class="brand-mark" aria-hidden="true">A</span><span>Care UI · Phase 1 delivery</span></div>
+      </header>
+
+      <p id="integrity-warning" class="integrity-warning" role="alert" hidden></p>
+
+      <section class="toolbar" aria-label="画布筛选与缩放">
+        <label>搜索<input id="search-filter" type="search" placeholder="ID、页面或证据…" autocomplete="off"></label>
+        <label>Phase<select id="phase-filter"><option value="">全部 Phase</option></select></label>
+        <label>Persona<select id="persona-filter"><option value="">全部 Persona</option></select></label>
+        <label>Journey<select id="journey-filter"><option value="">全部 Journey</option></select></label>
+        <label>Use Case<select id="use-case-filter"><option value="">全部 Use Case</option></select></label>
+        <label>Criteria<select id="criteria-filter"><option value="">全部 Criteria</option></select></label>
+        <div class="zoom-controls" aria-label="缩放控制">
+          <button id="zoom-out" class="icon-button" type="button" aria-label="缩小">−</button>
+          <button id="zoom-reset" class="icon-button zoom-readout" type="button" aria-label="复位缩放">100%</button>
+          <button id="zoom-in" class="icon-button" type="button" aria-label="放大">＋</button>
+        </div>
+      </section>
+
+      <section id="canvas-workspace" class="workspace" aria-label="可拖拽七泳道画布">
+        <div id="canvas-viewport" class="canvas-viewport">
+          <div class="canvas-world">
+            <section id="lane-decisions" class="lane" aria-labelledby="heading-decisions"><header class="lane-header"><span class="lane-kicker">01 · why</span><h2 id="heading-decisions">Design Decisions</h2><p class="lane-count" data-count-for="decisions"></p></header><div class="lane-content" data-lane-content="decisions"></div></section>
+            <section id="lane-personas" class="lane" aria-labelledby="heading-personas"><header class="lane-header"><span class="lane-kicker">02 · who</span><h2 id="heading-personas">Personas</h2><p class="lane-count" data-count-for="personas"></p></header><div class="lane-content" data-lane-content="personas"></div></section>
+            <section id="lane-journeys" class="lane" aria-labelledby="heading-journeys"><header class="lane-header"><span class="lane-kicker">03 · context</span><h2 id="heading-journeys">Journey / Scenario</h2><p class="lane-count" data-count-for="journeys"></p></header><div class="lane-content" data-lane-content="journeys"></div></section>
+            <section id="lane-use-cases" class="lane" aria-labelledby="heading-use-cases"><header class="lane-header"><span class="lane-kicker">04 · task</span><h2 id="heading-use-cases">Use Case / Flow</h2><p class="lane-count" data-count-for="useCases"></p></header><div class="lane-content" data-lane-content="useCases"></div></section>
+            <section id="lane-screens" class="lane" aria-labelledby="heading-screens"><header class="lane-header"><span class="lane-kicker">05 · interface</span><h2 id="heading-screens">Canonical Screen / State</h2><p class="lane-count" data-count-for="screens"></p></header><div class="lane-content" data-lane-content="screens"></div><details id="phase-2-group" class="phase-two"><summary>Phase 2 · 未来能力（默认折叠）</summary><p class="phase2-watermark">Future reference / 不进入 Phase 1 验收</p><div class="lane-content" data-lane-content="phase2"></div></details></section>
+            <section id="lane-criteria" class="lane" aria-labelledby="heading-criteria"><header class="lane-header"><span class="lane-kicker">06 · evidence</span><h2 id="heading-criteria">Criteria / Readiness</h2><p class="lane-count" data-count-for="criteria"></p></header><div class="lane-content" data-lane-content="criteria"></div></section>
+            <section id="lane-delivery" class="lane" aria-labelledby="heading-delivery"><header class="lane-header"><span class="lane-kicker">07 · build</span><h2 id="heading-delivery">Development Delivery</h2><p class="lane-count" data-count-for="delivery"></p></header><div class="lane-content" data-lane-content="delivery"></div></section>
+          </div>
+        </div>
+
+        <aside class="canvas-sidecar" aria-label="页面详情">
+          <section id="page-preview" class="panel" hidden aria-labelledby="preview-title">
+            <header class="panel-head"><div><span class="trace-id" id="preview-id">PAGE</span><h2 id="preview-title">页面预览</h2></div><button class="close-button" type="button" data-close-panel="page-preview" aria-label="关闭页面预览">×</button></header>
+            <div class="preview-stage"><div id="preview-placeholder" class="preview-placeholder"><b>安全预览等待中</b><p>选择页面后，仅在目标成功加载时显示；缺失页面会保留此说明。</p></div><iframe id="preview-frame" title="页面预览" sandbox="allow-scripts allow-same-origin"></iframe></div>
+          </section>
+          <section id="criteria-panel" class="panel" hidden aria-labelledby="criteria-title">
+            <header class="panel-head"><div><span class="trace-id" id="criteria-panel-id">SCREEN</span><h2 id="criteria-title">验收条件</h2></div><button class="close-button" type="button" data-close-panel="criteria-panel" aria-label="关闭验收条件">×</button></header>
+            <div id="criteria-panel-content" class="panel-body"></div>
+          </section>
+        </aside>
+
+        <details class="inspiration-dock">
+          <summary>视觉参考层 · 4 inspiration assets</summary>
+          <div class="inspiration-grid">
+            <a href="references/inspiration-board.html" aria-label="查看带批注的灵感图板"><img src="references/assets/inspiration-01-doctor-card.jpg" alt="医生卡片界面灵感"></a>
+            <a href="references/inspiration-board.html" aria-label="查看带批注的灵感图板"><img src="references/assets/inspiration-02-report-cards.jpg" alt="报告卡片界面灵感"></a>
+            <a href="references/inspiration-board.html" aria-label="查看带批注的灵感图板"><img src="references/assets/inspiration-03-scheduling.jpg" alt="预约界面灵感"></a>
+            <a href="references/inspiration-board.html" aria-label="查看带批注的灵感图板"><img src="references/assets/inspiration-04-soft-medical.jpg" alt="柔和医疗风格界面灵感"></a>
+          </div>
+          <p style="margin:0 12px 12px;font-size:12px;line-height:1.5"><a href="references/inspiration-board.html">灵感图板：组件借鉴边界</a> · <a href="references/kimi-source-map.html">Kimi 18 页来源映射</a></p>
+        </details>
+      </section>
+    </main>
+
+    <script src="traceability-data.js"></script>
+    <script src="development-delivery.js"></script>
+    <script src="references/source-index.js"></script>
+    <script src="criteria-panel.js"></script>
+    <script src="canvas.js"></script>
+  </body>
+</html>

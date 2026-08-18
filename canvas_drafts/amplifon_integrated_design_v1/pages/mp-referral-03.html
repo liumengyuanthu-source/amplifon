@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>好友落地与绑定 · Amplifon Care UI</title>
+    <link rel="stylesheet" href="../design-system.css">
+    <link rel="stylesheet" href="../business-pages.css">
+  </head>
+  <body>
+    <main id="MP-REFERRAL-03" class="care-app" data-screen-id="MP-REFERRAL-03" data-personas="PER-02 PER-03" data-journeys="J02 J03 J04" data-scenarios="SCN-01" data-usecases="UC-02 UC-05" data-criteria="R1 R2 R3 R4 R5 Q-SCOPE-01 Q-UX-01 Q-UX-02 Q-UX-03 Q-UX-04 Q-UX-06 Q-FE-01 Q-FE-02 Q-SEC-02 Q-SEC-03 Q-SEC-04" data-phase="Phase 1" data-required-states="default loading empty success error unavailable permission-denied manual-fallback checking eligible existing-member protection-conflict authorization-denied expired bound" data-active-tab="benefits" data-shell-navigation="care-four-tabs">
+      <header class="screen-intro"><div class="screen-intro__row"><div><p class="care-eyebrow">好友邀请</p><h1 class="care-title">确认邀请与绑定</h1></div><span class="care-pill care-pill--success">Phase 1</span></div></header>
+      <section class="consent-box"><h2>授权用途</h2><p>在你同意后，手机号等最少必要信息仅用于核对会员身份、90天保护期和本次推荐归因。事实源、保存期限与责任方待确认。</p></section>
+      <section class="screen-stage">
+        <section class="state-view" data-state-view="default"><article class="business-panel"><h2>先授权，再校核资格</h2><p>拒绝授权可以直接退出，不影响联系门店咨询。</p><div class="state-actions"><button class="care-button care-button--primary" type="button" data-action="authorize" data-next-state="checking">同意并校核</button><button class="care-button care-button--quiet" type="button" data-action="exit">暂不授权并退出</button></div></article></section>
+        <section class="state-view" data-state-view="loading" hidden><article class="business-panel" aria-busy="true"><h2>正在载入邀请</h2><p>邀请来源与读取事件待确认。</p><div class="skeleton"></div></article></section>
+        <section class="state-view" data-state-view="empty" hidden><div class="care-empty-state"><h2 class="care-empty-state__title">没有找到邀请</h2><p class="care-empty-state__message">请核对邀请码，或联系门店。</p><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div></section>
+        <section class="state-view" data-state-view="success" hidden><article class="business-panel"><h2>邀请读取成功</h2><p>请阅读授权用途后继续校核。</p><button class="care-button care-button--primary" type="button" data-action="authorize" data-next-state="checking">同意并校核</button></article></section>
+        <section class="state-view" data-state-view="error" hidden><div class="care-error-state"><h2 class="care-error-state__title">邀请读取失败</h2><p class="care-error-state__message">失败原因待确认。</p><button class="care-button care-button--primary" type="button" data-action="reload">重新加载</button></div></section>
+        <section class="state-view" data-state-view="unavailable" hidden><article class="business-panel business-panel--warning"><h2>绑定功能暂不可用</h2><p>恢复时间待确认，可安全退出或联系门店。</p><button class="care-button care-button--secondary" type="button" data-action="exit">退出</button></article></section>
+        <section class="state-view" data-state-view="permission-denied" hidden><article class="business-panel business-panel--warning"><h2>当前没有操作权限</h2><p>未提交绑定。权限来源和恢复方式待确认。</p><button class="care-button care-button--quiet" type="button" data-action="exit">退出</button></article></section>
+        <section class="state-view" data-state-view="manual-fallback" hidden><article class="care-store-card"><span class="care-store-icon" aria-hidden="true">店</span><div><h2 class="care-store-card__name">门店人工核对</h2><p class="care-store-card__details">补绑权限、证据与审计字段待确认。</p></div><button class="care-button care-button--primary care-store-card__action" type="button" data-action="contact-store">联系门店</button></article></section>
+        <section class="state-view" data-state-view="checking" hidden><article class="business-panel" aria-busy="true"><h2>正在校核资格</h2><p>会员身份、保护期与绑定事实源由 CRM/SCRM/业务共同确认。</p><div class="skeleton"></div><div class="skeleton skeleton--short"></div></article></section>
+        <section class="state-view" data-state-view="eligible" hidden><article class="business-panel business-panel--info"><h2>符合绑定条件</h2><p>提交后将记录本次归因。重复提交不会重复绑定，幂等键与结果事实源待确认。</p><button class="care-button care-button--primary" type="button" data-action="authorize" data-next-state="checking">确认绑定</button></article></section>
+        <section class="state-view" data-state-view="existing-member" hidden><article class="business-panel business-panel--warning"><h2>已是会员</h2><p>已有会员是否参与本次推荐及其判定口径待确认。</p><button class="care-button care-button--secondary" type="button" data-action="contact-store">咨询门店</button></article></section>
+        <section class="state-view" data-state-view="protection-conflict" hidden><article class="business-panel business-panel--warning"><h2>存在保护期冲突</h2><p>当前推荐不能覆盖既有归因。保护期起点、优先级和申诉流程待确认。</p><button class="care-button care-button--secondary" type="button" data-action="contact-store">申请人工核对</button></article></section>
+        <section class="state-view" data-state-view="authorization-denied" hidden><article class="business-panel"><h2>已拒绝授权</h2><p>没有继续提交或绑定信息。你可以安全退出。</p><button class="care-button care-button--quiet" type="button" data-action="exit">退出页面</button></article></section>
+        <section class="state-view" data-state-view="expired" hidden><article class="business-panel business-panel--warning"><h2>邀请已失效</h2><p>失效时间、原因与是否可重新发起待确认。</p><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></article></section>
+        <section class="state-view" data-state-view="bound" hidden><article class="business-panel"><h2>已确认绑定结果</h2><p>重复提交会返回同一绑定结果，不会重复创建。下一步可到店咨询并查看进度。</p><button class="care-button care-button--primary" type="button" data-action="view-progress">查看邀请进度</button></article></section>
+      </section>
+    </main>
+    <script src="../traceability-data.js"></script>
+    <script src="../page-shell.js"></script>
+  </body>
+</html>

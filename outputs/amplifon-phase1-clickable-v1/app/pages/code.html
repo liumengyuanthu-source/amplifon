@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=390, initial-scale=1"><style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { width:390px; height:844px; overflow:hidden; }
+body { font-family:"PingFang SC","MiSans","Microsoft YaHei",sans-serif; background:#F7F4F2; color:#25161A; position:relative; }
+.bgfx { position:absolute; inset:0; pointer-events:none; }
+.bgfx .glow { position:absolute; top:0; left:0; right:0; height:360px; background:linear-gradient(180deg, #FBE7EA 0%, rgba(251,231,234,0) 100%); }
+.bgfx svg { position:absolute; top:36px; right:-30px; opacity:.07; }
+.bgfx .circle { position:absolute; width:200px; height:200px; border-radius:50%; background:radial-gradient(circle, rgba(197,22,50,.06) 0%, rgba(197,22,50,0) 70%); top:-60px; left:-70px; }
+.status { height:44px; display:flex; align-items:center; justify-content:space-between; padding:0 24px 0 28px; position:relative; }
+.status .time { font-size:15px; font-weight:600; }
+.status .icons { display:flex; align-items:center; gap:6px; }
+.topbar { display:flex; align-items:center; justify-content:space-between; padding:6px 20px 0; position:relative; }
+.logo { font-size:19px; font-weight:800; color:#C51632; letter-spacing:.2px; }
+.logo small { font-size:11px; font-weight:500; color:#8A8284; margin-left:5px; letter-spacing:1px; }
+.ptitle { font-size:24px; font-weight:700; padding:10px 20px 0; position:relative; }
+.bell { width:38px; height:38px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(37,22,26,.05); position:relative; }
+.bell .dot { position:absolute; top:9px; right:10px; width:8px; height:8px; border-radius:50%; background:#C51632; border:2px solid #fff; }
+.card { background:#fff; border-radius:20px; box-shadow:0 8px 24px rgba(37,22,26,.06); position:relative; }
+.btn-primary { height:54px; border-radius:999px; background:#C51632; color:#fff; font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:6px; }
+.btn-ghost { height:54px; border-radius:999px; border:1.5px solid #E7E1E2; color:#25161A; font-size:16px; font-weight:600; display:flex; align-items:center; justify-content:center; background:#fff; }
+.tabbar { position:absolute; left:0; right:0; bottom:0; height:84px; background:#fff; box-shadow:0 -6px 20px rgba(37,22,26,.06); display:flex; align-items:flex-start; padding:10px 6px 0; z-index:5; }
+.tab { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; color:#8A8284; }
+.tab span { font-size:11px; font-weight:600; }
+.tab.on { color:#C51632; }
+.tabcode { flex:1; display:flex; flex-direction:column; align-items:center; }
+.tabcode .circle { width:56px; height:56px; border-radius:50%; background:#C51632; margin-top:-24px; box-shadow:0 8px 18px rgba(197,22,50,.35); display:flex; align-items:center; justify-content:center; border:4px solid #F7F4F2; }
+.tabcode span { font-size:11px; font-weight:700; color:#C51632; margin-top:3px; }
+
+.userstrip { margin:14px 20px 0; padding:14px 18px; display:flex; align-items:center; gap:12px; }
+.userstrip .uav { width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,#C51632,#E5314D); color:#fff; font-size:18px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+.userstrip h4 { font-size:16px; font-weight:800; display:flex; align-items:center; gap:7px; }
+.userstrip .vipchip { font-size:10.5px; font-weight:700; color:#8A6A1F; background:linear-gradient(90deg,#F3D9A4,#EAD29B); border-radius:999px; padding:3px 8px; }
+.userstrip p { font-size:12px; color:#8A8284; margin-top:2px; }
+.qrwrap { margin:14px 20px 0; padding:26px 22px 22px; text-align:center; }
+.qrwrap img { width:236px; height:236px; }
+.qrwrap .tip { margin-top:14px; font-size:15px; font-weight:700; }
+.qrwrap .mno { margin-top:8px; font-size:12.5px; color:#8A8284; font-variant-numeric:tabular-nums; }
+.fallback { margin:14px 20px 0; padding:15px 18px; display:flex; align-items:center; justify-content:center; gap:8px; font-size:14px; font-weight:600; }
+.fallback b { color:#C51632; font-size:19px; font-variant-numeric:tabular-nums; }
+.safe { margin:12px 20px 0; text-align:center; font-size:11.5px; color:#8A8284; display:flex; align-items:center; justify-content:center; gap:5px; position:relative; }
+</style><link rel="stylesheet" href="../shared/delivery.css"></head><body data-screen-id="MP-MEMBER-CODE-01"><div class="bgfx"><div class="glow"></div><div class="circle"></div>
+<svg width="240" height="200" viewBox="0 0 240 200" fill="none" stroke="#C51632" stroke-width="6" stroke-linecap="round">
+<path d="M10 120 Q40 60 70 120 T130 120 T190 120"/><path d="M30 150 Q60 95 90 150 T150 150 T210 150"/>
+</svg></div><div class="status"><div class="time">9:41</div><div class="icons">
+<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="7" width="3" height="5" rx="1" fill="#25161A"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#25161A"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#25161A"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#25161A"/></svg>
+<svg width="24" height="12" viewBox="0 0 25 12"><rect x="0" y="1" width="20" height="10" rx="3" fill="none" stroke="#25161A" stroke-opacity=".4"/><rect x="2" y="3" width="14" height="6" rx="1.5" fill="#25161A"/><rect x="22" y="4" width="2.5" height="4" rx="1" fill="#25161A" fill-opacity=".4"/></svg>
+</div></div>
+<div class="fhead"><div class="fback"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#25161A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></div><div class="ft">会员码</div></div>
+<div class="card userstrip"><div class="uav">王</div><div><h4>王阿姨 <span class="vipchip">金卡会员</span></h4><p>到店核销出示此码</p></div></div>
+<div class="card qrwrap"><img src="../assets/qr.png"><div class="tip">向门店工作人员出示此码</div><div class="mno">每 60 秒自动刷新 · 截图无效</div></div>
+<div class="card fallback">如扫码异常，请提供手机号后 4 位：<b>5678</b></div>
+<div class="safe"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z"/></svg>会员信息已加密保护</div>
+<script src="../shared/contracts.js"></script><script src="../shared/mock-api.js"></script><script src="../shared/prototype-runtime.js?v=20260818b"></script></body></html>

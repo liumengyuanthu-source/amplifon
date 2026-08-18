@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Amplifon 设计追踪画布｜验证报告</title>
+  <style>
+    :root { --red:#c8102e; --ink:#171717; --muted:#6b6662; --bg:#f7f5f2; --card:#fff; --green:#18794e; --amber:#9a6700; --line:#ded8d3; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+    main { width:min(1180px,calc(100% - 32px)); margin:0 auto; padding:40px 0 72px; }
+    header { display:grid; gap:18px; padding:28px; border-radius:26px; color:#fff; background:linear-gradient(135deg,#8f0b23,var(--red)); box-shadow:0 18px 40px rgb(80 15 27 / 18%); }
+    h1,h2,h3,p { margin-top:0; } h1 { font-size:clamp(30px,5vw,54px); line-height:1.08; margin-bottom:0; } h2 { margin:34px 0 14px; font-size:26px; } h3 { margin-bottom:8px; }
+    .lede { max-width:820px; font-size:18px; margin:0; }
+    .badges,.stats { display:flex; flex-wrap:wrap; gap:10px; }
+    .badge { display:inline-flex; align-items:center; min-height:40px; padding:8px 13px; border-radius:999px; font-weight:750; background:#fff; color:var(--ink); }
+    .badge.pass { color:var(--green); } .badge.fail { color:var(--red); } .badge.blocked { color:var(--amber); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; box-shadow:0 8px 20px rgb(50 35 30 / 6%); }
+    .stat { min-width:145px; flex:1; } .stat strong { display:block; font-size:30px; line-height:1.1; color:var(--red); } .stat span { color:var(--muted); }
+    table { width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; background:#fff; border:1px solid var(--line); border-radius:16px; }
+    th,td { padding:12px 14px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; } th { background:#f0ece8; } tr:last-child td { border-bottom:0; }
+    .ok { color:var(--green); font-weight:800; } .no { color:var(--red); font-weight:800; } .unknown { color:var(--amber); font-weight:800; }
+    .chain { border-left:4px solid var(--red); }
+    .shots { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; }
+    figure { margin:0; background:#fff; border:1px solid var(--line); border-radius:18px; overflow:hidden; }
+    figure img { display:block; width:100%; height:430px; object-fit:cover; object-position:top left; background:#eee; }
+    figcaption { padding:14px; }
+    code { padding:.12em .4em; border-radius:6px; background:#eee9e5; overflow-wrap:anywhere; }
+    a { color:var(--red); font-weight:700; } ul { padding-left:22px; }
+    .callout { border:2px solid #e2a2af; background:#fff7f8; border-radius:18px; padding:18px; }
+    footer { margin-top:36px; color:var(--muted); }
+    @media (max-width:720px) { main { width:min(100% - 20px,1180px); padding-top:20px; } header { padding:22px; } table { display:block; overflow-x:auto; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p>Amplifon 小程序三合一升级 · 2026-08-17</p>
+    <h1>设计追踪画布验证报告</h1>
+    <p class="lede">静态追踪、来源、Phase 边界、主画布真实交互和 390×844 响应式视觉 Gate 已通过。报告把“静态检查”“真实 Chrome/CDP 交互”“精确设备视口截图”和“受限环境失败”分开呈现，避免用静态 PASS 代替运行验收。</p>
+    <div class="badges">
+      <span class="badge pass">静态完整性 PASS</span>
+      <span class="badge pass">390×844 视觉 PASS</span>
+      <span class="badge pass">授权本地 Runtime PASS</span>
+      <span class="badge pass">画布交互 17/17 PASS</span>
+      <span class="badge blocked">Sandbox Chrome 134/无状态记录</span>
+    </div>
+  </header>
+
+  <h2>自动化结果</h2>
+  <div class="stats">
+    <div class="card stat"><strong>20</strong><span>20 个 Canonical Screen</span></div>
+    <div class="card stat"><strong>13</strong><span>13 个 Phase 1/Conditional</span></div>
+    <div class="card stat"><strong>7</strong><span>7 个 Phase 2 参考页</span></div>
+    <div class="card stat"><strong>144</strong><span>Canonical 状态记录</span></div>
+    <div class="card stat"><strong>219</strong><span>Criteria 映射</span></div>
+    <div class="card stat"><strong>31</strong><span>31 个来源</span></div>
+    <div class="card stat"><strong>8</strong><span>Development Delivery 节点</span></div>
+  </div>
+  <p>来源细分：18 个 Kimi 页面、4 张 inspiration 参考图、9 个历史/方案来源。全量本地链接审计：<strong>断链 0</strong>；Phase 边界审计：<strong>混链 0</strong>。</p>
+  <table>
+    <thead><tr><th>静态 validator</th><th>结论</th><th>覆盖重点</th></tr></thead>
+    <tbody>
+      <tr><td>validate-files</td><td class="ok">PASS</td><td>31 来源、18 Kimi、4 图片、稳定本地路径</td></tr>
+      <tr><td>validate-traceability</td><td class="ok">PASS</td><td>唯一 ID、关系、20 Screen、4 条链</td></tr>
+      <tr><td>validate-care-ui</td><td class="ok">PASS</td><td>字号/触控 token 与小字号禁用扫描</td></tr>
+      <tr><td>validate-responsive</td><td class="ok">PASS</td><td>可收缩卡片行、窄屏 KPI/积分单列、820/600 PC 工作台</td></tr>
+      <tr><td>validate-canvas</td><td class="ok">PASS</td><td>七泳道、筛选、侧栏、Phase 2 折叠</td></tr>
+      <tr><td>validate-development-delivery-layer</td><td class="ok">PASS</td><td>BRD、Clickable、API/Data Contract、Test、Verification、Source、Integration Gate 八节点</td></tr>
+      <tr><td>validate-reference-boards</td><td class="ok">PASS</td><td>Kimi 取舍、2×2 inspiration、反向来源链接</td></tr>
+      <tr><td>validate-page-contract</td><td class="ok">PASS</td><td>5 个核心页面、状态证据、四 Tab + topbar 会员码安全区</td></tr>
+      <tr><td>validate-states / business-pages</td><td class="ok">PASS</td><td>8 个业务页面、权限与证据合同、C/PC 壳分离</td></tr>
+      <tr><td>validate-phase-boundary</td><td class="ok">PASS</td><td>7 个 Future Reference、无 Phase 混链</td></tr>
+      <tr><td>validate-history-links</td><td class="ok">PASS</td><td>6 个历史板、Canonical 导航、alias non-primary</td></tr>
+    </tbody>
+  </table>
+  <p>可复验原始输出：<a href="artifacts/validation-output.txt">artifacts/validation-output.txt</a>。总入口：<code>node tests/run-all.mjs</code>；任一静态 validator 失败即非零退出，PASS/FAIL 均刷新该证据文件，避免残留旧绿结果。</p>
+
+  <h2>PC Dashboard（PC-DASHBOARD-01）验收合同</h2>
+  <div class="grid">
+    <article class="card"><h3>Canonical 视图与层级</h3><p><strong>PC-DASHBOARD-01</strong> 是 canonical PC Dashboard，提供 <strong>HQ/STORE</strong> 视图。本地 <strong>allowedScopes</strong> 决定本次登录可用范围；STORE-only 会话拒绝 HQ/GLOBAL 提升、重置越界、组织下钻和跨店入口。HQ 仅能按 <strong>GLOBAL → REGION → AREA → CITY → STORE</strong> 进入并通过面包屑返回，层级表只显示当前节点的直接子级；达到 <strong>STORE-LEAF</strong> 后无 child row，drill action 为 null。</p></article>
+    <article class="card"><h3>Kimi/PPT 模块与指标</h3><p>页面提供总览、推荐 / 绑定、积分 / 对账、会员 / 等级、大使迁移和经营报告导航。五个 KPI 为<strong>本月发起邀请、绑定率、测听转化率、购机转化率、积分发放准确率（T+0/T+1）</strong>，每项均有值、定义、对比周期、来源及截至/状态；漏斗含逐节点值、转化率、当前层级和来源/证据。异常与迁移分类完整，所有未决值保持“待确认”。</p></article>
+    <article class="card"><h3>报告与推送边界</h3><p>报告中心只提供<strong>月度经营报告生成</strong>与 <strong>Excel</strong> 导出。没有定期推送或订阅推送能力；原先的 Phase 2 推送锁已移除，不作为将来可解除的能力保留。</p></article>
+    <article class="card"><h3>Criteria 与待确认</h3><p><strong>Q-OPS-01</strong> 至 <strong>Q-OPS-08</strong> 由 dashboard contract 和 focused validator 覆盖。Owner、数据源/SoT、指标定义、API 和数据新鲜度均为<strong class="unknown">待确认</strong>；静态与 runtime 验证不把页面演示误报为外部系统写入证据。</p></article>
+  </div>
+  <table>
+    <thead><tr><th>Dashboard validator</th><th>结论</th><th>覆盖重点</th></tr></thead>
+    <tbody>
+      <tr><td>validate-dashboard-contract.mjs</td><td class="ok">PASS</td><td>语义导航、五 KPI 全证据字段、漏斗字段、直子节点初始表、异常/迁移分类、月度生成 + Excel、Q-OPS-01…Q-OPS-08 及 forbidden-copy 扫描。</td></tr>
+      <tr><td>validate-dashboard-runtime.mjs</td><td class="ok">授权 Chrome PASS</td><td>STORE-only allowedScopes 负向权限、逐级直子节点/无跳级、STORE no-drill、错误 target 拒绝、canonical state ID/六字段文案与精确 1440×900 五 KPI 首屏。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>四条端到端追踪链</h2>
+  <div class="grid">
+    <article class="card chain"><h3>CHAIN-01 推荐主链</h3><p>PER-01 → J01/J02/J08 → SCN-01 → UC-01 → MP-REFERRAL-01 → MP-REFERRAL-02 → MP-REFERRAL-04</p></article>
+    <article class="card chain"><h3>CHAIN-02 好友绑定</h3><p>PER-02 → J02/J03/J04 → SCN-01 → UC-02 → MP-REFERRAL-03</p></article>
+    <article class="card chain"><h3>CHAIN-03 权益与门店</h3><p>PER-01/PER-03 → J06/J07 → SCN-02/SCN-03 → UC-04/UC-05 → MP-BENEFITS-01 → PC-STORE-01</p></article>
+    <article class="card chain"><h3>CHAIN-04 运营与异常</h3><p>PER-04/PER-05 → J03/J05/J06 → SCN-04 → UC-03/UC-05/UC-06 → PC-DASHBOARD-01 → PC-EXCEPTION-01</p></article>
+  </div>
+
+  <h2>视觉巡检</h2>
+  <div class="callout">
+    <strong>结论：通过 390×844 Gate。</strong> 本轮实际修改 <code>design-system.css</code>、<code>page-shell.js</code>、<code>business-pages.css</code> 与 <code>ops-shell.js</code>：修复卡片子项收缩、四 Tab track、窄屏 KPI/积分单列、长文换行、PC 工作台 820/600px 降级，并在移动 topbar 预留会员码安全区。Chrome DevTools 精确设备模拟会先复位文档/设备滚动，再完成默认字号与 <code>.font-scale-125</code> 共 8 次检查：每次均为 <code>clientWidth=390</code>、<code>scrollWidth=390</code>、越界元素 0、主操作几何重叠 0；6 个 C 端 capture 均强制验证恰好 1 个可见会员码和 1 个可见返回控件，元素缺失不能空洞通过。初次 CLI 截图使用了被桌面 Chrome 钳制的约 500px layout viewport 再裁为 390px，不能作为最终设备模拟，但保留为问题发现证据。
+  </div>
+  <div class="callout"><strong>PC Dashboard 1440×900 · 授权 Chrome PASS。</strong> 页面自报 CSS viewport 为 <code>1440×900</code>，computed KPI grid 为 5 列；KPI 条完整位于首屏并先于默认折叠的次要状态证据。该 gate 读取 runtime 几何，不把 1440 breakpoint 的源码匹配当成视觉通过。</div>
+  <div class="shots">
+    <figure><a href="artifacts/visual-390x844-home.png"><img src="artifacts/visual-390x844-home.png" alt="MP-HOME-01 390x844 截图"></a><figcaption><strong>MP-HOME-01 · PASS</strong><br>四 Tab、会员码、长文案与 CTA 均在 viewport 内。<a href="artifacts/visual-390x844-home-font125.png">查看 125%</a> · <a href="artifacts/visual-before-cli-390x844-home.png">初次证据</a></figcaption></figure>
+    <figure><a href="artifacts/visual-390x844-benefits.png"><img src="artifacts/visual-390x844-benefits.png" alt="MP-BENEFITS-01 390x844 截图"></a><figcaption><strong>MP-BENEFITS-01 · PASS</strong><br>两类积分在窄屏单列，权益卡与状态完整换行。<a href="artifacts/visual-390x844-benefits-font125.png">查看 125%</a> · <a href="artifacts/visual-before-cli-390x844-benefits.png">初次证据</a></figcaption></figure>
+    <figure><a href="artifacts/visual-390x844-referral3.png"><img src="artifacts/visual-390x844-referral3.png" alt="MP-REFERRAL-03 390x844 截图"></a><figcaption><strong>MP-REFERRAL-03 · PASS</strong><br>授权说明和操作区均在 390px 内完整换行。<a href="artifacts/visual-390x844-referral3-font125.png">查看 125%</a> · <a href="artifacts/visual-before-cli-390x844-referral3.png">初次证据</a></figcaption></figure>
+    <figure><a href="artifacts/visual-390x844-dashboard.png"><img src="artifacts/visual-390x844-dashboard.png" alt="PC-DASHBOARD-01 390x844 截图"></a><figcaption><strong>PC-DASHBOARD-01 · PASS</strong><br>导航、指标和证据区按窄屏单列降级，无桌面最小宽度。<a href="artifacts/visual-390x844-dashboard-font125.png">查看 125%</a> · <a href="artifacts/visual-before-cli-390x844-dashboard.png">初次证据</a></figcaption></figure>
+  </div>
+  <table>
+    <thead><tr><th>主画布/页面检查</th><th>本轮结论</th></tr></thead>
+    <tbody>
+      <tr><td>搜索、Phase/Persona/Journey/Use Case/Criteria 筛选</td><td class="ok">Chrome/CDP PASS：六类筛选均有匹配和 dimmed 对照</td></tr>
+      <tr><td>拖拽、按钮缩放、复位</td><td class="ok">Chrome/CDP PASS：真实 pointer pan；110% zoom；100% reset</td></tr>
+      <tr><td>Criteria 面板、iframe 页面/来源预览</td><td class="ok">Chrome/CDP PASS：Criteria、Canonical 页面、Kimi 来源均可读</td></tr>
+      <tr><td>Phase 2 默认折叠、reference-gate、完整性告警</td><td class="ok">Chrome/CDP PASS：7 gate；筛选后展开；健康态 status=pass/hidden</td></tr>
+      <tr><td>390×844 正常字号</td><td class="ok">PASS：4/4 页面 scrollWidth=clientWidth=390，越界 0，操作重叠 0</td></tr>
+      <tr><td>.font-scale-125</td><td class="ok">PASS：4/4 页面同上；首页联系门店/好友退出操作未被会员码遮挡</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Chrome 运行环境说明</h2>
+  <p><strong>证据必须区分环境。</strong> 受限 sandbox 中 Chrome 151 在 <code>--dump-dom</code> 完成前“without code”退出；同类本机截图进程也曾以状态 134 退出。这些 sandbox runtime FAIL 被保留，绝不转写为 SKIP 或静态 PASS。2026-08-18 授权 Chrome 的 dashboard runtime 通过 STORE-only 权限负向、无跳级/逐级直子节点、STORE-LEAF no-drill、错误 target、canonical state evidence 和精确 <code>1440×900</code> 五 KPI 首屏 gate；业务页 runtime PASS（8 页 + 4 个权限状态、非空证据合同、C/PC 壳分离和动作反馈）；<code>validate-canvas-runtime.mjs</code> 通过真实 Chrome/CDP 完成 17/17 主画布交互检查。由于交付物按 <code>file://</code> 打开，该隔离测试实例使用 <code>--allow-file-access-from-files</code> 验证同目录 iframe，不修改用户浏览器配置。</p>
+
+  <h2>已知未决项</h2>
+  <div class="grid">
+    <article class="card"><h3>系统与数据</h3><ul><li>CRM/SCRM/YS 的 Owner、SoT、事件名和字段映射待确认。</li><li>接口、错误码、幂等、权限、审计保留和 SLA 待确认。</li><li>积分双账户、结算、T+0/T+1 和退机扣回规则待确认。</li></ul></article>
+    <article class="card"><h3>业务与运营</h3><ul><li>双方权益、90 天保护期优先级与异常处置待确认。</li><li>门店补绑、迁移、角色授权和 Excel 字段待确认。</li><li>“白金 3%”只作为业务观察，不是已验证目标。</li></ul></article>
+    <article class="card"><h3>Phase 边界</h3><ul><li>Phase 1 不承诺新增预约、家庭协同或完整核销。</li><li>7 个 Phase 2 页面只作概念参考，不进入 Phase 1 主链。</li><li>任何范围变更必须先更新 Canonical data 与 Criteria。</li></ul></article>
+  </div>
+
+  <h2>下一次 Gate</h2>
+  <ol>
+    <li>在交付环境复跑三个 runtime validator 和响应式 capture；人工视觉抽查仍保留为设计签收步骤，不再是主画布功能 blocker。</li>
+    <li>业务/IT 确认后，把“待确认”替换为可验收的系统证据，再进入开发 Gate。</li>
+  </ol>
+  <footer><a href="index.html">返回设计追踪无边画布</a> · <a href="README.md">查看使用与扩展说明</a></footer>
+</main>
+</body>
+</html>

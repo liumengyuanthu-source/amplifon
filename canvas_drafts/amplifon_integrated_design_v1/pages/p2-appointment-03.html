@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>预约：选择时间 · Phase 2 概念稿</title>
+    <link rel="stylesheet" href="../design-system.css">
+    <link rel="stylesheet" href="../phase2-pages.css">
+  </head>
+  <body>
+    <div class="phase2-lab">
+      <header class="phase2-lab__bar"><a class="phase2-lab__back" href="../index.html">← 返回设计追溯画布</a><span class="phase2-lab__meta">P2-APPOINTMENT-03 · future reference</span></header>
+      <div class="phase2-workbench">
+        <div class="phase2-device">
+          <main id="P2-APPOINTMENT-03" class="phase2-screen" data-screen-id="P2-APPOINTMENT-03" data-personas="PER-01" data-journeys="J04" data-scenarios="SCN-02" data-usecases="UC-04" data-criteria="R1 R2 Q-SCOPE-01" data-phase="Phase 2" data-visual-source="KIMI-10" data-readiness="future-preview">
+            <p class="phase-boundary phase-boundary--top" data-phase-warning="top">Phase 2 概念稿 / 不是本期承诺</p>
+            <header class="p2-header"><span class="p2-brand">amplifon 安湃声</span><span class="p2-step">预约概念 · 3/4</span></header>
+            <div class="p2-progress" aria-label="预约概念流程第三步"><span class="is-on"></span><span class="is-on"></span><span class="is-on"></span><span></span></div>
+            <section data-state-view="preview">
+              <h1 class="p2-title">选择日期与时间</h1>
+              <p class="p2-lead">采用横向分段和高对比选中态验证 Care UI；日期与时段均为占位，不代表真实排班。</p>
+              <article class="p2-card">
+                <h2>日期 · 待确认</h2>
+                <div class="p2-choice-grid" role="group" aria-label="日期概念选项" style="margin-top:16px">
+                  <button class="p2-choice" type="button" data-select-group="date" data-option-label="日期 A" aria-pressed="true">日期 A<br>待确认</button>
+                  <button class="p2-choice" type="button" data-select-group="date" data-option-label="日期 B" aria-pressed="false">日期 B<br>待确认</button>
+                  <button class="p2-choice" type="button" data-select-group="date" data-option-label="日期 C" aria-pressed="false">日期 C<br>待确认</button>
+                  <button class="p2-choice" type="button" data-select-group="date" data-option-label="日期 D" aria-pressed="false">日期 D<br>待确认</button>
+                </div>
+              </article>
+              <h2 class="p2-section-title">可选时段 · 待确认</h2>
+              <div class="p2-choice-grid" role="group" aria-label="时段概念选项">
+                <button class="p2-choice" type="button" data-select-group="time" data-option-label="时段 A" aria-pressed="false">时段 A<br>待确认</button>
+                <button class="p2-choice" type="button" data-select-group="time" data-option-label="时段 B" aria-pressed="true">时段 B<br>待确认</button>
+                <button class="p2-choice" type="button" data-select-group="time" data-option-label="时段 C" aria-pressed="false">时段 C<br>待确认</button>
+                <button class="p2-choice" type="button" data-select-group="time" data-option-label="时段 D" aria-pressed="false">时段 D<br>待确认</button>
+              </div>
+              <p class="p2-note" data-assumption-boundary>边界：不假设排班 API、号源库存、锁号、冲突检查或预约时效；选中态仅为本地视觉反馈。</p>
+              <div class="p2-action"><button class="care-button care-button--primary" type="button" data-concept-action="next" data-feedback="已预览确认页入口，锁号和提交机制待确认">预览确认页（不提交）</button></div>
+              <p class="p2-feedback" data-concept-feedback role="status" aria-live="polite" hidden></p>
+            </section>
+            <p class="phase-boundary phase-boundary--bottom" data-phase-warning="bottom">Phase 2 概念稿 / 不是本期承诺</p>
+          </main>
+        </div>
+        <aside class="p2-source-panel"><h2>视觉与范围依据</h2><p>视觉来源：KIMI-10 / b3；同时吸收 REF-MED-03/04 的日期分段、留白和强选中反馈，仍保持 Amplifon 品牌红。</p><ul class="p2-boundary-list"><li><b>Borrow</b>日期横排、时间胶囊与单一主动作。</li><li><b>Adapt</b>字号提升到 Care UI 基线，去掉真实日期和时间。</li><li><b>不推演</b>排班、库存、锁号或 API。</li></ul><p><a href="../references/kimi-source-map.html#KIMI-10">查看 KIMI-10 取舍</a> · <a href="../references/inspiration-board.html#REF-MED-03">查看 REF-MED-03/04</a> · <a href="../references/kimi-pages/pages/b3.html">查看原始 b3</a></p></aside>
+      </div>
+    </div>
+    <script src="../traceability-data.js"></script>
+    <script src="../phase2-shell.js"></script>
+  </body>
+</html>

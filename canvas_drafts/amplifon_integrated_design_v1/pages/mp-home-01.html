@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>首页 · Amplifon Care UI</title>
+    <link rel="stylesheet" href="../design-system.css">
+  </head>
+  <body>
+    <main id="MP-HOME-01" class="care-app" data-screen-id="MP-HOME-01" data-personas="PER-01 PER-03" data-journeys="J07" data-scenarios="SCN-02 SCN-03" data-usecases="UC-04" data-criteria="R1 R2 R3 R4 R5 Q-SCOPE-01 Q-UX-01 Q-UX-02 Q-UX-03 Q-UX-04 Q-UX-06 Q-FE-01 Q-FE-02 Q-SEC-02 Q-SEC-03 Q-UX-07" data-phase="Phase 1" data-required-states="default loading empty success error unavailable manual-fallback has-status no-record stale-data" data-active-tab="home" data-shell-navigation="care-four-tabs">
+      <header class="screen-intro">
+        <div class="screen-intro__row">
+          <div><p class="care-eyebrow">下午好，王阿姨</p><h1 class="care-title">今天需要什么帮助？</h1></div>
+          <span class="care-pill care-pill--success">Phase 1</span>
+        </div>
+      </header>
+
+      <div class="screen-stage">
+        <section class="state-view" data-state-view="default">
+          <article class="care-card hero-service-card">
+            <p class="care-meta">当前首要任务</p>
+            <h2 class="care-card__title">查看您的服务状态</h2>
+            <p class="care-card__body">服务信息正在等待业务事实源确认；页面不会新增预约承诺。</p>
+            <div class="state-actions">
+              <a class="care-button care-button--secondary" href="mp-service-01.html">查看服务状态</a>
+            </div>
+          </article>
+          <article class="care-card">
+            <div class="care-card__row"><h2 class="care-card__title">需要人工帮助？</h2><span class="care-pill care-pill--info">可兜底</span></div>
+            <p class="care-card__body">门店名称、电话与服务责任人均待确认。</p>
+            <div class="state-actions"><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div>
+          </article>
+          <p class="scope-note">服务状态来源、更新时间与联系流程：待 CRM / 业务确认。</p>
+        </section>
+
+        <section class="state-view" data-state-view="loading" hidden>
+          <article class="care-card" aria-busy="true"><h2 class="care-card__title">正在读取服务状态</h2><p class="care-card__body">请稍候，当前不承诺具体 CRM/API 读取方式。</p><div class="skeleton"></div><div class="skeleton skeleton--short"></div></article>
+        </section>
+
+        <section class="state-view" data-state-view="empty" hidden>
+          <div class="care-empty-state"><h2 class="care-empty-state__title">暂无可展示内容</h2><p class="care-empty-state__message">服务事实源待确认，您可以先联系门店。</p><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div>
+        </section>
+
+        <section class="state-view" data-state-view="success" hidden>
+          <article class="care-card"><div class="status-line"><span class="status-mark" aria-hidden="true">✓</span><div><h2 class="care-card__title">服务状态已读取</h2><p class="care-card__body">以下时间与内容均为页面示意，正式口径待确认。</p></div></div><div class="state-actions"><a class="care-button care-button--primary" href="mp-service-01.html">查看详情</a></div></article>
+        </section>
+
+        <section class="state-view" data-state-view="error" hidden>
+          <div class="care-error-state"><h2 class="care-error-state__title">服务状态读取失败</h2><p class="care-error-state__message">失败原因与恢复时效待确认，可重试或联系门店。</p><div class="state-actions"><button class="care-button care-button--primary" type="button" data-action="reload">重新加载</button><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div></div>
+        </section>
+
+        <section class="state-view" data-state-view="unavailable" hidden>
+          <article class="care-card"><div class="status-line"><span class="status-mark status-mark--warning" aria-hidden="true">!</span><div><h2 class="care-card__title">服务信息暂不可用</h2><p class="care-card__body">恢复时间待确认，门店可提供人工协助。</p></div></div><div class="state-actions"><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div></article>
+        </section>
+
+        <section class="state-view" data-state-view="manual-fallback" hidden>
+          <article class="care-store-card"><span class="care-store-icon" aria-hidden="true">店</span><div><h2 class="care-store-card__name">待确认：服务门店</h2><p class="care-store-card__details">电话、营业时间与人工处理责任人待业务确认。</p></div><button class="care-button care-button--primary care-store-card__action" type="button" data-action="contact-store">联系门店</button></article>
+        </section>
+
+        <section class="state-view" data-state-view="has-status" hidden>
+          <article class="care-card hero-service-card"><p class="care-meta">已有服务记录</p><h2 class="care-card__title">助听设备保养状态</h2><p class="care-card__body">状态内容与日期均为示意，实际服务记录待确认。</p><div class="state-actions"><a class="care-button care-button--secondary" href="mp-service-01.html">查看服务状态</a></div></article>
+        </section>
+
+        <section class="state-view" data-state-view="no-record" hidden>
+          <div class="care-empty-state"><h2 class="care-empty-state__title">暂未查到服务记录</h2><p class="care-empty-state__message">这不代表您没有服务权益。记录来源待确认，请联系门店核对。</p><button class="care-button care-button--primary" type="button" data-action="contact-store">联系门店</button></div>
+        </section>
+
+        <section class="state-view" data-state-view="stale-data" hidden>
+          <article class="care-card"><div class="status-line"><span class="status-mark status-mark--warning" aria-hidden="true">↻</span><div><h2 class="care-card__title">数据可能有延迟</h2><p class="care-card__body">最近更新时间：待确认。页面可能未反映最新门店处理结果。</p></div></div><div class="state-actions"><button class="care-button care-button--primary" type="button" data-action="refresh">刷新状态</button><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div></article>
+        </section>
+      </div>
+    </main>
+    <script src="../traceability-data.js"></script>
+    <script src="../page-shell.js"></script>
+  </body>
+</html>

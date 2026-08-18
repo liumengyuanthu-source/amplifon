@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>家庭协同：成员入口 · Phase 2 概念稿</title>
+    <link rel="stylesheet" href="../design-system.css">
+    <link rel="stylesheet" href="../phase2-pages.css">
+  </head>
+  <body>
+    <div class="phase2-lab">
+      <header class="phase2-lab__bar"><a class="phase2-lab__back" href="../index.html">← 返回设计追溯画布</a><span class="phase2-lab__meta">P2-FAMILY-01 · future reference</span></header>
+      <div class="phase2-workbench">
+        <div class="phase2-device">
+          <main id="P2-FAMILY-01" class="phase2-screen" data-screen-id="P2-FAMILY-01" data-personas="PER-01" data-journeys="J07" data-scenarios="SCN-02" data-usecases="UC-04" data-criteria="R1 R2 Q-SCOPE-01" data-phase="Phase 2" data-visual-source="KIMI-12" data-readiness="future-preview">
+            <p class="phase-boundary phase-boundary--top" data-phase-warning="top">Phase 2 概念稿 / 不是本期承诺</p>
+            <header class="p2-header"><span class="p2-brand">amplifon 安湃声</span><span class="p2-step">家庭协同概念</span></header>
+            <section data-state-view="preview">
+              <h1 class="p2-title">选择需要协助的成员</h1>
+              <p class="p2-lead">只验证“当前服务对象”切换的可见性；成员关系、授权有效性和身份事实源均待确认。</p>
+              <div class="p2-stack" role="group" aria-label="家庭成员概念选项">
+                <button class="p2-option" type="button" data-select-group="family-member" data-option-label="本人" aria-pressed="true"><span class="p2-avatar" aria-hidden="true">本</span><span class="p2-option__copy"><b>本人 · 身份待确认</b><span>会员关系和服务对象状态待确认</span></span><span class="p2-option__mark" aria-hidden="true">✓</span></button>
+                <button class="p2-option" type="button" data-select-group="family-member" data-option-label="家人 A" aria-pressed="false"><span class="p2-avatar" aria-hidden="true">家</span><span class="p2-option__copy"><b>家人 A · 关系待确认</b><span>授权状态、可协助范围与有效期待确认</span></span><span class="p2-option__mark" aria-hidden="true">✓</span></button>
+              </div>
+              <article class="p2-card" style="margin-top:16px"><h2>添加家人 · 概念入口</h2><p>是否允许添加、由谁发起、如何验证本人意愿和撤回授权，均需后续业务与 IT 设计。</p><button class="care-button care-button--secondary" type="button" data-concept-action="add-family-preview" data-feedback="已预览添加入口；身份校核、同意与撤回规则待确认" style="margin-top:16px">预览添加流程（不提交）</button></article>
+              <p class="p2-note" data-assumption-boundary>边界：不假设家庭关系、绑定状态、授权期限、身份核验或跨账户数据访问能力。</p>
+              <p class="p2-feedback" data-concept-feedback role="status" aria-live="polite" hidden></p>
+            </section>
+            <p class="phase-boundary phase-boundary--bottom" data-phase-warning="bottom">Phase 2 概念稿 / 不是本期承诺</p>
+          </main>
+        </div>
+        <aside class="p2-source-panel"><h2>视觉与范围依据</h2><p>视觉来源：KIMI-12 / f1。借鉴头像式成员卡和当前对象选中反馈；删除真实姓名、手机号和既成绑定关系。</p><ul class="p2-boundary-list"><li><b>Borrow</b>成员卡、选中态与低步骤切换。</li><li><b>Adapt</b>身份和关系全部改为待确认。</li><li><b>不推演</b>成员绑定、身份验证或跨账户读取。</li></ul><p><a href="../references/kimi-source-map.html#KIMI-12">查看 KIMI-12 取舍</a> · <a href="../references/kimi-pages/pages/f1.html">查看原始 f1</a></p></aside>
+      </div>
+    </div>
+    <script src="../traceability-data.js"></script>
+    <script src="../phase2-shell.js"></script>
+  </body>
+</html>

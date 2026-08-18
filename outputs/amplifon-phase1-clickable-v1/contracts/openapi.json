@@ -1,0 +1,30 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Amplifon Phase 1 Experience API", "version": "0.1.0", "description": "Presales contract baseline. Endpoint ownership and production schemas remain subject to Amplifon/群脉 confirmation." },
+  "servers": [{ "url": "https://api.example.invalid", "description": "Illustrative only; production host 待确认" }],
+  "paths": {
+    "/v1/member/profile": { "get": { "operationId": "getMemberProfile", "summary": "Read current member profile", "responses": { "200": { "description": "Member profile" } } } },
+    "/v1/member/services/summary": { "get": { "operationId": "getServiceSummary", "summary": "Read service summary", "responses": { "200": { "description": "Service summary" } } } },
+    "/v1/member/benefits": { "get": { "operationId": "getBenefits", "summary": "Read member benefits", "responses": { "200": { "description": "Benefits" } } } },
+    "/v1/member/code": { "get": { "operationId": "getMemberCode", "summary": "Read dynamic member code", "responses": { "200": { "description": "Member code" } } } },
+    "/v1/member/code/refresh": { "post": { "operationId": "refreshMemberCode", "summary": "Refresh dynamic member code", "responses": { "200": { "description": "Refreshed member code" } } } },
+    "/v1/referrals/rules": { "get": { "operationId": "getReferralRules", "summary": "Read referral rules", "responses": { "200": { "description": "Referral rules" } } } },
+    "/v1/referrals/invitations": { "post": { "operationId": "createInvitation", "summary": "Create invitation poster/share link", "responses": { "200": { "description": "Invitation" } } } },
+    "/v1/referrals/eligibility-checks": { "post": { "operationId": "checkReferralEligibility", "summary": "Check referee eligibility", "responses": { "200": { "description": "Eligibility result" } } } },
+    "/v1/referrals/bindings": { "post": { "operationId": "bindReferral", "summary": "Bind referrer and referee", "responses": { "200": { "description": "Binding result" } } } },
+    "/v1/referrals/progress": { "get": { "operationId": "getReferralProgress", "summary": "Read referral progress", "responses": { "200": { "description": "Referral progress" } } } },
+    "/v1/points/accounts": { "get": { "operationId": "getPointsAccounts", "summary": "Read illustrative points account", "responses": { "200": { "description": "Points account" } } } },
+    "/v1/organizations/context": { "get": { "operationId": "getOrganizationContext", "summary": "Read organization scope and permitted descendants", "responses": { "200": { "description": "Organization context" } } } },
+    "/v1/operations/dashboard": { "get": { "operationId": "getDashboardMetrics", "summary": "Read HQ or store dashboard metrics", "responses": { "200": { "description": "Dashboard metrics" } } } },
+    "/v1/operations/exceptions": { "get": { "operationId": "getExceptions", "summary": "Read exception work queue", "responses": { "200": { "description": "Exception cases" } } } },
+    "/v1/operations/binding-reviews": { "post": { "operationId": "submitBindingReview", "summary": "Submit referral binding review", "responses": { "200": { "description": "Review result" } } } },
+    "/v1/operations/exceptions/{exceptionId}/actions": { "post": { "operationId": "actOnException", "summary": "Take a permitted exception action", "parameters": [{ "name": "exceptionId", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Action result" } } } },
+    "/v1/operations/reports/monthly": { "post": { "operationId": "generateMonthlyReport", "summary": "Generate an on-demand monthly report", "responses": { "200": { "description": "Report job" } } } },
+    "/v1/operations/reports/{reportId}/export": { "get": { "operationId": "exportMonthlyReport", "summary": "Export a generated monthly report", "parameters": [{ "name": "reportId", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Report file" } } } },
+    "/v1/member/products": { "get": { "operationId": "getProducts", "summary": "Reuse current member product interface; physical fields to map", "responses": { "200": { "description": "Current product instances" } } } },
+    "/v1/stores": { "get": { "operationId": "getStores", "summary": "Reuse current store search interface", "responses": { "200": { "description": "Permitted store list" } } } },
+    "/v1/mall/catalog": { "get": { "operationId": "getMallCatalog", "summary": "Reuse current points-mall catalog interface", "responses": { "200": { "description": "Current mall catalog" } } } },
+    "/v1/operations/analytics/referral": { "get": { "operationId": "getAnalyticsSummary", "summary": "Read referral funnel, channels and data-quality evidence", "responses": { "200": { "description": "Analytics summary" } } } },
+    "/v1/integration/events": { "post": { "operationId": "ingestBusinessEvent", "summary": "Ingest idempotent ARRIVED/TESTED/PURCHASED/REWARDED/CLAWED_BACK event", "responses": { "202": { "description": "Event accepted or deduplicated" } } } }
+  }
+}

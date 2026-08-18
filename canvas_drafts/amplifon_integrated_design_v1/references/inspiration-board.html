@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>视觉灵感图板 · Amplifon</title>
+    <link rel="stylesheet" href="../design-system.css">
+    <style>
+      body { margin: 0; background: var(--care-bg); color: var(--text-main); }
+      main { max-width: 1320px; margin: 0 auto; padding: 36px 24px 56px; }
+      a { color: var(--amplifon-red); font-weight: 750; }
+      .eyebrow { color: var(--amplifon-red); font-size: 12px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+      h1 { margin: 8px 0; font-size: clamp(28px, 4vw, 42px); letter-spacing: -.035em; }
+      .lede { max-width: 800px; color: var(--text-muted); font-size: 16px; line-height: 1.65; }
+      .nav { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0; }
+      .nav a { padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; text-decoration: none; }
+      .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+      .card { overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: var(--shadow-card); }
+      .card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #eee; }
+      .content { padding: 18px; }
+      h2 { margin: 0; font-size: 20px; }
+      .mapping { margin: 7px 0 14px; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+      dl { display: grid; grid-template-columns: 128px 1fr; gap: 8px 12px; margin: 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; }
+      dt { color: var(--amplifon-red); font-weight: 850; } dd { margin: 0; }
+      @media (max-width: 760px) { main { padding: 24px 14px 42px; } .board { grid-template-columns: 1fr; } dl { grid-template-columns: 1fr; gap: 2px; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="eyebrow">Visual reference layer / annotated review board</span>
+      <h1>四张用户参考图：借鉴边界</h1>
+      <p class="lede">图像用于讨论组件语言与 Care UI 气质，而不是复制产品功能。每张卡固定展示可借鉴内容、改写方法、不能复制的内容以及 Phase 影响。</p>
+      <nav class="nav" aria-label="参考层导航"><a href="../index.html">返回追溯画布</a><a href="kimi-source-map.html">查看 Kimi 18 页映射</a></nav>
+      <section class="board" aria-label="2x2 灵感图板">
+        <article id="REF-MED-01" class="card"><img src="assets/inspiration-01-doctor-card.jpg" alt="专业人员卡片参考图"><div class="content"><h2>专业人员卡</h2><p class="mapping">映射：<b>MP-SERVICE-01</b> / <b>PC-STORE-01</b></p><dl><dt>Borrow</dt><dd>人物卡、留白和清晰的主操作对比。</dd><dt>Adapt</dt><dd>转译为服务人员与门店承接信息，而非医生主导的信息架构。</dd><dt>Do not copy</dt><dd>诊疗身份、医疗机构语境和原始文案。</dd><dt>Phase implication</dt><dd>Phase 1 可用于服务状态与联系门店的视觉承接。</dd></dl></div></article>
+        <article id="REF-MED-02" class="card"><img src="assets/inspiration-02-report-cards.jpg" alt="报告和指标卡片参考图"><div class="content"><h2>报告与指标卡</h2><p class="mapping">映射：<b>MP-BENEFITS-01</b> / <b>PC-DASHBOARD-01</b></p><dl><dt>Borrow</dt><dd>分类卡、报告卡和渐进色块的层次。</dd><dt>Adapt</dt><dd>服务权益和运营指标以已确认口径呈现，保留状态解释。</dd><dt>Do not copy</dt><dd>过密英文信息和过小核心字号。</dd><dt>Phase implication</dt><dd>Phase 1 视觉可用；具体权益与指标数据仍待 SoT 确认。</dd></dl></div></article>
+        <article id="REF-MED-03" class="card"><img src="assets/inspiration-03-scheduling.jpg" alt="预约时间选择参考图"><div class="content"><h2>时间选择</h2><p class="mapping">映射：<b>P2-APPOINTMENT-03</b></p><dl><dt>Borrow</dt><dd>服务卡到时段选择的渐进式决策结构。</dd><dt>Adapt</dt><dd>转为未来预约中的大字、低步骤时间选择。</dd><dt>Do not copy</dt><dd>现成日期和时间交互，或把预约承诺放进 Phase 1。</dd><dt>Phase implication</dt><dd>仅 Phase 2 预约预览；不进入 Phase 1 主链。</dd></dl></div></article>
+        <article id="REF-MED-04" class="card"><img src="assets/inspiration-04-soft-medical.jpg" alt="柔和医疗布局参考图"><div class="content"><h2>柔和医疗布局</h2><p class="mapping">映射：全局 <b>Care UI</b></p><dl><dt>Borrow</dt><dd>柔和留白、框选人物图和分段选择器的秩序。</dd><dt>Adapt</dt><dd>保持 Amplifon 品牌红，并以 Care UI 的大字号和触控规则重绘。</dd><dt>Do not copy</dt><dd>蓝色品牌替代、医疗服务承诺或预约逻辑。</dd><dt>Phase implication</dt><dd>Phase 1 作为全局 Care UI 视觉方向；预约交互仍属于 Phase 2。</dd></dl></div></article>
+      </section>
+    </main>
+  </body>
+</html>

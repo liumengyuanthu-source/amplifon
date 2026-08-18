@@ -1,0 +1,17 @@
+{
+  "hierarchyLevels": ["GLOBAL", "REGION", "AREA", "CITY", "STORE"],
+  "viewScopes": ["HQ", "STORE"],
+  "rules": [
+    "HQ users may drill only through permitted direct children from GLOBAL to STORE.",
+    "Store users are locked to their assigned STORE and may not switch organization scope.",
+    "All export, binding review and exception actions require backend authorization; UI hiding alone is insufficient."
+  ],
+  "roles": [
+    { "roleId": "MEMBER", "viewScope": "HQ", "actions": ["read-own-profile", "create-invitation", "read-own-progress"] },
+    { "roleId": "INVITEE", "viewScope": "HQ", "actions": ["check-eligibility", "submit-binding"] },
+    { "roleId": "STORE_STAFF", "viewScope": "STORE", "actions": ["read-store-dashboard", "read-store-queue"] },
+    { "roleId": "STORE_MANAGER", "viewScope": "STORE", "actions": ["read-store-dashboard", "review-binding", "act-on-store-exception"] },
+    { "roleId": "HQ_OPERATIONS", "viewScope": "HQ", "actions": ["drill-organization", "read-dashboard", "review-binding", "act-on-exception", "generate-report", "export-report"] },
+    { "roleId": "IT_AUDITOR", "viewScope": "HQ", "actions": ["read-audit-events", "read-contract-version"] }
+  ]
+}

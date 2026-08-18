@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=390, initial-scale=1"><style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { width:390px; height:844px; overflow:hidden; }
+body { font-family:"PingFang SC","MiSans","Microsoft YaHei",sans-serif; background:#F7F4F2; color:#25161A; position:relative; }
+.bgfx { position:absolute; inset:0; pointer-events:none; }
+.bgfx .glow { position:absolute; top:0; left:0; right:0; height:360px; background:linear-gradient(180deg, #FBE7EA 0%, rgba(251,231,234,0) 100%); }
+.bgfx svg { position:absolute; top:36px; right:-30px; opacity:.07; }
+.bgfx .circle { position:absolute; width:200px; height:200px; border-radius:50%; background:radial-gradient(circle, rgba(197,22,50,.06) 0%, rgba(197,22,50,0) 70%); top:-60px; left:-70px; }
+.status { height:44px; display:flex; align-items:center; justify-content:space-between; padding:0 24px 0 28px; position:relative; }
+.status .time { font-size:15px; font-weight:600; }
+.status .icons { display:flex; align-items:center; gap:6px; }
+.topbar { display:flex; align-items:center; justify-content:space-between; padding:6px 20px 0; position:relative; }
+.logo { font-size:19px; font-weight:800; color:#C51632; letter-spacing:.2px; }
+.logo small { font-size:11px; font-weight:500; color:#8A8284; margin-left:5px; letter-spacing:1px; }
+.ptitle { font-size:24px; font-weight:700; padding:10px 20px 0; position:relative; }
+.bell { width:38px; height:38px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(37,22,26,.05); position:relative; }
+.bell .dot { position:absolute; top:9px; right:10px; width:8px; height:8px; border-radius:50%; background:#C51632; border:2px solid #fff; }
+.card { background:#fff; border-radius:20px; box-shadow:0 8px 24px rgba(37,22,26,.06); position:relative; }
+.btn-primary { height:54px; border-radius:999px; background:#C51632; color:#fff; font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:6px; }
+.btn-ghost { height:54px; border-radius:999px; border:1.5px solid #E7E1E2; color:#25161A; font-size:16px; font-weight:600; display:flex; align-items:center; justify-content:center; background:#fff; }
+.tabbar { position:absolute; left:0; right:0; bottom:0; height:84px; background:#fff; box-shadow:0 -6px 20px rgba(37,22,26,.06); display:flex; align-items:flex-start; padding:10px 6px 0; z-index:5; }
+.tab { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; color:#8A8284; }
+.tab span { font-size:11px; font-weight:600; }
+.tab.on { color:#C51632; }
+.tabcode { flex:1; display:flex; flex-direction:column; align-items:center; }
+.tabcode .circle { width:56px; height:56px; border-radius:50%; background:#C51632; margin-top:-24px; box-shadow:0 8px 18px rgba(197,22,50,.35); display:flex; align-items:center; justify-content:center; border:4px solid #F7F4F2; }
+.tabcode span { font-size:11px; font-weight:700; color:#C51632; margin-top:3px; }
+
+.hero { margin:16px 20px 0; border-radius:20px; background:linear-gradient(135deg,#C51632 0%,#E5314D 100%); box-shadow:0 10px 24px rgba(197,22,50,.28); padding:22px; display:flex; align-items:center; position:relative; overflow:hidden; }
+.hero::after { content:''; position:absolute; width:150px; height:150px; border-radius:50%; background:rgba(255,255,255,.08); right:-40px; top:-40px; }
+.hero .hl { flex:1; }
+.hero h2 { color:#fff; font-size:21px; font-weight:800; }
+.hero p { color:rgba(255,255,255,.85); font-size:13px; margin-top:5px; }
+.hero .hbtn { margin-top:14px; display:inline-flex; align-items:center; gap:5px; background:#fff; color:#C51632; font-size:15px; font-weight:800; border-radius:999px; padding:11px 22px; }
+.hero .hic { width:64px; height:64px; border-radius:18px; background:rgba(255,255,255,.16); display:flex; align-items:center; justify-content:center; margin-left:12px; }
+.row { margin:12px 20px 0; padding:16px 18px; display:flex; align-items:center; gap:12px; }
+.row .ric { width:44px; height:44px; border-radius:14px; background:#FFF1F2; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.row .rt { flex:1; }
+.row .rt h4 { font-size:16px; font-weight:700; }
+.row .rt p { font-size:12.5px; color:#8A8284; margin-top:2px; }
+.prod { margin:12px 20px 0; padding:18px; }
+.prod .pt { display:flex; align-items:center; gap:12px; }
+.prod .pic { width:44px; height:44px; border-radius:14px; background:#FFF1F2; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.prod h4 { font-size:16px; font-weight:700; }
+.prod .days { font-size:12.5px; color:#8A8284; margin-top:2px; }
+.pbar { margin-top:14px; height:10px; border-radius:999px; background:#F3EEEC; overflow:hidden; }
+.pbar i { display:block; height:100%; width:72%; border-radius:999px; background:linear-gradient(90deg,#C51632,#E5314D); }
+.pnote { margin-top:8px; font-size:12.5px; color:#746B6D; }
+.pnote b { color:#C51632; }
+</style><link rel="stylesheet" href="../shared/delivery.css"></head><body data-screen-id="MP-SERVICE-01"><div class="bgfx"><div class="glow"></div><div class="circle"></div>
+<svg width="240" height="200" viewBox="0 0 240 200" fill="none" stroke="#C51632" stroke-width="6" stroke-linecap="round">
+<path d="M10 120 Q40 60 70 120 T130 120 T190 120"/><path d="M30 150 Q60 95 90 150 T150 150 T210 150"/>
+</svg></div><div class="status"><div class="time">9:41</div><div class="icons">
+<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="7" width="3" height="5" rx="1" fill="#25161A"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#25161A"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#25161A"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#25161A"/></svg>
+<svg width="24" height="12" viewBox="0 0 25 12"><rect x="0" y="1" width="20" height="10" rx="3" fill="none" stroke="#25161A" stroke-opacity=".4"/><rect x="2" y="3" width="14" height="6" rx="1.5" fill="#25161A"/><rect x="22" y="4" width="2.5" height="4" rx="1" fill="#25161A" fill-opacity=".4"/></svg>
+</div></div>
+<div class="topbar"><div class="ptitle" style="padding:10px 0 0">服务</div><div class="bell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#25161A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><div class="dot"></div></div></div>
+<div class="hero">
+  <div class="hl"><h2>预约到店服务</h2><p>选好时间，专业服务等着您</p><div class="hbtn">立即预约<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C51632" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></div></div>
+  <div class="hic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></div>
+</div>
+<div class="card row"><div class="ric"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C51632" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/></svg></div><div class="rt"><h4>听力档案</h4><p>查看档案 · 重新测听</p></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></div>
+<div class="card prod">
+  <div class="pt"><div class="pic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C51632" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Z"/><path d="M21 14h-3a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-5Z"/></svg></div><div><h4>我的产品 · Amplifon R4</h4><div class="days">已佩戴 486 天 · 状态良好</div></div></div>
+  <div class="pbar"><i></i></div>
+  <div class="pnote">距建议保养还有 <b>约 18 天</b></div>
+</div>
+<div class="card row"><div class="ric"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C51632" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v-1a9 9 0 0 1 18 0v1"/><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Z"/><path d="M21 11h-3a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-5Z"/><path d="M21 16v2a4 4 0 0 1-4 4h-4"/></svg></div><div class="rt"><h4>联系验配师</h4><p>徐汇门店 · 张姐</p></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></div>
+<div class="tabbar"><div class="tab"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg><span>首页</span></div><div class="tab on"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#C51632" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span>服务</span></div><div class="tabcode"><div class="circle"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg></div><span>会员码</span></div><div class="tab"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg><span>权益</span></div><div class="tab"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>我的</span></div></div>
+<script src="../shared/contracts.js"></script><script src="../shared/mock-api.js"></script><script src="../shared/prototype-runtime.js?v=20260818b"></script></body></html>

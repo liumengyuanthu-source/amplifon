@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>推荐有礼 · Amplifon Care UI</title>
+    <link rel="stylesheet" href="../design-system.css">
+    <link rel="stylesheet" href="../business-pages.css">
+  </head>
+  <body>
+    <main id="MP-REFERRAL-01" class="care-app" data-screen-id="MP-REFERRAL-01" data-personas="PER-01" data-journeys="J01 J02 J08" data-scenarios="SCN-01" data-usecases="UC-01" data-criteria="R1 R2 R3 R4 R5 Q-SCOPE-01 Q-UX-01 Q-UX-02 Q-UX-03 Q-UX-04 Q-UX-06 Q-FE-01 Q-FE-02 Q-SEC-02 Q-SEC-03" data-phase="Phase 1" data-required-states="default loading empty success error unavailable manual-fallback" data-active-tab="benefits" data-shell-navigation="care-four-tabs">
+      <header class="screen-intro"><div class="screen-intro__row"><div><p class="care-eyebrow">会员推荐</p><h1 class="care-title">推荐有礼</h1></div><span class="care-pill care-pill--success">Phase 1</span></div></header>
+      <section class="screen-stage">
+        <section class="state-view" data-state-view="default">
+          <article class="business-hero"><h2>把可信的听力服务介绍给朋友</h2><p>先读清双方权益和规则，再决定是否发出邀请。不会用紧迫提示催促分享。</p></article>
+          <div class="benefit-pair" aria-label="双方权益">
+            <article class="business-panel business-panel--soft"><h2>推荐人权益</h2><p>奖励内容、发放条件与积分数值待合规和业务确认。</p></article>
+            <article class="business-panel business-panel--info"><h2>好友权益</h2><p>好友可获得的服务或权益内容待合规和业务确认。</p></article>
+          </div>
+          <article class="business-panel"><h2>90天保护期</h2><ul class="rule-list"><li><b>归因保护</b><span>保护期起点、冲突优先级与事实源待确认。</span></li><li><b>结算规则</b><span>测听、购机等结算节点与 T+0/T+1 时效待确认。</span></li><li><b>退机原则</b><span>退机后奖励或积分可能扣回，原因和记录应可追溯。</span></li></ul></article>
+          <button class="care-button care-button--primary" type="button" data-action="generate" data-next-state="loading">了解规则并生成邀请</button>
+        </section>
+        <section class="state-view" data-state-view="loading" hidden><article class="business-panel" aria-busy="true"><h2>正在准备推荐规则</h2><p>规则来源与读取时效待确认。</p><div class="skeleton"></div><div class="skeleton skeleton--short"></div></article></section>
+        <section class="state-view" data-state-view="empty" hidden><div class="care-empty-state"><h2 class="care-empty-state__title">暂无可展示的推荐规则</h2><p class="care-empty-state__message">这不代表不能参与。请联系门店核对资格与规则。</p><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div></section>
+        <section class="state-view" data-state-view="success" hidden><article class="business-panel"><h2>推荐规则已读取</h2><p>奖励、90天保护期、结算与退机原则仍以最终合规确认文本为准。</p><button class="care-button care-button--primary" type="button" data-action="generate">生成邀请</button></article></section>
+        <section class="state-view" data-state-view="error" hidden><div class="care-error-state"><h2 class="care-error-state__title">推荐规则读取失败</h2><p class="care-error-state__message">可重新加载，或联系门店人工说明。</p><div class="state-actions"><button class="care-button care-button--primary" type="button" data-action="reload">重新加载</button><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div></div></section>
+        <section class="state-view" data-state-view="unavailable" hidden><article class="business-panel business-panel--warning"><h2>推荐功能暂不可用</h2><p>恢复时间和原因待确认。不会显示虚假时限。</p><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></article></section>
+        <section class="state-view" data-state-view="manual-fallback" hidden><article class="care-store-card"><span class="care-store-icon" aria-hidden="true">店</span><div><h2 class="care-store-card__name">由门店人工说明</h2><p class="care-store-card__details">受理角色、规则版本与留痕方式待确认。</p></div><button class="care-button care-button--primary care-store-card__action" type="button" data-action="contact-store">联系门店</button></article></section>
+      </section>
+    </main>
+    <script src="../traceability-data.js"></script>
+    <script src="../page-shell.js"></script>
+  </body>
+</html>

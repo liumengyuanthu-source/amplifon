@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>权益 · Amplifon Care UI</title>
+    <link rel="stylesheet" href="../design-system.css">
+  </head>
+  <body>
+    <main id="MP-BENEFITS-01" class="care-app" data-screen-id="MP-BENEFITS-01" data-personas="PER-01 PER-03" data-journeys="J02 J06" data-scenarios="SCN-02 SCN-03" data-usecases="UC-04 UC-05" data-criteria="R1 R2 R3 R4 R5 Q-SCOPE-01 Q-UX-01 Q-UX-02 Q-UX-03 Q-UX-04 Q-UX-06 Q-FE-01 Q-FE-02 Q-SEC-02 Q-SEC-03" data-phase="Phase 1" data-required-states="default loading empty success error unavailable manual-fallback available near-available expired used temporarily-unavailable" data-active-tab="benefits" data-shell-navigation="care-four-tabs">
+      <header class="screen-intro">
+        <div class="screen-intro__row"><div><p class="care-eyebrow">会员中心</p><h1 class="care-title">我的积分与权益</h1></div><span class="care-pill care-pill--success">Phase 1</span></div>
+      </header>
+
+      <section class="points-ledger" aria-label="分开的积分账户">
+        <article class="points-account"><span>可用积分</span><b>待确认</b><span>可兑换口径待确认</span></article>
+        <article class="points-account"><span>定级积分</span><b>待确认</b><span>等级计算口径待确认</span></article>
+      </section>
+
+      <h2 class="care-section-title">权益报告</h2>
+      <div class="screen-stage">
+        <section class="state-view" data-state-view="default">
+          <div class="report-stack">
+            <article class="care-report-card"><div class="care-report-card__row"><h3 class="care-report-card__title">权益状态概览</h3><span class="care-pill care-pill--info benefit-status">待确认</span></div><p class="care-report-card__details">权益名称、规则、有效期与事实源均待确认。</p><p class="care-report-card__date">更新时间：待确认</p></article>
+            <article class="care-report-card"><div class="care-report-card__row"><h3 class="care-report-card__title">会员等级</h3><span class="care-pill care-pill--warning benefit-status">口径待确认</span></div><p class="care-report-card__details">等级与定级积分的对应关系待业务确认。</p></article>
+          </div>
+        </section>
+
+        <section class="state-view" data-state-view="loading" hidden><article class="care-report-card" aria-busy="true"><h2 class="care-report-card__title">正在读取积分与权益</h2><p class="care-report-card__details">数据读取方式与等待时效待确认。</p><div class="skeleton"></div><div class="skeleton skeleton--short"></div></article></section>
+
+        <section class="state-view" data-state-view="empty" hidden><div class="care-empty-state"><h2 class="care-empty-state__title">暂无权益记录</h2><p class="care-empty-state__message">这不代表没有会员资格。请联系门店核对，权益事实源待确认。</p><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div></section>
+
+        <section class="state-view" data-state-view="success" hidden><article class="care-report-card"><div class="care-report-card__row"><h2 class="care-report-card__title">权益信息已加载</h2><span class="care-pill care-pill--success">已读取</span></div><p class="care-report-card__details">数值、有效期与规则为待确认项；页面仅展示稳定结构。</p><p class="care-report-card__date">更新时间：待确认</p></article></section>
+
+        <section class="state-view" data-state-view="error" hidden><div class="care-error-state"><h2 class="care-error-state__title">权益读取失败</h2><p class="care-error-state__message">失败原因待确认。可重试，或请门店人工解释。</p><div class="state-actions"><button class="care-button care-button--primary" type="button" data-action="reload">重新加载</button><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div></div></section>
+
+        <section class="state-view" data-state-view="unavailable" hidden><article class="care-report-card"><div class="care-report-card__row"><h2 class="care-report-card__title">权益信息暂不可用</h2><span class="care-pill care-pill--warning">暂不可用</span></div><p class="care-report-card__details">恢复时间待确认，可联系门店人工核对。</p><div class="state-actions"><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div></article></section>
+
+        <section class="state-view" data-state-view="manual-fallback" hidden><article class="care-store-card"><span class="care-store-icon" aria-hidden="true">店</span><div><h2 class="care-store-card__name">由门店解释权益</h2><p class="care-store-card__details">受理门店、责任人与处理留痕方式待确认。</p></div><button class="care-button care-button--primary care-store-card__action" type="button" data-action="contact-store">联系门店</button></article></section>
+
+        <section class="state-view" data-state-view="available" hidden><article class="care-report-card"><div class="care-report-card__row"><h2 class="care-report-card__title">待确认：权益名称</h2><span class="care-pill care-pill--success">可用</span></div><p class="care-report-card__details">使用规则、适用门店和资格来源待确认。</p><p class="care-report-card__date">有效期：待确认</p><div class="state-actions"><button class="care-button care-button--primary" type="button" data-action="view-usage">查看使用说明</button></div></article></section>
+
+        <section class="state-view" data-state-view="near-available" hidden><article class="care-report-card"><div class="care-report-card__row"><h2 class="care-report-card__title">待确认：权益名称</h2><span class="care-pill care-pill--warning">即将可用</span></div><p class="care-report-card__details">尚需满足的条件和预计生效时间待确认。</p><p class="care-report-card__date">条件口径：待确认</p></article></section>
+
+        <section class="state-view" data-state-view="expired" hidden><article class="care-report-card"><div class="care-report-card__row"><h2 class="care-report-card__title">待确认：权益名称</h2><span class="care-pill care-pill--danger">已过期</span></div><p class="care-report-card__details">过期原因、日期与是否可申诉待确认。</p><p class="care-report-card__date">过期时间：待确认</p><div class="state-actions"><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div></article></section>
+
+        <section class="state-view" data-state-view="used" hidden><article class="care-report-card"><div class="care-report-card__row"><h2 class="care-report-card__title">待确认：权益名称</h2><span class="care-pill care-pill--info">已使用</span></div><p class="care-report-card__details">保留使用记录；使用门店、时间与凭据来源待确认。</p><p class="care-report-card__date">使用时间：待确认</p></article></section>
+
+        <section class="state-view" data-state-view="temporarily-unavailable" hidden><article class="care-report-card"><div class="care-report-card__row"><h2 class="care-report-card__title">待确认：权益名称</h2><span class="care-pill care-pill--warning">暂不可用</span></div><p class="care-report-card__details">不可用原因、恢复条件与人工兜底流程待确认。</p><div class="state-actions"><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div></article></section>
+      </div>
+    </main>
+    <script src="../traceability-data.js"></script>
+    <script src="../page-shell.js"></script>
+  </body>
+</html>

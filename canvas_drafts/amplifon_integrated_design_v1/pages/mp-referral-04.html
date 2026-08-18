@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>邀请进度与到账 · Amplifon Care UI</title>
+    <link rel="stylesheet" href="../design-system.css">
+    <link rel="stylesheet" href="../business-pages.css">
+  </head>
+  <body>
+    <main id="MP-REFERRAL-04" class="care-app" data-screen-id="MP-REFERRAL-04" data-personas="PER-01" data-journeys="J05 J08" data-scenarios="SCN-01 SCN-04" data-usecases="UC-01 UC-03" data-criteria="R1 R2 R3 R4 R5 Q-SCOPE-01 Q-UX-01 Q-UX-02 Q-UX-03 Q-UX-04 Q-UX-06 Q-FE-01 Q-FE-02 Q-SEC-02 Q-SEC-03" data-phase="Phase 1" data-required-states="default loading empty success error unavailable manual-fallback bound waiting-test test-settling purchased awarded delayed returned" data-active-tab="benefits" data-shell-navigation="care-four-tabs">
+      <header class="screen-intro"><div class="screen-intro__row"><div><p class="care-eyebrow">会员推荐</p><h1 class="care-title">邀请进度</h1></div><span class="care-pill care-pill--success">Phase 1</span></div></header>
+      <div class="unknown-evidence">事件与事实源：CRM：待确认；YS：待确认；SCRM：待确认。结算时效按 T+0/T+1 结构展示，最终口径待确认。</div>
+      <section class="screen-stage">
+        <section class="state-view" data-state-view="default"><article class="business-panel"><h2>进度节点概览</h2><ul class="timeline-list"><li class="timeline-entry"><b>绑定</b><span>CRM/SCRM 事件：待确认，目标时效 T+0 待确认</span></li><li class="timeline-entry"><b>测听结算</b><span>YS 事件：待确认，目标时效 T+0/T+1 待确认</span></li><li class="timeline-entry"><b>购机与到账</b><span>CRM/YS/SCRM 对账：待确认</span></li></ul></article><button class="care-button care-button--secondary" type="button" data-action="refresh">刷新进度</button></section>
+        <section class="state-view" data-state-view="loading" hidden><article class="business-panel" aria-busy="true"><h2>正在读取进度</h2><p>CRM/YS/SCRM 读取方式待确认。</p><div class="skeleton"></div></article></section>
+        <section class="state-view" data-state-view="empty" hidden><div class="care-empty-state"><h2 class="care-empty-state__title">暂无进度记录</h2><p class="care-empty-state__message">请核对邀请是否已绑定，或联系门店。</p><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div></section>
+        <section class="state-view" data-state-view="success" hidden><article class="business-panel"><h2>进度已更新</h2><p>更新时间与节点事件待确认。</p><button class="care-button care-button--secondary" type="button" data-action="refresh">再次刷新</button></article></section>
+        <section class="state-view" data-state-view="error" hidden><div class="care-error-state"><h2 class="care-error-state__title">进度读取失败</h2><p class="care-error-state__message">外部系统或失败原因待确认。</p><button class="care-button care-button--primary" type="button" data-action="reload">重新加载</button></div></section>
+        <section class="state-view" data-state-view="unavailable" hidden><article class="business-panel business-panel--warning"><h2>进度暂不可用</h2><p>恢复时间待确认，门店可人工核对。</p><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></article></section>
+        <section class="state-view" data-state-view="manual-fallback" hidden><article class="care-store-card"><span class="care-store-icon" aria-hidden="true">店</span><div><h2 class="care-store-card__name">人工核对进度</h2><p class="care-store-card__details">责任人、证据和审计方式待确认。</p></div><button class="care-button care-button--primary care-store-card__action" type="button" data-action="contact-store">联系门店</button></article></section>
+        <section class="state-view" data-state-view="bound" hidden><article class="business-panel business-panel--info"><h2>好友已绑定</h2><p>绑定事件：待确认；SoT：CRM/SCRM 待确认；时效：T+0 待确认。</p><button class="care-button care-button--secondary" type="button" data-action="refresh">刷新</button></article></section>
+        <section class="state-view" data-state-view="waiting-test" hidden><article class="business-panel"><h2>等待到店测听</h2><p>测听事件：YS 待确认；不会在本页承诺预约能力。</p><button class="care-button care-button--secondary" type="button" data-action="contact-store">咨询门店</button></article></section>
+        <section class="state-view" data-state-view="test-settling" hidden><article class="business-panel business-panel--warning"><h2>测听结算中</h2><p>YS 事件与积分结算事实源待确认，目标时效 T+0/T+1 待确认。</p><button class="care-button care-button--secondary" type="button" data-action="refresh">刷新</button></article></section>
+        <section class="state-view" data-state-view="purchased" hidden><article class="business-panel"><h2>已记录购机节点</h2><p>购机事件与 SoT 待 CRM/YS 共同确认，奖励尚未承诺到账。</p><button class="care-button care-button--secondary" type="button" data-action="refresh">查看结算</button></article></section>
+        <section class="state-view" data-state-view="awarded" hidden><article class="business-panel"><h2>奖励已到账</h2><p>积分账本、到账事件和可用余额 SoT 待确认。</p><button class="care-button care-button--secondary" type="button" data-action="view-progress">查看积分明细</button></article></section>
+        <section class="state-view" data-state-view="delayed" hidden><article class="business-panel business-panel--warning"><h2>数据延迟</h2><p>超过 T+0/T+1 结构时效，延迟原因、责任系统与补偿流程待确认。</p><div class="state-actions"><button class="care-button care-button--primary" type="button" data-action="refresh">重试读取</button><button class="care-button care-button--secondary" type="button" data-action="contact-store">人工核对</button></div></article></section>
+        <section class="state-view" data-state-view="returned" hidden><article class="business-panel business-panel--warning"><h2>退机扣回</h2><p>退机事件、扣回金额或积分、原因及 CRM/YS/SCRM 对账证据均待确认。</p><button class="care-button care-button--secondary" type="button" data-action="contact-store">核对扣回记录</button></article></section>
+      </section>
+    </main>
+    <script src="../traceability-data.js"></script>
+    <script src="../page-shell.js"></script>
+  </body>
+</html>

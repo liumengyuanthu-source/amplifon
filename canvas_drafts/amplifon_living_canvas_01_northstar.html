@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Amplifon Proposal Living Canvas</title>
+<style>
+  :root{--red:#C51632;--red2:#E5314D;--ink:#25161A;--muted:#746B6D;--paper:#FBF7F5;--rose:#FFF1F2;--teal:#27827A;--amber:#C9802D;--purple:#7357B3;--line:#E7DCDA;--white:#fff}
+  *{box-sizing:border-box} body{margin:0;background:#F2ECEA;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .board{width:2200px;min-height:1500px;padding:56px 64px 64px;background:radial-gradient(circle at 90% 0,#fff 0,#FBF7F5 34%,#F4ECE9 100%);position:relative;overflow:hidden}
+  .board:before{content:"";position:absolute;right:-180px;top:-250px;width:650px;height:650px;border-radius:50%;border:92px solid rgba(197,22,50,.07)}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;position:relative}
+  h1{font-size:54px;line-height:1.05;margin:0 0 12px;letter-spacing:-1px}.eyebrow{font-size:18px;font-weight:800;letter-spacing:1.6px;color:var(--red);text-transform:uppercase}.sub{font-size:25px;line-height:1.45;max-width:1320px;color:#55464A}.meta{font-size:16px;text-align:right;color:var(--muted);line-height:1.7}.meta b{color:var(--ink)}
+  .legend{display:flex;gap:14px;align-items:center;margin:30px 0 26px;position:relative}.pill{display:inline-flex;gap:8px;align-items:center;padding:8px 13px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:15px;font-weight:700}.dot{width:10px;height:10px;border-radius:50%}.red{background:var(--red)}.amber{background:var(--amber)}.purple{background:var(--purple)}.teal{background:var(--teal)}
+  .north{background:var(--ink);color:#fff;border-radius:28px;padding:28px 34px;display:grid;grid-template-columns:170px 1fr 480px;gap:28px;align-items:center;box-shadow:0 18px 60px rgba(37,22,26,.18)}
+  .north .label{font-size:16px;color:#EABAC2;font-weight:800;letter-spacing:1.3px}.north .statement{font-size:31px;line-height:1.35;font-weight:760}.north .proof{border-left:1px solid rgba(255,255,255,.22);padding-left:28px;font-size:18px;line-height:1.65;color:#F0E9EA}.north .proof b{color:#fff}
+  .section-title{font-size:20px;font-weight:850;margin:30px 0 14px;display:flex;align-items:center;gap:10px}.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--red);color:white;font-size:14px}
+  .stakeholders{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.persona{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 19px;min-height:142px}.persona h3{font-size:19px;margin:0 0 8px}.persona p{font-size:16px;line-height:1.5;margin:0;color:var(--muted)}.persona .job{margin-top:10px;color:var(--ink);font-weight:700}
+  .streams{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.stream{border-radius:23px;padding:24px 26px;min-height:240px;background:#fff;border-top:7px solid var(--red);box-shadow:0 8px 28px rgba(37,22,26,.07)}.stream:nth-child(2){border-top-color:var(--teal)}.stream:nth-child(3){border-top-color:var(--amber)}.stream .tag{font-size:14px;font-weight:850;color:var(--muted);letter-spacing:.8px}.stream h2{font-size:27px;margin:8px 0 11px}.stream .promise{font-size:18px;font-weight:750;line-height:1.45;margin-bottom:14px}.stream ul{margin:0;padding-left:20px;color:#5D4D51;font-size:16px;line-height:1.6}
+  .flywheel{margin-top:18px;background:linear-gradient(90deg,#FFF,#FFF6F7);border:1px solid #EAD6D9;border-radius:20px;padding:19px 24px;display:flex;align-items:center;gap:16px}.flywheel b{color:var(--red);font-size:18px}.node{padding:10px 14px;border-radius:12px;background:var(--rose);font-weight:760;font-size:16px}.arrow{color:var(--red);font-size:24px;font-weight:900}
+  .foundation{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.base{background:var(--ink);color:#fff;border-radius:16px;padding:16px 17px;min-height:96px}.base b{display:block;font-size:16px;margin-bottom:7px}.base span{font-size:14px;line-height:1.45;color:#DCCFD2}
+  .bottom{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:20px}.box{background:#fff;border:1px solid var(--line);border-radius:20px;padding:21px 24px}.box h3{font-size:20px;margin:0 0 13px}.outcomes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.outcome{background:var(--paper);border-radius:13px;padding:13px}.outcome b{font-size:17px;color:var(--red)}.outcome span{display:block;font-size:14px;line-height:1.4;margin-top:5px;color:var(--muted)}
+  .now-next{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lane{border-radius:14px;padding:14px 15px;background:#F8F4F3}.lane.future{background:#F0F8F7}.lane b{font-size:16px}.lane p{margin:7px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+  footer{margin-top:18px;display:flex;justify-content:space-between;color:var(--muted);font-size:14px}.hint{font-weight:700;color:var(--purple)}
+</style>
+</head>
+<body><main class="board">
+  <header>
+    <div><div class="eyebrow">Amplifon × NTT DATA · Proposal Living Canvas v0.1</div><h1>把“小程序改版”讲成一套<br>持续生长的听力服务关系底座</h1><div class="sub">一张画布串起 Alex 关心的增长与价值、门店关心的可执行性、Jason 关心的系统边界，以及采购关心的范围、风险与可验收性。</div></div>
+    <div class="meta"><b>阶段：</b>Proposal / High-level design<br><b>当前目标：</b>形成可报价、可讨论、可验证的共同基线<br><b>原则：</b>不把假设伪装成需求；不把路线图伪装成承诺</div>
+  </header>
+  <div class="legend"><span class="pill"><i class="dot red"></i>提案基线</span><span class="pill"><i class="dot amber"></i>工作假设</span><span class="pill"><i class="dot purple"></i>待客户决策</span><span class="pill"><i class="dot teal"></i>后续探索</span></div>
+
+  <section class="north"><div class="label">NORTH STAR<br>一句话主张</div><div class="statement">不是把积分商城“做漂亮”，而是把它重构为 70+ 用户敢用、门店能用、总部可运营的「听力服务与会员中心」。</div><div class="proof"><b>三合一逻辑：</b>Care UI 让用户敢用；转介绍让增长发生；会员权益让关系持续；统一数据与运营后台让效果可追踪。</div></section>
+
+  <div class="section-title"><span class="num">01</span>五类关键使用者：同一产品，不同成功标准</div>
+  <section class="stakeholders">
+    <article class="persona"><h3>银龄用户 70+</h3><p>视力、操作与数字理解负担高。</p><div class="job">我下一步该做什么？能不能自己完成？</div></article>
+    <article class="persona"><h3>家属 / 子女</h3><p>常常是真正的数字协助者。</p><div class="job">能否帮父母操作，同时守住授权边界？</div></article>
+    <article class="persona"><h3>门店 / 验配师 50+</h3><p>服务、归因、权益解释都发生在线下。</p><div class="job">少记、少查、少争议，两键完成任务。</div></article>
+    <article class="persona"><h3>总部 Marketing / Ops</h3><p>需要获客、留存与经营闭环。</p><div class="job">能否看见漏斗、会员与 ROI，并持续运营？</div></article>
+    <article class="persona"><h3>IT / Procurement</h3><p>关心系统边界、依赖、成本与风险。</p><div class="job">谁是 SoT？改哪些系统？如何验收与控变更？</div></article>
+  </section>
+
+  <div class="section-title"><span class="num">02</span>三条业务流：共享一套体验与技术底座</div>
+  <section class="streams">
+    <article class="stream"><div class="tag">WORKSTREAM A · TOUCHPOINT</div><h2>UXUI × Care UI</h2><div class="promise">从“功能宫格”转向“一屏一任务”，默认适老，而非隐藏长辈模式。</div><ul><li>首页 / 服务 / 权益 / 我的四栏 IA</li><li>正文 ≥18pt、主按钮 ≥48px、主流程 ≤4 步</li><li>任务优先、隐私遮罩、状态解释、门店兜底</li></ul></article>
+    <article class="stream"><div class="tag">WORKSTREAM B · ACQUISITION</div><h2>转介绍增长链路</h2><div class="promise">邀请—绑定—测听—购机—积分到账全程可见，把手工关联变成自动归因。</div><ul><li>大字邀请页、海报、微信分享与邀请码</li><li>新客校核、90 天保护、异常补绑</li><li>Quick Win 积分引擎复用与对账看板</li></ul></article>
+    <article class="stream"><div class="tag">WORKSTREAM C · RETENTION</div><h2>会员权益体验</h2><div class="promise">让积分变成身份、服务和再推荐动力，而不是孤立的兑换货币。</div><ul><li>四级会员、定级/可用积分双账户</li><li>倍率联动、权益参数化、到期提醒</li><li>复聪大使迁移与门店身份可视</li></ul></article>
+  </section>
+  <div class="flywheel"><b>增长飞轮</b><span class="node">推荐带来新客</span><span class="arrow">→</span><span class="node">积分与身份升级</span><span class="arrow">→</span><span class="node">服务权益驱动到店</span><span class="arrow">→</span><span class="node">更高信任与再推荐</span><span class="arrow">↺</span></div>
+
+  <div class="section-title"><span class="num">03</span>横向底座：三条流共用，避免重复建设</div>
+  <section class="foundation">
+    <div class="base"><b>身份与主数据</b><span>OpenID / 手机号 / Member ID / Unit ID 关系与主从口径</span></div>
+    <div class="base"><b>CRM / SCRM / YS</b><span>客户、门店、积分、会员、订单与服务状态的系统边界</span></div>
+    <div class="base"><b>小程序服务层</b><span>BFF、校核绑定、海报、消息、幂等、异常与 Feature Toggle</span></div>
+    <div class="base"><b>数据与运营</b><span>埋点、漏斗、会员分布、对账、月报、门店/区域下钻</span></div>
+    <div class="base"><b>治理与合规</b><span>权限、脱敏、审计、内容合规、API Contract、Gate 与 CR</span></div>
+  </section>
+
+  <section class="bottom">
+    <div class="box"><h3>成功不是“上线”，而是可独立完成、可运营、可追踪</h3><div class="outcomes"><div class="outcome"><b>体验</b><span>70+ 核心任务独立完成率 ≥90%</span></div><div class="outcome"><b>增长</b><span>邀请→绑定→测听→购机漏斗逐级可见</span></div><div class="outcome"><b>会员</b><span>大使迁移、等级分布、权益使用可量化</span></div><div class="outcome"><b>运营</b><span>门店一次培训，异常有兜底，月报有统一口径</span></div></div></div>
+    <div class="box"><h3>Proposal 阶段的范围表达</h3><div class="now-next"><div class="lane"><b>当前候选基线</b><p>四栏 IA、Care UI、转介绍闭环、会员轻量能力、后台看板、适老实测与灰度。</p></div><div class="lane future"><b>后续发现与增量</b><p>预约、核销、家庭协同、会员中台完整版、AI 服务与远程支持；依据依赖与数据决定优先级。</p></div></div></div>
+  </section>
+  <footer><span>来源：现有三合一方案 V1；所有数值、系统能力与范围在签约前以 G-1 / G0 / G1 结论为准。</span><span class="hint">→ 继续向右/向下探索：体验旅程、系统架构与决策清单</span></footer>
+</main></body></html>

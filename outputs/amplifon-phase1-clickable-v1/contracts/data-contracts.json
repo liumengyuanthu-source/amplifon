@@ -1,0 +1,28 @@
+{
+  "status": "presales-baseline",
+  "unknownPolicy": "Any unconfirmed owner, source of truth, field rule, code table or SLA stays explicitly 待确认.",
+  "entities": [
+    { "entityId": "Member", "owner": "待确认", "sot": "CRM/群脉待确认", "fields": ["memberId", "memberName", "memberNameMasked", "wechatNickname", "displayName", "displayNameSource", "mobileMasked", "levelCode", "levelDisplayName", "rewardMultiplier", "status"] },
+    { "entityId": "WeChatIdentity", "owner": "待确认", "sot": "小程序/群脉待确认", "fields": ["openId", "unionId", "memberId", "consentStatus"] },
+    { "entityId": "ServiceSummary", "owner": "待确认", "sot": "CRM/门店系统待确认", "fields": ["memberId", "nextServiceDate", "serviceStoreId", "hearingStatus"] },
+    { "entityId": "Entitlement", "owner": "待确认", "sot": "CRM/权益平台待确认", "fields": ["entitlementId", "memberId", "type", "status", "validTo"] },
+    { "entityId": "MemberCode", "owner": "待确认", "sot": "CRM/群脉待确认", "fields": ["memberId", "token", "expiresAt", "refreshAfter"] },
+    { "entityId": "ReferralRule", "owner": "待确认", "sot": "SCRM/活动配置待确认", "fields": ["ruleId", "campaignId", "eligibilityText", "rewardText", "effectivePeriod"] },
+    { "entityId": "ReferralInvitation", "owner": "待确认", "sot": "SCRM/群脉待确认", "fields": ["invitationId", "referrerMemberId", "campaignId", "shareToken", "createdAt"] },
+    { "entityId": "ReferralBinding", "owner": "待确认", "sot": "CRM/SCRM待确认", "fields": ["bindingId", "referrerMemberId", "refereeIdentity", "status", "boundAt"] },
+    { "entityId": "ReferralProgress", "owner": "待确认", "sot": "CRM/SCRM/门店系统待确认", "fields": ["relationId", "stage", "stageStatus", "occurredAt", "receivedAt", "sourceSystem", "sourceEventId", "freshnessStatus", "traceId", "rewardStatus"] },
+    { "entityId": "PointsAccount", "owner": "待确认", "sot": "CRM/积分系统待确认", "fields": ["accountId", "memberId", "availableBalance", "expiringBalance", "asOf"] },
+    { "entityId": "PointsLedgerEntry", "owner": "待确认", "sot": "CRM/积分系统待确认", "fields": ["entryId", "accountId", "type", "amount", "occurredAt"] },
+    { "entityId": "OrganizationNode", "owner": "Amplifon IT待确认", "sot": "组织主数据待确认", "fields": ["nodeId", "parentNodeId", "level", "name", "status"] },
+    { "entityId": "DashboardMetric", "owner": "Amplifon业务+IT待确认", "sot": "CRM/SCRM/BI待确认", "fields": ["metricId", "scopeNodeId", "period", "value", "definitionVersion"] },
+    { "entityId": "ExceptionCase", "owner": "Amplifon运营待确认", "sot": "CRM/SCRM待确认", "fields": ["exceptionId", "type", "scopeNodeId", "status", "assignee", "updatedAt"] },
+    { "entityId": "MonthlyReport", "owner": "Amplifon运营待确认", "sot": "报表服务待确认", "fields": ["reportId", "scopeNodeId", "period", "status", "downloadUrl", "expiresAt"] },
+    { "entityId": "MembershipLevelConfig", "owner": "业务/SCRM待确认", "sot": "SCRM配置待确认", "fields": ["levelCode", "levelDisplayName", "rewardMultiplier", "validFrom", "validTo", "ruleVersion"] },
+    { "entityId": "MemberProduct", "owner": "现有产品域待确认", "sot": "现有接口待确认", "fields": ["productInstanceId", "productModelDisplayName", "warrantyStatus", "warrantyStartAt", "warrantyEndAt", "fittingStoreId", "serviceStatus"] },
+    { "entityId": "Store", "owner": "门店主数据待确认", "sot": "现有门店接口待确认", "fields": ["storeId", "storeDisplayName", "provinceCode", "cityCode", "districtCode", "addressDisplay", "longitude", "latitude", "phoneDisplay", "phoneDialable", "businessHours"] },
+    { "entityId": "MallProduct", "owner": "现有商城域待确认", "sot": "现有商城接口待确认", "fields": ["skuId", "productDisplayName", "imageUrl", "pointsPrice", "inventoryStatus", "salesCount"] },
+    { "entityId": "RedemptionOrder", "owner": "现有商城域待确认", "sot": "现有商城接口待确认", "fields": ["redemptionOrderId", "memberId", "skuId", "quantity", "pointsTotal", "balanceBefore", "balanceAfter", "orderStatus", "idempotencyKey"] },
+    { "entityId": "ShareEvent", "owner": "NTT项目侧", "sot": "项目事件库", "fields": ["shareEventId", "invitationId", "channel", "displayName", "displayNameSource", "occurredAt", "result", "traceId"] },
+    { "entityId": "BusinessProgressEvent", "owner": "各源系统+NTT聚合层", "sot": "CRM/门店/YS/SCRM待确认", "fields": ["progressEventId", "relationId", "stage", "sourceSystem", "sourceEventId", "occurredAt", "receivedAt", "status", "traceId"] }
+  ]
+}

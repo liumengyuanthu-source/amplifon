@@ -1,0 +1,31 @@
+{
+  "events": [
+    { "eventId": "member.profile.viewed", "operationId": "getMemberProfile", "screenIds": ["MP-HOME-01", "MP-MY-01"], "owner": "待确认" },
+    { "eventId": "member.services.viewed", "operationId": "getServiceSummary", "screenIds": ["MP-HOME-01", "MP-SERVICE-01"], "owner": "待确认" },
+    { "eventId": "member.benefits.viewed", "operationId": "getBenefits", "screenIds": ["MP-BENEFITS-01"], "owner": "待确认" },
+    { "eventId": "member.code.viewed", "operationId": "getMemberCode", "screenIds": ["MP-MEMBER-CODE-01"], "owner": "待确认" },
+    { "eventId": "member.code.refreshed", "operationId": "refreshMemberCode", "screenIds": ["MP-MEMBER-CODE-01"], "owner": "待确认" },
+    { "eventId": "referral.rules.viewed", "operationId": "getReferralRules", "screenIds": ["MP-REFERRAL-01"], "owner": "待确认" },
+    { "eventId": "referral.invitation.created", "operationId": "createInvitation", "screenIds": ["MP-REFERRAL-01", "MP-REFERRAL-02"], "owner": "待确认" },
+    { "eventId": "referral.eligibility.checked", "operationId": "checkReferralEligibility", "screenIds": ["MP-REFERRAL-02"], "owner": "待确认" },
+    { "eventId": "referral.binding.submitted", "operationId": "bindReferral", "screenIds": ["MP-REFERRAL-02", "PC-STORE-01"], "owner": "待确认" },
+    { "eventId": "referral.progress.viewed", "operationId": "getReferralProgress", "screenIds": ["MP-REFERRAL-03", "MP-REFERRAL-04"], "owner": "待确认" },
+    { "eventId": "points.account.viewed", "operationId": "getPointsAccounts", "screenIds": ["MP-POINTS-01", "MP-MY-01"], "owner": "待确认" },
+    { "eventId": "organization.context.viewed", "operationId": "getOrganizationContext", "screenIds": ["PC-DASHBOARD-01", "PC-STORE-01"], "owner": "待确认" },
+    { "eventId": "dashboard.metrics.viewed", "operationId": "getDashboardMetrics", "screenIds": ["PC-DASHBOARD-01", "PC-STORE-01"], "owner": "待确认" },
+    { "eventId": "exception.queue.viewed", "operationId": "getExceptions", "screenIds": ["PC-EXCEPTION-01", "PC-STORE-01"], "owner": "待确认" },
+    { "eventId": "binding.review.submitted", "operationId": "submitBindingReview", "screenIds": ["PC-STORE-01", "PC-EXCEPTION-01"], "owner": "待确认" },
+    { "eventId": "exception.action.submitted", "operationId": "actOnException", "screenIds": ["PC-EXCEPTION-01"], "owner": "待确认" },
+    { "eventId": "monthly.report.generated", "operationId": "generateMonthlyReport", "screenIds": ["PC-DASHBOARD-01"], "owner": "待确认" },
+    { "eventId": "monthly.report.exported", "operationId": "exportMonthlyReport", "screenIds": ["PC-DASHBOARD-01"], "owner": "待确认" },
+    { "eventId": "referral_share", "channels": ["WECHAT_FRIEND", "MOMENTS_POSTER", "SAVE_ALBUM", "COPY_CODE"], "screenIds": ["MP-REFERRAL-02"], "owner": "NTT项目侧；微信能力待确认", "fields": ["share_event_id", "invitation_id", "channel", "occurred_at", "result", "trace_id"] },
+    { "eventId": "referral.stage.arrived", "operationId": "ingestBusinessEvent", "screenIds": ["MP-REFERRAL-04", "PC-ANALYTICS-01"], "owner": "CRM/门店系统待确认", "fields": ["arrival_event_id", "relation_id", "member_id", "store_id", "arrival_time", "source_event_id", "trace_id"] },
+    { "eventId": "referral.stage.tested", "operationId": "ingestBusinessEvent", "screenIds": ["MP-REFERRAL-04", "PC-ANALYTICS-01"], "owner": "CRM待确认", "fields": ["test_id", "relation_id", "member_id", "has_loss", "test_time", "source_event_id", "trace_id"] },
+    { "eventId": "referral.stage.purchased", "operationId": "ingestBusinessEvent", "screenIds": ["MP-REFERRAL-04", "PC-ANALYTICS-01"], "owner": "YS待确认", "fields": ["order_id", "relation_id", "member_key", "event", "event_time", "source_event_id", "trace_id"] },
+    { "eventId": "referral.stage.rewarded", "operationId": "ingestBusinessEvent", "screenIds": ["MP-POINTS-01", "PC-ANALYTICS-01"], "owner": "SCRM积分待确认", "fields": ["txn_id", "relation_id", "usable_delta", "balance_after", "rule_version", "source_event_id", "trace_id"] }
+    ,{ "eventId": "member.products.viewed", "operationId": "getProducts", "screenIds": ["MP-PRODUCTS-01"], "owner": "现有产品域待确认" }
+    ,{ "eventId": "stores.searched", "operationId": "getStores", "screenIds": ["MP-STORES-01"], "owner": "门店主数据待确认" }
+    ,{ "eventId": "mall.catalog.viewed", "operationId": "getMallCatalog", "screenIds": ["MP-MALL-01", "MP-MALL-PRODUCT-01"], "owner": "现有商城域待确认" }
+    ,{ "eventId": "referral.analytics.viewed", "operationId": "getAnalyticsSummary", "screenIds": ["PC-ANALYTICS-01"], "owner": "项目事件库/BI待确认" }
+  ]
+}

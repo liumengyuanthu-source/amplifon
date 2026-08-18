@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kimi 来源映射 · Amplifon</title>
+    <link rel="stylesheet" href="../design-system.css">
+    <style>
+      body { margin: 0; background: var(--care-bg); color: var(--text-main); }
+      main { max-width: 1240px; margin: 0 auto; padding: 36px 24px 56px; }
+      a { color: var(--amplifon-red); font-weight: 750; }
+      .eyebrow { color: var(--amplifon-red); font-size: 12px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+      h1 { margin: 8px 0; font-size: clamp(28px, 4vw, 42px); letter-spacing: -.035em; }
+      .lede { max-width: 760px; color: var(--text-muted); font-size: 16px; line-height: 1.65; }
+      .nav { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0; }
+      .nav a { padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; text-decoration: none; }
+      .alerts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
+      .alert { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; line-height: 1.55; }
+      .alert strong { display: block; margin-bottom: 4px; color: var(--amplifon-red); }
+      .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: var(--shadow-card); }
+      table { width: 100%; min-width: 960px; border-collapse: collapse; }
+      th { padding: 13px 14px; background: #f5f2ee; color: var(--text-muted); font-size: 12px; letter-spacing: .05em; text-align: left; text-transform: uppercase; }
+      td { padding: 14px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.45; vertical-align: top; }
+      .id { color: var(--amplifon-red); font-weight: 850; white-space: nowrap; }
+      .phase2 { background: #fffaf0; }
+      .decision { display: inline-block; padding: 4px 8px; border-radius: 999px; background: #f1ece7; font-weight: 850; }
+      .footer { margin-top: 18px; color: var(--text-muted); font-size: 13px; line-height: 1.55; }
+      @media (max-width: 720px) { main { padding: 24px 14px 42px; } .alerts { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="eyebrow">Visual reference layer / source treatment</span>
+      <h1>Kimi 18 页来源映射</h1>
+      <p class="lede">这是评审用的单一处理结论：每张 Kimi 页面对应一个 Canonical ID，并明确只保留一种结论。Phase 2 页面保持未来参考，不进入 Phase 1 主链或验收。</p>
+      <nav class="nav" aria-label="参考层导航"><a href="../index.html">返回追溯画布</a><a href="inspiration-board.html">查看四张灵感图板</a></nav>
+      <section class="alerts" aria-label="冲突处理批注">
+        <article class="alert"><strong>Kimi 首页预约 CTA</strong>Reject for Phase 1：首页以服务状态和联系门店为主，不把新增预约作为 Phase 1 主 CTA。</article>
+        <article class="alert"><strong>中央会员码</strong>保留身份展示的语义，改为浮动行动，不作为第五个底部导航。</article>
+        <article class="alert"><strong>11–13px 核心字号</strong>Reject：核心正文遵循 Care UI 验收下限，避免把小字号模式带入银龄核心任务。</article>
+        <article class="alert"><strong>预约/家庭页</strong>Reference only：它们是 Phase 2 预览，默认折叠且不进入 Phase 1 主链。</article>
+      </section>
+      <div class="table-wrap">
+        <table aria-label="Kimi 来源和 Canonical ID 映射">
+          <thead><tr><th>Source</th><th>原始页面</th><th>Canonical ID</th><th>结论</th><th>评审批注</th></tr></thead>
+          <tbody>
+            <tr id="KIMI-01"><td class="id">KIMI-01</td><td><a href="kimi-pages/pages/home.html">Kimi home</a></td><td class="id">MP-HOME-01</td><td><span class="decision">Adapt</span></td><td>页面 Adapt；appointment CTA Reject for Phase 1。服务状态与门店联系按画布定义评审。</td></tr>
+            <tr id="KIMI-02"><td class="id">KIMI-02</td><td><a href="kimi-pages/pages/service.html">Kimi service</a></td><td class="id">MP-SERVICE-01</td><td><span class="decision">Adapt</span></td><td>沿用服务信息层次；预约能力留在未来范围。</td></tr>
+            <tr id="KIMI-03"><td class="id">KIMI-03</td><td><a href="kimi-pages/pages/code.html">Kimi code</a></td><td class="id">MP-MEMBER-CODE-01</td><td><span class="decision">Adapt</span></td><td>会员码作为浮动行动入口；完整核销状态不作承诺。</td></tr>
+            <tr id="KIMI-04"><td class="id">KIMI-04</td><td><a href="kimi-pages/pages/benefits.html">Kimi benefits</a></td><td class="id">MP-BENEFITS-01</td><td><span class="decision">Adapt</span></td><td>权益状态、等级和积分口径以后续数据合同为准。</td></tr>
+            <tr id="KIMI-05"><td class="id">KIMI-05</td><td><a href="kimi-pages/pages/points.html">Kimi points</a></td><td class="id">MP-POINTS-01</td><td><span class="decision">Adapt</span></td><td>展示来源、时间和状态；双账户与扣回口径待确认。</td></tr>
+            <tr id="KIMI-06"><td class="id">KIMI-06</td><td><a href="kimi-pages/pages/dashboard.html">Kimi dashboard</a></td><td class="id">PC-DASHBOARD-01</td><td><span class="decision">Adapt</span></td><td>保留看板信息结构；漏斗口径和导出字段待运营确认。</td></tr>
+            <tr id="KIMI-07"><td class="id">KIMI-07</td><td><a href="kimi-pages/pages/me.html">Kimi profile</a></td><td class="id">MP-MY-01</td><td><span class="decision">Adapt</span></td><td>个人入口保持四栏 IA；家庭协同只作为未来预览。</td></tr>
+            <tr id="KIMI-08" class="phase2"><td class="id">KIMI-08</td><td><a href="kimi-pages/pages/b1.html">Kimi B1</a></td><td class="id">P2-APPOINTMENT-01</td><td><span class="decision">Reference</span></td><td>选择服务属于预约预览，不进入 Phase 1 主链。</td></tr>
+            <tr id="KIMI-09" class="phase2"><td class="id">KIMI-09</td><td><a href="kimi-pages/pages/b2.html">Kimi B2</a></td><td class="id">P2-APPOINTMENT-02</td><td><span class="decision">Reference</span></td><td>选择门店属于预约预览，不进入 Phase 1 主链。</td></tr>
+            <tr id="KIMI-10" class="phase2"><td class="id">KIMI-10</td><td><a href="kimi-pages/pages/b3.html">Kimi B3</a></td><td class="id">P2-APPOINTMENT-03</td><td><span class="decision">Reference</span></td><td>时间选择可作未来交互依据，不进入 Phase 1 验收。</td></tr>
+            <tr id="KIMI-11" class="phase2"><td class="id">KIMI-11</td><td><a href="kimi-pages/pages/b4.html">Kimi B4</a></td><td class="id">P2-APPOINTMENT-04</td><td><span class="decision">Reference</span></td><td>确认提交为未来预约预览，不进入 Phase 1 主链。</td></tr>
+            <tr id="KIMI-12" class="phase2"><td class="id">KIMI-12</td><td><a href="kimi-pages/pages/f1.html">Kimi F1</a></td><td class="id">P2-FAMILY-01</td><td><span class="decision">Reference</span></td><td>家庭成员入口仅供 Phase 2 范围评审。</td></tr>
+            <tr id="KIMI-13" class="phase2"><td class="id">KIMI-13</td><td><a href="kimi-pages/pages/f2.html">Kimi F2</a></td><td class="id">P2-FAMILY-02</td><td><span class="decision">Reference</span></td><td>授权管理仅供未来能力评审，权限细节待确认。</td></tr>
+            <tr id="KIMI-14" class="phase2"><td class="id">KIMI-14</td><td><a href="kimi-pages/pages/f3.html">Kimi F3</a></td><td class="id">P2-FAMILY-03</td><td><span class="decision">Reference</span></td><td>服务协助仅供未来能力评审，不进入 Phase 1 主链。</td></tr>
+            <tr id="KIMI-15"><td class="id">KIMI-15</td><td><a href="kimi-pages/pages/r1.html">Kimi R1</a></td><td class="id">MP-REFERRAL-01</td><td><span class="decision">Adapt</span></td><td>推荐权益表达可借鉴；奖励和时效文案待合规确认。</td></tr>
+            <tr id="KIMI-16"><td class="id">KIMI-16</td><td><a href="kimi-pages/pages/r2.html">Kimi R2</a></td><td class="id">MP-REFERRAL-02</td><td><span class="decision">Adapt</span></td><td>邀请海报流程可借鉴；生成服务和邀请码机制待 IT 确认。</td></tr>
+            <tr id="KIMI-17"><td class="id">KIMI-17</td><td><a href="kimi-pages/pages/r3.html">Kimi R3</a></td><td class="id">MP-REFERRAL-03</td><td><span class="decision">Adapt</span></td><td>授权与绑定流程可借鉴；资格和保护期以 SoT 为准。</td></tr>
+            <tr id="KIMI-18"><td class="id">KIMI-18</td><td><a href="kimi-pages/pages/r4.html">Kimi R4</a></td><td class="id">MP-REFERRAL-04</td><td><span class="decision">Adapt</span></td><td>进度表达可借鉴；到账与退机事件口径待确认。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="footer">来源文件均为本地相对路径，可直接通过 file:// 打开。Canonical 映射以 <code>traceability-data.js</code> 为准。</p>
+    </main>
+  </body>
+</html>

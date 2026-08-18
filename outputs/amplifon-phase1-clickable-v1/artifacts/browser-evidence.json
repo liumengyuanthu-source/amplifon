@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-08-18T21:42:20+08:00",
+  "browser": "Google Chrome headless via Playwright",
+  "mobile": {
+    "viewport": "390x844",
+    "pages": [
+      "MP-HOME-01", "MP-SERVICE-01", "MP-BENEFITS-01", "MP-MEMBER-CODE-01",
+      "MP-REFERRAL-01", "MP-REFERRAL-02", "MP-REFERRAL-03", "MP-REFERRAL-04",
+      "MP-POINTS-01", "MP-MY-01", "MP-PRODUCTS-01", "MP-STORES-01",
+      "MP-MALL-01", "MP-MALL-PRODUCT-01", "MP-MALL-ADDRESS-01", "MP-MALL-CONFIRM-01"
+    ],
+    "chains": [
+      {
+        "name": "invitation creation and four-channel sharing",
+        "steps": ["MP-REFERRAL-01", "createInvitation", "MP-REFERRAL-02", "WECHAT_FRIEND", "MOMENTS_POSTER", "SAVE_ALBUM", "COPY_CODE"],
+        "result": "PASS"
+      },
+      {
+        "name": "invitee binding and business progress",
+        "steps": ["VIEWED", "AUTHORIZED", "BOUND", "ARRIVED", "TESTED", "PURCHASED", "REWARDED", "CLAWED_BACK"],
+        "result": "PASS"
+      },
+      {
+        "name": "points simulation",
+        "steps": ["1260", "38760", "8760"],
+        "result": "PASS"
+      }
+    ]
+  },
+  "pc": {
+    "viewport": "1440x900",
+    "pages": ["PC-DASHBOARD-HQ", "PC-DASHBOARD-STORE", "PC-STORE-01", "PC-EXCEPTION-01", "PC-ANALYTICS-01"],
+    "hierarchyTrail": ["GLOBAL", "REGION", "AREA", "CITY", "STORE"],
+    "storeLeaf": "no further drilldown",
+    "storeView": "scope locked",
+    "analytics": {
+      "kpis": 5,
+      "funnelStages": 9,
+      "shareChannels": 4,
+      "ruleBasedAdvice": "visible",
+      "horizontalOverflow": false
+    },
+    "recurringPushPresent": false
+  },
+  "integration": {
+    "realCrmScrmYsWechat": "PENDING_INTEGRATION",
+    "sourceOfTruthEvidence": "PENDING_IT_INPUT"
+  },
+  "qualification": "PROTOTYPE_READY / INTEGRATION_PENDING"
+}

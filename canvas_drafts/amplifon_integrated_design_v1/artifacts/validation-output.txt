@@ -1,0 +1,62 @@
+AMPLIFON INTEGRATED DESIGN — STATIC VALIDATION
+Generated: 2026-08-18T13:41:21.261Z
+
+PASS validate-files.mjs
+  PASS sources: 31, Kimi pages: 18, inspiration assets: 4
+PASS validate-traceability.mjs
+  PASS unique IDs; PASS relations; PASS phase isolation; PASS 4 trace chains
+PASS validate-care-ui.mjs
+  PASS Care UI tokens and forbidden-size scan
+PASS validate-responsive.mjs
+  PASS shrinkable card rows; PASS narrow KPI/points grids; PASS exact 1440 five-KPI gate; PASS 1024/820/600 ops responsiveness
+  PASS canonical PC dashboard visual and forbidden-copy guardrails
+PASS validate-canvas.mjs
+  PASS 7 lanes; PASS filters; PASS Phase 2 folded; PASS inspiration gallery
+PASS validate-development-delivery-layer.mjs
+  PASS seven-lane canvas; PASS eight development artifacts/gates; PASS screen mappings and local links
+PASS validate-reference-boards.mjs
+  PASS 18 Kimi conclusions and mappings; PASS 2x2 inspiration annotations; PASS relative board links
+PASS validate-page-contract.mjs
+  PASS 5 canonical roots/states; PASS action/state evidence; PASS Phase 1 scope; PASS navigation clearance; PASS Care UI body sizing
+PASS validate-states.mjs
+  PASS required states and evidence contracts for 8 pages
+PASS validate-business-pages.mjs
+  PASS required states and evidence contracts for 8 pages
+PASS validate-phase-boundary.mjs
+  PASS no Phase 2 links in Phase 1 main chain; PASS 7 canonical future-reference pages; PASS reference gate
+PASS validate-history-links.mjs
+  PASS 6 history boards linked; PASS aliases non-primary
+PASS validate-dashboard-contract.mjs
+  PASS dashboard scopes/levels/metrics/report contract
+  PASS dashboard state evidence fields
+  PASS dashboard criteria mappings
+  PASS dashboard push capability absent
+  PASS dashboard semantic navigation, direct-child hierarchy, KPI/funnel evidence, exceptions, migration, and report actions
+  PASS dashboard DOM is free of push and Phase 2 copy
+
+DASHBOARD RUNTIME EVIDENCE
+PASS validate-dashboard-runtime.mjs
+  PASS HQ/STORE views and STORE-only allowedScopes permission lock
+  PASS GLOBAL→REGION→AREA→CITY→STORE order, no-skip rejection, and direct-child rows
+  PASS breadcrumb return
+  PASS STORE lock
+  PASS STORE-LEAF no drill and no child rows
+  PASS hierarchy-table drill entry
+  PASS mismatched hierarchy target is rejected with feedback
+  PASS canonical state ID and six-field state-specific evidence
+  PASS exact 1440x900 five-KPI first-viewport gate
+  EVIDENCE viewport=1440x900 columns=5 geometry=611:787:787 firstViewport=true precedesEvidence=true
+
+STATIC COMPLETENESS
+Canonical screens: 20
+Phase 1/Conditional: 13
+Phase 2 references: 7
+Canonical states: 144
+Criteria mappings: 219
+Kimi sources: 18
+Inspiration sources: 4
+Total sources: 31
+Broken local links: 0
+Phase boundary issues: 0
+
+PASS all static validators; PASS completeness counts; PASS no broken local links; PASS Phase boundary

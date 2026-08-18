@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>服务 · Amplifon Care UI</title>
+    <link rel="stylesheet" href="../design-system.css">
+  </head>
+  <body>
+    <main id="MP-SERVICE-01" class="care-app" data-screen-id="MP-SERVICE-01" data-personas="PER-01 PER-03" data-journeys="J04 J07" data-scenarios="SCN-03" data-usecases="UC-04 UC-05" data-criteria="R1 R2 R3 R4 R5 Q-SCOPE-01 Q-UX-01 Q-UX-02 Q-UX-03 Q-UX-04 Q-UX-06 Q-FE-01 Q-FE-02 Q-SEC-02 Q-SEC-03" data-phase="Phase 1" data-required-states="default loading empty success error unavailable manual-fallback has-status no-record stale-data store-contact-fallback" data-active-tab="service" data-shell-navigation="care-four-tabs">
+      <header class="screen-intro">
+        <div class="screen-intro__row"><div><p class="care-eyebrow">已有服务</p><h1 class="care-title">我的服务状态</h1></div><span class="care-pill care-pill--success">Phase 1</span></div>
+      </header>
+
+      <div class="screen-stage">
+        <section class="state-view" data-state-view="default">
+          <article class="care-card hero-service-card"><p class="care-meta">当前状态 · 示意</p><h2 class="care-card__title">等待门店确认服务记录</h2><p class="care-card__body">真实状态、更新时间与来源系统均待确认。</p></article>
+          <article class="care-professional-card"><span class="care-avatar" aria-hidden="true">专</span><div><h2 class="care-professional-card__name">待确认：专业人员</h2><p class="care-professional-card__details">角色、门店与服务关系待业务确认。</p></div><button class="care-button care-button--secondary care-professional-card__action" type="button" data-action="contact-professional">联系专业人员</button></article>
+          <article class="care-store-card"><span class="care-store-icon" aria-hidden="true">店</span><div><h2 class="care-store-card__name">待确认：服务门店</h2><p class="care-store-card__details">地址、电话与营业时间待确认。</p></div><button class="care-button care-button--primary care-store-card__action" type="button" data-action="contact-store">联系门店</button></article>
+        </section>
+
+        <section class="state-view" data-state-view="loading" hidden><article class="care-card" aria-busy="true"><h2 class="care-card__title">正在读取既有服务</h2><p class="care-card__body">数据读取方式待确认。</p><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton skeleton--short"></div></article></section>
+
+        <section class="state-view" data-state-view="empty" hidden><div class="care-empty-state"><h2 class="care-empty-state__title">暂无服务内容</h2><p class="care-empty-state__message">如果您近期到过门店，请联系门店核对；记录来源待确认。</p><button class="care-button care-button--primary" type="button" data-action="contact-store">联系门店</button></div></section>
+
+        <section class="state-view" data-state-view="success" hidden><article class="care-card"><div class="status-line"><span class="status-mark" aria-hidden="true">✓</span><div><h2 class="care-card__title">既有服务已加载</h2><p class="care-card__body">展示内容为结构示意，最终事实口径待确认。</p></div></div><ul class="fact-list"><li><span>服务类型</span><b>待确认</b></li><li><span>处理门店</span><b>待确认</b></li><li><span>更新时间</span><b>待确认</b></li></ul></article></section>
+
+        <section class="state-view" data-state-view="error" hidden><div class="care-error-state"><h2 class="care-error-state__title">服务记录读取失败</h2><p class="care-error-state__message">错误原因待确认。可重新加载，或由门店人工核对。</p><div class="state-actions"><button class="care-button care-button--primary" type="button" data-action="reload">重新加载</button><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div></div></section>
+
+        <section class="state-view" data-state-view="unavailable" hidden><article class="care-card"><div class="status-line"><span class="status-mark status-mark--warning" aria-hidden="true">!</span><div><h2 class="care-card__title">服务查询暂不可用</h2><p class="care-card__body">恢复时间待确认，联系门店不受此页面状态影响。</p></div></div><div class="state-actions"><button class="care-button care-button--primary" type="button" data-action="contact-store">联系门店</button></div></article></section>
+
+        <section class="state-view" data-state-view="manual-fallback" hidden><article class="care-store-card"><span class="care-store-icon" aria-hidden="true">店</span><div><h2 class="care-store-card__name">转入人工服务</h2><p class="care-store-card__details">承接门店、处理时效与留痕方式待业务确认。</p></div><button class="care-button care-button--primary care-store-card__action" type="button" data-action="contact-store">联系门店</button></article></section>
+
+        <section class="state-view" data-state-view="has-status" hidden><article class="care-card hero-service-card"><p class="care-meta">既有记录 · 示意</p><h2 class="care-card__title">设备保养状态可查看</h2><p class="care-card__body">具体项目、日期和结论待事实源确认。</p></article><article class="care-professional-card"><span class="care-avatar" aria-hidden="true">专</span><div><h2 class="care-professional-card__name">待确认：专业人员</h2><p class="care-professional-card__details">服务关系与联系信息待确认。</p></div><button class="care-button care-button--secondary care-professional-card__action" type="button" data-action="contact-professional">联系专业人员</button></article></section>
+
+        <section class="state-view" data-state-view="no-record" hidden><div class="care-empty-state"><h2 class="care-empty-state__title">没有查到既有记录</h2><p class="care-empty-state__message">请勿据此判断服务资格。门店可帮助核对，事实源待确认。</p><button class="care-button care-button--primary" type="button" data-action="contact-store">联系门店核对</button></div></section>
+
+        <section class="state-view" data-state-view="stale-data" hidden><article class="care-card"><div class="status-line"><span class="status-mark status-mark--warning" aria-hidden="true">↻</span><div><h2 class="care-card__title">记录更新可能延迟</h2><p class="care-card__body">最后更新时间：待确认。请刷新或联系门店确认最新结果。</p></div></div><div class="state-actions"><button class="care-button care-button--primary" type="button" data-action="refresh">刷新记录</button><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div></article></section>
+
+        <section class="state-view" data-state-view="store-contact-fallback" hidden><article class="care-store-card"><span class="care-store-icon" aria-hidden="true">店</span><div><h2 class="care-store-card__name">门店人工核对</h2><p class="care-store-card__details">门店名称、电话、责任人与处理时效均待确认。</p></div><button class="care-button care-button--primary care-store-card__action" type="button" data-action="contact-store">联系门店</button></article></section>
+
+        <aside class="phase2-preview" aria-label="Phase 2 预约预览"><h3>预约服务</h3><p>仅作未来能力预览，不进入 Phase 1 主链。</p><button class="care-button care-button--secondary" type="button" disabled aria-disabled="true">Phase 2 暂不可用</button></aside>
+      </div>
+    </main>
+    <script src="../traceability-data.js"></script>
+    <script src="../page-shell.js"></script>
+  </body>
+</html>

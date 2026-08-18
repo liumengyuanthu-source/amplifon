@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>我的 · Amplifon Care UI</title>
+    <link rel="stylesheet" href="../design-system.css">
+  </head>
+  <body>
+    <main id="MP-MY-01" class="care-app" data-screen-id="MP-MY-01" data-personas="PER-01" data-journeys="J06 J07" data-scenarios="SCN-02" data-usecases="UC-04" data-criteria="R1 R2 R3 R4 R5 Q-SCOPE-01 Q-UX-01 Q-UX-02 Q-UX-03 Q-UX-04 Q-UX-06 Q-FE-01 Q-FE-02 Q-SEC-02 Q-SEC-03 Q-UX-07" data-phase="Phase 1" data-required-states="default loading empty success error unavailable manual-fallback" data-active-tab="my" data-shell-navigation="care-four-tabs">
+      <header class="screen-intro">
+        <div class="screen-intro__row"><div><p class="care-eyebrow">个人中心</p><h1 class="care-title">我的</h1></div><span class="care-pill care-pill--success">Phase 1</span></div>
+      </header>
+
+      <div class="screen-stage">
+        <section class="state-view" data-state-view="default">
+          <article class="care-card profile-card"><span class="care-avatar" aria-hidden="true">王</span><div><h2>王阿姨</h2><p>会员编号 待确认 · •••• ••••</p></div></article>
+          <nav class="menu-list" aria-label="我的常用功能">
+            <a class="menu-row" href="mp-member-code-01.html"><span class="menu-row__icon" aria-hidden="true">码</span><b>会员身份</b><span>查看 ›</span></a>
+            <a class="menu-row" href="mp-benefits-01.html"><span class="menu-row__icon" aria-hidden="true">益</span><b>积分与权益</b><span>查看 ›</span></a>
+            <a class="menu-row" href="mp-service-01.html"><span class="menu-row__icon" aria-hidden="true">服</span><b>服务状态</b><span>查看 ›</span></a>
+          </nav>
+          <aside class="phase2-preview" aria-label="Phase 2 家庭协同预览"><h3>家庭协同</h3><p>仅保留为 Phase 2 禁用预览，不进入当前可点主链。</p><button class="care-button care-button--secondary" type="button" disabled aria-disabled="true">Phase 2 暂不可用</button></aside>
+        </section>
+
+        <section class="state-view" data-state-view="loading" hidden><article class="care-card" aria-busy="true"><h2 class="care-card__title">正在读取个人信息</h2><p class="care-card__body">会员信息来源与读取方式待确认。</p><div class="skeleton"></div><div class="skeleton skeleton--short"></div></article></section>
+
+        <section class="state-view" data-state-view="empty" hidden><div class="care-empty-state"><h2 class="care-empty-state__title">暂无个人信息</h2><p class="care-empty-state__message">身份映射与资料来源待确认，请联系门店核对。</p><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div></section>
+
+        <section class="state-view" data-state-view="success" hidden><article class="care-card"><div class="status-line"><span class="status-mark" aria-hidden="true">✓</span><div><h2 class="care-card__title">个人信息已读取</h2><p class="care-card__body">仅显示最小必要信息，详细资料字段与更新规则待确认。</p></div></div><div class="state-actions"><a class="care-button care-button--primary" href="mp-member-code-01.html">查看会员身份</a></div></article></section>
+
+        <section class="state-view" data-state-view="error" hidden><div class="care-error-state"><h2 class="care-error-state__title">个人信息读取失败</h2><p class="care-error-state__message">失败原因待确认。可重试或联系门店人工核对。</p><div class="state-actions"><button class="care-button care-button--primary" type="button" data-action="reload">重新加载</button><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div></div></section>
+
+        <section class="state-view" data-state-view="unavailable" hidden><article class="care-card"><div class="status-line"><span class="status-mark status-mark--warning" aria-hidden="true">!</span><div><h2 class="care-card__title">个人中心暂不可用</h2><p class="care-card__body">恢复时间待确认，可直接联系门店。</p></div></div><div class="state-actions"><button class="care-button care-button--secondary" type="button" data-action="contact-store">联系门店</button></div></article></section>
+
+        <section class="state-view" data-state-view="manual-fallback" hidden><article class="care-store-card"><span class="care-store-icon" aria-hidden="true">店</span><div><h2 class="care-store-card__name">转入门店人工协助</h2><p class="care-store-card__details">受理门店、处理责任人与留痕方式待确认。</p></div><button class="care-button care-button--primary care-store-card__action" type="button" data-action="contact-store">联系门店</button></article></section>
+      </div>
+    </main>
+    <script src="../traceability-data.js"></script>
+    <script src="../page-shell.js"></script>
+  </body>
+</html>

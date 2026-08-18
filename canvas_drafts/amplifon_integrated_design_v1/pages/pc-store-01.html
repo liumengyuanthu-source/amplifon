@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>门店工作台 · Amplifon Operations</title>
+    <link rel="stylesheet" href="../design-system.css">
+    <link rel="stylesheet" href="../business-pages.css">
+  </head>
+  <body>
+    <main id="PC-STORE-01" class="ops-page" data-screen-id="PC-STORE-01" data-personas="PER-03" data-journeys="J03 J04 J06" data-scenarios="SCN-03" data-usecases="UC-04 UC-05" data-criteria="R1 R2 R3 R4 R5 Q-SCOPE-01 Q-UX-02 Q-UX-03 Q-UX-05 Q-FE-02 Q-SEC-03 Q-SEC-04" data-phase="Conditional" data-required-states="default loading empty success error unavailable permission-denied manual-fallback" data-active-ops="store" data-shell-navigation="ops-navigation">
+      <header class="ops-page-header"><div><h1>门店工作台</h1><p>核对会员与推荐关系，提交补绑申请，并在异常时进入人工兜底。</p></div><span class="care-pill care-pill--warning">Conditional</span></header>
+      <div class="unknown-evidence">权限：待确认；审计证据：待确认；写入接口：待确认。页面不声称已具备 CRM/SCRM 写入能力。</div>
+      <section class="screen-stage">
+        <section class="state-view" data-state-view="default">
+          <div class="business-grid"><article class="business-panel"><h2>会员与邀请核对</h2><p>仅展示脱敏编号。身份、邀请关系和90天保护期的事实源待确认。</p><button class="care-button care-button--secondary" type="button" data-action="refresh">读取核对信息</button></article><article class="business-panel business-panel--info"><h2>补绑申请</h2><p>补绑条件、必要证据、处理权限和审核角色待确认。</p><button class="care-button care-button--primary" type="button" data-action="submit-bind">提交补绑申请</button></article></div>
+          <article class="business-panel"><h2>处理路径</h2><ul class="audit-list"><li class="audit-entry"><b>正常补绑</b><span>写入接口：待确认；成功判定：待确认</span></li><li class="audit-entry"><b>保护期或重复推荐异常</b><span>转异常处理，原因码：待确认</span></li><li class="audit-entry"><b>人工兜底</b><span>权限：待确认；审计证据：待确认</span></li></ul><button class="care-button care-button--secondary" type="button" data-action="open-exception">进入异常处理</button></article>
+        </section>
+        <section class="state-view" data-state-view="loading" hidden><article class="business-panel" aria-busy="true"><h2>正在读取门店核对信息</h2><p>数据源与读取事件待确认。</p><div class="skeleton"></div></article></section>
+        <section class="state-view" data-state-view="empty" hidden><div class="care-empty-state"><h2 class="care-empty-state__title">没有找到相关记录</h2><p class="care-empty-state__message">请核对脱敏编号，或进入人工兜底。</p><button class="care-button care-button--secondary" type="button" data-action="manual-review">人工核对</button></div></section>
+        <section class="state-view" data-state-view="success" hidden><article class="business-panel"><h2>补绑申请已受理</h2><p>这不是外部系统写入结果。申请编号、审核状态、接口与审计证据均待确认。</p><button class="care-button care-button--secondary" type="button" data-action="refresh">刷新申请状态</button></article></section>
+        <section class="state-view" data-state-view="error" hidden><div class="care-error-state"><h2 class="care-error-state__title">门店操作失败</h2><p class="care-error-state__message">失败原因与责任系统待确认，没有确认任何外部系统结果。</p><div class="ops-actions"><button class="care-button care-button--primary" type="button" data-action="retry">重试</button><button class="care-button care-button--secondary" type="button" data-action="manual-review">人工兜底</button></div></div></section>
+        <section class="state-view" data-state-view="unavailable" hidden><article class="business-panel business-panel--warning"><h2>门店工作台暂不可用</h2><p>恢复时间待确认。可记录人工处理，不进行未知接口写入。</p><button class="care-button care-button--secondary" type="button" data-action="manual-review">记录人工处理</button></article></section>
+        <section class="state-view" data-state-view="permission-denied" hidden><article class="business-panel business-panel--warning"><h2>当前角色无补绑权限</h2><p>权限：待确认；申请路径：待确认；审计证据：待确认。</p><button class="care-button care-button--secondary" type="button" data-action="manual-review">申请权限核对</button></article></section>
+        <section class="state-view" data-state-view="manual-fallback" hidden><article class="business-panel"><h2>人工兜底</h2><p>记录脱敏会员编号、原因、处理人和时间。字段、权限、留存周期与审计证据待确认。</p><button class="care-button care-button--primary" type="button" data-action="manual-review">记录人工复核</button></article></section>
+      </section>
+    </main>
+    <script src="../traceability-data.js"></script>
+    <script src="../ops-shell.js"></script>
+  </body>
+</html>

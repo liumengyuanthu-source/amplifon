@@ -1,0 +1,23 @@
+[
+  { "sourcePage": "zip:pages/home.html", "targetPage": "app/pages/home.html", "screenId": "MP-HOME-01", "phase": "Phase 1", "treatment": "Adopt", "viewport": "390x844" },
+  { "sourcePage": "zip:pages/service.html", "targetPage": "app/pages/service.html", "screenId": "MP-SERVICE-01", "phase": "Phase 1", "treatment": "Adopt", "viewport": "390x844" },
+  { "sourcePage": "zip:pages/benefits.html", "targetPage": "app/pages/benefits.html", "screenId": "MP-BENEFITS-01", "phase": "Phase 1", "treatment": "Adopt", "viewport": "390x844" },
+  { "sourcePage": "zip:pages/code.html", "targetPage": "app/pages/code.html", "screenId": "MP-MEMBER-CODE-01", "phase": "Phase 1", "treatment": "Adapt", "viewport": "390x844" },
+  { "sourcePage": "zip:pages/r1.html", "targetPage": "app/pages/r1.html", "screenId": "MP-REFERRAL-01", "phase": "Phase 1", "treatment": "Adopt", "viewport": "390x844" },
+  { "sourcePage": "zip:pages/r2.html", "targetPage": "app/pages/r2.html", "screenId": "MP-REFERRAL-02", "phase": "Phase 1", "treatment": "Adopt", "viewport": "390x844" },
+  { "sourcePage": "zip:pages/r3.html", "targetPage": "app/pages/r3.html", "screenId": "MP-REFERRAL-03", "phase": "Phase 1", "treatment": "Adapt", "viewport": "390x844" },
+  { "sourcePage": "zip:pages/r4.html", "targetPage": "app/pages/r4.html", "screenId": "MP-REFERRAL-04", "phase": "Phase 1", "treatment": "Adopt", "viewport": "390x844" },
+  { "sourcePage": "zip:pages/points.html", "targetPage": "app/pages/points.html", "screenId": "MP-POINTS-01", "phase": "Conditional", "treatment": "Adapt", "viewport": "390x844" },
+  { "sourcePage": "zip:pages/me.html", "targetPage": "app/pages/me.html", "screenId": "MP-MY-01", "phase": "Phase 1", "treatment": "Adapt", "viewport": "390x844" },
+  { "sourcePage": "zip:pages/dashboard.html", "targetPage": "app/pages/dashboard.html", "screenId": "PC-DASHBOARD-HQ", "canonicalScreenId": "PC-DASHBOARD-01", "phase": "Phase 1", "treatment": "Adapt", "viewport": "1440x900" },
+  { "sourcePage": "zip:pages/dashboard_store.html", "targetPage": "app/pages/dashboard_store.html", "screenId": "PC-DASHBOARD-STORE", "canonicalScreenId": "PC-DASHBOARD-01", "phase": "Phase 1", "treatment": "Adapt", "viewport": "1440x900" },
+  { "sourcePage": "created-from:dashboard_store.html", "targetPage": "app/pages/store-workbench.html", "screenId": "PC-STORE-01", "phase": "Conditional", "treatment": "Create", "viewport": "1440x900" },
+  { "sourcePage": "created-from:dashboard.html", "targetPage": "app/pages/exceptions.html", "screenId": "PC-EXCEPTION-01", "phase": "Phase 1", "treatment": "Create", "viewport": "1440x900" },
+  { "sourcePage": "screen-recording:01:45", "targetPage": "app/pages/products.html", "screenId": "MP-PRODUCTS-01", "phase": "Phase 1", "treatment": "Adapt", "viewport": "390x844" },
+  { "sourcePage": "screen-recording:01:25", "targetPage": "app/pages/stores.html", "screenId": "MP-STORES-01", "phase": "Phase 1", "treatment": "Adapt", "viewport": "390x844" },
+  { "sourcePage": "screen-recording:00:05", "targetPage": "app/pages/mall.html", "screenId": "MP-MALL-01", "phase": "Phase 1", "treatment": "Adapt", "viewport": "390x844" },
+  { "sourcePage": "screen-recording:00:20", "targetPage": "app/pages/mall-product.html", "screenId": "MP-MALL-PRODUCT-01", "phase": "Phase 1", "treatment": "Adapt", "viewport": "390x844" },
+  { "sourcePage": "screen-recording:00:40", "targetPage": "app/pages/mall-address.html", "screenId": "MP-MALL-ADDRESS-01", "phase": "Phase 1", "treatment": "Adapt", "viewport": "390x844" },
+  { "sourcePage": "screen-recording:00:50", "targetPage": "app/pages/mall-confirm.html", "screenId": "MP-MALL-CONFIRM-01", "phase": "Phase 1", "treatment": "Adapt", "viewport": "390x844" },
+  { "sourcePage": "created-from:event-catalog+dashboard.html", "targetPage": "app/pages/analytics.html", "screenId": "PC-ANALYTICS-01", "phase": "Phase 1", "treatment": "Create", "viewport": "1440x900" }
+]

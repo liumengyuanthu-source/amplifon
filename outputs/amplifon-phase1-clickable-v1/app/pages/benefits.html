@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=390, initial-scale=1"><style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { width:390px; height:844px; overflow:hidden; }
+body { font-family:"PingFang SC","MiSans","Microsoft YaHei",sans-serif; background:#F7F4F2; color:#25161A; position:relative; }
+.bgfx { position:absolute; inset:0; pointer-events:none; }
+.bgfx .glow { position:absolute; top:0; left:0; right:0; height:360px; background:linear-gradient(180deg, #FBE7EA 0%, rgba(251,231,234,0) 100%); }
+.bgfx svg { position:absolute; top:36px; right:-30px; opacity:.07; }
+.bgfx .circle { position:absolute; width:200px; height:200px; border-radius:50%; background:radial-gradient(circle, rgba(197,22,50,.06) 0%, rgba(197,22,50,0) 70%); top:-60px; left:-70px; }
+.status { height:44px; display:flex; align-items:center; justify-content:space-between; padding:0 24px 0 28px; position:relative; }
+.status .time { font-size:15px; font-weight:600; }
+.status .icons { display:flex; align-items:center; gap:6px; }
+.topbar { display:flex; align-items:center; justify-content:space-between; padding:6px 20px 0; position:relative; }
+.logo { font-size:19px; font-weight:800; color:#C51632; letter-spacing:.2px; }
+.logo small { font-size:11px; font-weight:500; color:#8A8284; margin-left:5px; letter-spacing:1px; }
+.ptitle { font-size:24px; font-weight:700; padding:10px 20px 0; position:relative; }
+.bell { width:38px; height:38px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(37,22,26,.05); position:relative; }
+.bell .dot { position:absolute; top:9px; right:10px; width:8px; height:8px; border-radius:50%; background:#C51632; border:2px solid #fff; }
+.card { background:#fff; border-radius:20px; box-shadow:0 8px 24px rgba(37,22,26,.06); position:relative; }
+.btn-primary { height:54px; border-radius:999px; background:#C51632; color:#fff; font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:6px; }
+.btn-ghost { height:54px; border-radius:999px; border:1.5px solid #E7E1E2; color:#25161A; font-size:16px; font-weight:600; display:flex; align-items:center; justify-content:center; background:#fff; }
+.tabbar { position:absolute; left:0; right:0; bottom:0; height:84px; background:#fff; box-shadow:0 -6px 20px rgba(37,22,26,.06); display:flex; align-items:flex-start; padding:10px 6px 0; z-index:5; }
+.tab { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; color:#8A8284; }
+.tab span { font-size:11px; font-weight:600; }
+.tab.on { color:#C51632; }
+.tabcode { flex:1; display:flex; flex-direction:column; align-items:center; }
+.tabcode .circle { width:56px; height:56px; border-radius:50%; background:#C51632; margin-top:-24px; box-shadow:0 8px 18px rgba(197,22,50,.35); display:flex; align-items:center; justify-content:center; border:4px solid #F7F4F2; }
+.tabcode span { font-size:11px; font-weight:700; color:#C51632; margin-top:3px; }
+
+.vip { margin:16px 20px 0; border-radius:20px; background:linear-gradient(135deg,#25161A 0%,#453237 100%); box-shadow:0 10px 24px rgba(37,22,26,.25); padding:20px 22px; position:relative; overflow:hidden; }
+.vip::after { content:''; position:absolute; width:160px; height:160px; border-radius:50%; background:rgba(201,128,45,.14); right:-50px; top:-60px; }
+.vip .vt { display:flex; align-items:center; gap:10px; }
+.vip .vt h3 { color:#F3D9A4; font-size:19px; font-weight:800; }
+.vip .vt .exp { margin-left:auto; color:rgba(243,217,164,.75); font-size:12px; }
+.vbar { margin-top:16px; height:9px; border-radius:999px; background:rgba(255,255,255,.14); overflow:hidden; }
+.vbar i { display:block; height:100%; width:78%; border-radius:999px; background:linear-gradient(90deg,#C9802D,#F3D9A4); }
+.vip .vnote { margin-top:8px; color:rgba(255,255,255,.8); font-size:12.5px; }
+.points { margin:14px 20px 0; padding:18px; display:flex; align-items:center; gap:10px; }
+.points .num { font-size:26px; font-weight:800; color:#C51632; font-variant-numeric:tabular-nums; }
+.points .unit { font-size:14px; font-weight:600; color:#746B6D; margin-right:auto; }
+.points .expire { font-size:12.5px; font-weight:600; color:#C9802D; background:#FBF3E4; border-radius:999px; padding:6px 11px; white-space:nowrap; }
+.sec { margin:18px 22px 0; font-size:16px; font-weight:700; position:relative; }
+.coupons { display:flex; gap:10px; margin:10px 20px 0; }
+.cpn { flex:1; background:#fff; border-radius:18px; box-shadow:0 6px 18px rgba(37,22,26,.05); padding:14px 10px; display:flex; flex-direction:column; align-items:center; gap:8px; position:relative; }
+.cpn .cic { width:42px; height:42px; border-radius:14px; background:#FFF1F2; display:flex; align-items:center; justify-content:center; }
+.cpn h5 { font-size:13px; font-weight:700; text-align:center; }
+.cpn .use { font-size:12px; font-weight:700; color:#C51632; background:#FFF1F2; border-radius:999px; padding:5px 13px; }
+.rec { margin:14px 20px 0; padding:16px 18px; display:flex; align-items:center; gap:12px; }
+.rec .ric { width:44px; height:44px; border-radius:14px; background:#FFF1F2; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.rec .rt { flex:1; }
+.rec h4 { font-size:15px; font-weight:700; }
+.rec p { font-size:12.5px; color:#8A8284; margin-top:2px; }
+.rec .go { background:#C51632; color:#fff; font-size:13px; font-weight:700; border-radius:999px; padding:9px 15px; white-space:nowrap; }
+.mall { margin:14px 20px 0; border-radius:20px; background:linear-gradient(120deg,#C51632 0%,#E5314D 100%); box-shadow:0 8px 20px rgba(197,22,50,.25); padding:18px 20px; display:flex; align-items:center; gap:12px; position:relative; overflow:hidden; }
+.mall::after { content:''; position:absolute; width:130px; height:130px; border-radius:50%; background:rgba(255,255,255,.1); right:-36px; bottom:-50px; }
+.mall h4 { color:#fff; font-size:16px; font-weight:800; }
+.mall p { color:rgba(255,255,255,.85); font-size:12.5px; margin-top:3px; }
+</style><link rel="stylesheet" href="../shared/delivery.css"></head><body data-screen-id="MP-BENEFITS-01"><div class="bgfx"><div class="glow"></div><div class="circle"></div>
+<svg width="240" height="200" viewBox="0 0 240 200" fill="none" stroke="#C51632" stroke-width="6" stroke-linecap="round">
+<path d="M10 120 Q40 60 70 120 T130 120 T190 120"/><path d="M30 150 Q60 95 90 150 T150 150 T210 150"/>
+</svg></div><div class="status"><div class="time">9:41</div><div class="icons">
+<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="7" width="3" height="5" rx="1" fill="#25161A"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#25161A"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#25161A"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#25161A"/></svg>
+<svg width="24" height="12" viewBox="0 0 25 12"><rect x="0" y="1" width="20" height="10" rx="3" fill="none" stroke="#25161A" stroke-opacity=".4"/><rect x="2" y="3" width="14" height="6" rx="1.5" fill="#25161A"/><rect x="22" y="4" width="2.5" height="4" rx="1" fill="#25161A" fill-opacity=".4"/></svg>
+</div></div>
+<div class="topbar"><div class="ptitle" style="padding:10px 0 0">权益</div><div class="bell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#25161A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><div class="dot"></div></div></div>
+<div class="vip">
+  <div class="vt"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F3D9A4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11.56 3.26a.5.5 0 0 1 .88 0l2.95 5.6 5.02-3.59a.5.5 0 0 1 .79.49l-2.24 9.74a1 1 0 0 1-.97.76H6.01a1 1 0 0 1-.97-.76L2.8 5.76a.5.5 0 0 1 .79-.49l5.02 3.59Z"/></svg><h3>金卡会员</h3><div class="exp">有效期至 2027-06</div></div>
+  <div class="vbar"><i></i></div>
+  <div class="vnote">保级进度 78%</div>
+</div>
+<div class="card points"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C51632" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg><div class="num">2,680</div><div class="unit">积分</div><div class="expire">500 分 30 天后到期</div></div>
+<div class="sec">可用权益（3 项）</div>
+<div class="coupons">
+  <div class="cpn"><div class="cic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C51632" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></div><h5>免费清洁保养</h5><div class="use">去使用</div></div>
+  <div class="cpn"><div class="cic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C51632" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/></svg></div><h5>检测评估礼</h5><div class="use">去使用</div></div>
+  <div class="cpn"><div class="cic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C51632" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></div><h5>配件折扣券</h5><div class="use">去使用</div></div>
+</div>
+<div class="card rec"><div class="ric"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C51632" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></div><div class="rt"><h4>推荐好友</h4><p>双方各得 5,000 积分</p></div><div class="go">去推荐</div></div>
+<div class="mall"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><div><h4>积分商城</h4><p>好礼兑换 · 尽享实惠</p></div></div>
+<div class="tabbar"><div class="tab"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg><span>首页</span></div><div class="tab"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span>服务</span></div><div class="tabcode"><div class="circle"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg></div><span>会员码</span></div><div class="tab on"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#C51632" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg><span>权益</span></div><div class="tab"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#8A8284" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>我的</span></div></div>
+<script src="../shared/contracts.js"></script><script src="../shared/mock-api.js"></script><script src="../shared/prototype-runtime.js?v=20260818b"></script></body></html>

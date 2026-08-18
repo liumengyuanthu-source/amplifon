@@ -41,10 +41,21 @@
 | generateMonthlyReport | POST `/v1/operations/reports/monthly` | PC 看板 | 报表服务待确认 |
 | exportMonthlyReport | GET `/v1/operations/reports/{reportId}/export` | PC 看板 | 报表服务待确认 |
 | getProducts | GET `/v1/member/products` | 我的产品 | 现有产品域待确认 |
+| getProductDetail | GET `/v1/member/products/{productId}` | 产品详情 | 现有产品域待确认 |
 | getStores | GET `/v1/stores` | 寻找门店 | 门店主数据/现有接口待确认 |
+| getStoreDetail | GET `/v1/stores/{storeId}` | 门店详情 | 门店主数据/现有接口待确认 |
 | getMallCatalog | GET `/v1/mall/catalog` | 积分商城 | 现有商城域待确认 |
+| getMallProduct | GET `/v1/mall/products/{skuId}` | 商城商品详情 | 现有商城域待确认 |
+| getAddresses | GET `/v1/member/addresses` | 地址、确认兑换 | 现有商城/会员域待确认 |
+| upsertAddress | POST `/v1/member/addresses` | 地址 | 现有商城/会员域待确认 |
+| createRedemption | POST `/v1/mall/redemptions` | 确认兑换 | 现有商城/积分域待确认 |
 | getAnalyticsSummary | GET `/v1/operations/analytics/referral` | 埋点监测与建议 | 项目事件库/BI待确认 |
 | ingestBusinessEvent | POST `/v1/integration/events` | 进度聚合、PC分析 | CRM/门店/YS/SCRM适配器 |
+| getMembers | GET `/v1/operations/members` | 会员与等级 | CRM/SCRM待确认 |
+| getAmbassadorMigration | GET `/v1/operations/ambassadors/migration` | 复聪大使迁移 | 历史大使主数据待确认 |
+| getRewardReconciliation | GET `/v1/operations/rewards/reconciliation` | 积分与奖励对账 | SCRM积分/财务口径待确认 |
+| getReports | GET `/v1/operations/reports` | 报告中心 | 报表服务待确认 |
+| getRuleVersions | GET `/v1/operations/rules` | 规则配置 | 业务/SCRM配置待确认 |
 
 ## 3. 请求约定
 
@@ -78,7 +89,7 @@
 
 ## 5.2 录屏现有接口
 
-我的产品、寻找门店和积分商城继续调用现有域；本项目通过 adapter 统一响应信封，不重建产品、门店或商城后台。IT 所需字段和脱敏样例见 `IT_Interface_Field_Checklist.md`。
+我的产品、寻找门店和积分商城继续调用现有域；列表与详情分别建 operation，商城确认使用 `createRedemption` 表达库存、积分和订单的原子边界。本项目通过 adapter 统一响应信封，不重建产品、门店或商城后台。IT 所需字段和脱敏样例见 `IT_Interface_Field_Checklist.md`。
 
 ## 6. 错误与 UI 映射
 

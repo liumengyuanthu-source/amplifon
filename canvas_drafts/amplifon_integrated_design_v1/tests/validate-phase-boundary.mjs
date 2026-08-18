@@ -31,7 +31,7 @@ const expectedPhase2 = [
   ['P2-FAMILY-03', 'pages/p2-family-03.html', 'KIMI-14'],
 ];
 
-expect(phase1Screens.length === 13, `expected 13 Phase 1/Conditional screens, found ${phase1Screens.length}`);
+expect(phase1Screens.length === 27, `expected 27 Phase 1/Conditional screens, found ${phase1Screens.length}`);
 expect(phase2Screens.length === 7, `expected 7 Phase 2 screens, found ${phase2Screens.length}`);
 
 const phase2Ids = new Set(phase2Screens.map((screen) => screen.screenId));

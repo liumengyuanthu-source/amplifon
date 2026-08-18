@@ -19,5 +19,12 @@
   { "sourcePage": "screen-recording:00:20", "targetPage": "app/pages/mall-product.html", "screenId": "MP-MALL-PRODUCT-01", "phase": "Phase 1", "treatment": "Adapt", "viewport": "390x844" },
   { "sourcePage": "screen-recording:00:40", "targetPage": "app/pages/mall-address.html", "screenId": "MP-MALL-ADDRESS-01", "phase": "Phase 1", "treatment": "Adapt", "viewport": "390x844" },
   { "sourcePage": "screen-recording:00:50", "targetPage": "app/pages/mall-confirm.html", "screenId": "MP-MALL-CONFIRM-01", "phase": "Phase 1", "treatment": "Adapt", "viewport": "390x844" },
-  { "sourcePage": "created-from:event-catalog+dashboard.html", "targetPage": "app/pages/analytics.html", "screenId": "PC-ANALYTICS-01", "phase": "Phase 1", "treatment": "Create", "viewport": "1440x900" }
+  { "sourcePage": "created-from:event-catalog+dashboard.html", "targetPage": "app/pages/analytics.html", "screenId": "PC-ANALYTICS-01", "phase": "Phase 1", "treatment": "Create", "viewport": "1440x900" },
+  { "sourcePage": "screen-recording:01:45+product-list", "targetPage": "app/pages/product-detail.html", "screenId": "MP-PRODUCT-DETAIL-01", "phase": "Phase 1", "treatment": "Create", "viewport": "390x844" },
+  { "sourcePage": "screen-recording:01:25+store-list", "targetPage": "app/pages/store-detail.html", "screenId": "MP-STORE-DETAIL-01", "phase": "Phase 1", "treatment": "Create", "viewport": "390x844" },
+  { "sourcePage": "created-from:points-ledger+event-catalog", "targetPage": "app/pages/rewards.html", "screenId": "PC-REWARDS-01", "phase": "Phase 1", "treatment": "Create", "viewport": "1440x900" },
+  { "sourcePage": "created-from:member-personas+field-map", "targetPage": "app/pages/members.html", "screenId": "PC-MEMBERS-01", "phase": "Phase 1", "treatment": "Create", "viewport": "1440x900" },
+  { "sourcePage": "created-from:UC-06+migration-criteria", "targetPage": "app/pages/ambassadors.html", "screenId": "PC-AMBASSADORS-01", "phase": "Phase 1", "treatment": "Create", "viewport": "1440x900" },
+  { "sourcePage": "created-from:dashboard-report-contract", "targetPage": "app/pages/reports.html", "screenId": "PC-REPORTS-01", "phase": "Phase 1", "treatment": "Create", "viewport": "1440x900" },
+  { "sourcePage": "created-from:analytics-rulebook", "targetPage": "app/pages/rules.html", "screenId": "PC-RULES-01", "phase": "Phase 1", "treatment": "Create", "viewport": "1440x900" }
 ]

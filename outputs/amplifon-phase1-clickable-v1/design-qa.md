@@ -23,7 +23,7 @@ Mobile DOM and page CSS are adopted directly from the ZIP, preserving 390×844 f
 
 ### Viewport resilience
 
-The 10 ZIP-derived core mobile pages report `innerWidth=390`, `scrollWidth=390`, `innerHeight=844`. The four ZIP-derived core PC pages report `innerWidth=1440`, `scrollWidth=1440`, `innerHeight=900`. No horizontal overflow was observed. The expanded 21-screen/视图 delivery hub includes six recording-derived existing-capability pages and one rule-based analytics page; their scope and runtime are covered by the corrected-scope, referral and browser validators.
+The 10 ZIP-derived core mobile pages report `innerWidth=390`, `scrollWidth=390`, `innerHeight=844`. The four ZIP-derived core PC pages report `innerWidth=1440`, `scrollWidth=1440`, `innerHeight=900`. No horizontal overflow was observed. The expanded 28-screen/视图 delivery hub includes recording-derived existing-capability pages, product/store details, points redemption and the complete PC module set. The expanded browser Gate passes 375 mobile geometry and 1440 desktop geometry.
 
 ### Color and tokens
 

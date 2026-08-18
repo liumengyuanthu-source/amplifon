@@ -44,7 +44,7 @@ try {
 
 if (sourceManifest) {
   expect(Array.isArray(sourceManifest), 'source manifest must be an array');
-  expect(sourceManifest.length === 31, `expected 31 sources, received ${sourceManifest.length}`);
+  expect(sourceManifest.length === 32, `expected 32 sources, received ${sourceManifest.length}`);
 
   const kimiSources = sourceManifest.filter((source) => source.type === 'kimi-page');
   const inspirationSources = sourceManifest.filter((source) => source.type === 'inspiration');

@@ -1,8 +1,8 @@
 AMPLIFON INTEGRATED DESIGN — STATIC VALIDATION
-Generated: 2026-08-18T13:41:21.261Z
+Generated: 2026-08-18T14:34:04.241Z
 
 PASS validate-files.mjs
-  PASS sources: 31, Kimi pages: 18, inspiration assets: 4
+  PASS sources: 32, Kimi pages: 18, inspiration assets: 4
 PASS validate-traceability.mjs
   PASS unique IDs; PASS relations; PASS phase isolation; PASS 4 trace chains
 PASS validate-care-ui.mjs
@@ -33,6 +33,8 @@ PASS validate-dashboard-contract.mjs
   PASS dashboard push capability absent
   PASS dashboard semantic navigation, direct-child hierarchy, KPI/funnel evidence, exceptions, migration, and report actions
   PASS dashboard DOM is free of push and Phase 2 copy
+PASS validate-journey-scenario-completeness.mjs
+  PASS 34 canonical screens; PASS 28 clickable views; PASS Persona/Journey/Scenario/Use Case coverage; PASS 34 API operations; PASS Phase boundary
 
 DASHBOARD RUNTIME EVIDENCE
 PASS validate-dashboard-runtime.mjs
@@ -48,14 +50,14 @@ PASS validate-dashboard-runtime.mjs
   EVIDENCE viewport=1440x900 columns=5 geometry=611:787:787 firstViewport=true precedesEvidence=true
 
 STATIC COMPLETENESS
-Canonical screens: 20
-Phase 1/Conditional: 13
+Canonical screens: 34
+Phase 1/Conditional: 27
 Phase 2 references: 7
-Canonical states: 144
-Criteria mappings: 219
+Canonical states: 249
+Criteria mappings: 447
 Kimi sources: 18
 Inspiration sources: 4
-Total sources: 31
+Total sources: 32
 Broken local links: 0
 Phase boundary issues: 0
 

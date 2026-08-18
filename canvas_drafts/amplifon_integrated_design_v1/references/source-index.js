@@ -10,6 +10,7 @@
     'CANVAS-07': 'references/../../amplifon_living_canvas_01_northstar.html',
     'CANVAS-08': 'references/../../amplifon_living_canvas_02_experience.html',
     'CANVAS-09': 'references/../../amplifon_living_canvas_03_architecture.html',
+    'REC-0818': 'references/recording-evidence.html',
     'KIMI-01': 'references/kimi-pages/pages/home.html',
     'KIMI-02': 'references/kimi-pages/pages/service.html',
     'KIMI-03': 'references/kimi-pages/pages/code.html',

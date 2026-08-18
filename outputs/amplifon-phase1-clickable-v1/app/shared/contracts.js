@@ -21,10 +21,21 @@
     generateMonthlyReport: { method: 'POST', path: '/v1/operations/reports/monthly', screenIds: ['PC-DASHBOARD-01'] },
     exportMonthlyReport: { method: 'GET', path: '/v1/operations/reports/{reportId}/export', screenIds: ['PC-DASHBOARD-01'] }
     ,getProducts: { method:'GET', path:'/v1/member/products', screenIds:['MP-PRODUCTS-01'] }
+    ,getProductDetail: { method:'GET', path:'/v1/member/products/{productId}', screenIds:['MP-PRODUCT-DETAIL-01'] }
     ,getStores: { method:'GET', path:'/v1/stores', screenIds:['MP-STORES-01'] }
+    ,getStoreDetail: { method:'GET', path:'/v1/stores/{storeId}', screenIds:['MP-STORE-DETAIL-01'] }
     ,getMallCatalog: { method:'GET', path:'/v1/mall/catalog', screenIds:['MP-MALL-01','MP-MALL-PRODUCT-01'] }
+    ,getMallProduct: { method:'GET', path:'/v1/mall/products/{skuId}', screenIds:['MP-MALL-PRODUCT-01'] }
+    ,getAddresses: { method:'GET', path:'/v1/member/addresses', screenIds:['MP-MALL-ADDRESS-01','MP-MALL-CONFIRM-01'] }
+    ,upsertAddress: { method:'POST', path:'/v1/member/addresses', screenIds:['MP-MALL-ADDRESS-01'] }
+    ,createRedemption: { method:'POST', path:'/v1/mall/redemptions', screenIds:['MP-MALL-CONFIRM-01'] }
     ,getAnalyticsSummary: { method:'GET', path:'/v1/operations/analytics/referral', screenIds:['PC-ANALYTICS-01'] }
     ,ingestBusinessEvent: { method:'POST', path:'/v1/integration/events', screenIds:['MP-REFERRAL-04','PC-ANALYTICS-01'] }
+    ,getMembers: { method:'GET', path:'/v1/operations/members', screenIds:['PC-MEMBERS-01'] }
+    ,getAmbassadorMigration: { method:'GET', path:'/v1/operations/ambassadors/migration', screenIds:['PC-AMBASSADORS-01'] }
+    ,getRewardReconciliation: { method:'GET', path:'/v1/operations/rewards/reconciliation', screenIds:['PC-REWARDS-01'] }
+    ,getReports: { method:'GET', path:'/v1/operations/reports', screenIds:['PC-REPORTS-01'] }
+    ,getRuleVersions: { method:'GET', path:'/v1/operations/rules', screenIds:['PC-RULES-01'] }
   };
 
   global.AmplifonContracts = Object.freeze({

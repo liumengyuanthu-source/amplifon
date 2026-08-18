@@ -174,6 +174,18 @@
 - 每步的分母、去重键、事件时间、晚到重算窗口、数据新鲜度、退款/撤销处理。
 - 统计接口 Owner、事实源、鉴权、请求字段、响应字段、错误码、刷新 SLA、样例和验收证据。
 
+### 6.3 PC 后台完整模块所需接口与字段
+
+| 页面 / operation | 最低字段 | IT 需提供的证据 |
+|---|---|---|
+| 会员与等级 / `getMembers` | `member_id`、`member_name_masked`、`wechat_nickname`、`display_name_source`、`level_code`、`level_display_name`、`usable_points`、`service_store_id`、`status` | 脱敏会员样例、等级代码表、昵称授权/撤回规则、查询权限 |
+| 复聪大使迁移 / `getAmbassadorMigration` | `migration_id`、`legacy_ambassador_id`、`target_member_id`、`mapping_status`、`benefit_snapshot_before/after`、`store_id`、`reason_code`、`reviewer`、`updated_at` | 历史 ID 样例、匹配/冲突规则、回滚/重跑策略、审计样例 |
+| 积分与奖励对账 / `getRewardReconciliation` | `relation_id`、`source_event_id`、`txn_id`、`rule_version`、`expected_amount`、`actual_amount`、`balance_after`、`difference_reason`、`status` | CRM/YS/SCRM 同一条业务的三方脱敏证据与时效 |
+| 报告中心 / `getReports` | `report_id`、`scope_node_id`、`period`、`definition_version`、`status`、`generated_at`、`download_url`、`expires_at` | 报表格式/字段、生成 SLA、下载权限、文件有效期与审计 |
+| 规则配置 / `getRuleVersions` | `rule_version`、`rule_type`、`conditions`、`reward_formula`、`effective_from/to`、`status`、`approver`、`published_at` | 生效/回滚流程、审批角色、历史重算和灰度策略 |
+
+以上五个 PC 页面在本期为可交互演示。若现有后台已有等价接口，优先映射；若没有，IT 只需在售前确认“现有可映射 / 需要群脉改造 / NTT 新增 / 暂不建设”及大致依赖，不要求提供数据库表结构。
+
 ## 7. 安全、测试与交付证据
 
 IT 最小提供包：

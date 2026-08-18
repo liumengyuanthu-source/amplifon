@@ -15,17 +15,17 @@ The pages have no CDN or production API dependency. `app/shared/mock-api.js` pro
 
 ## Deliverables
 
-- `app/index.html`: 21-screen/视图 clickable delivery hub（16 个小程序页面、5 个 PC 页面/视图）。
+- `app/index.html`: 28-screen/视图 clickable delivery hub（18 个小程序页面、10 个 PC 页面/视图）。
 - `BRD_Phase1.md`: scope, roles, requirements, business chains and Gates.
-- `Frontend_Backend_Integration.md`: 23 operations, organization/permission, error, idempotency and audit contracts.
-- `contracts/`: OpenAPI 3.1, 22 entities, 27 events, permissions and success fixtures.
+- `Frontend_Backend_Integration.md`: 34 operations, organization/permission, error, idempotency and audit contracts.
+- `contracts/`: OpenAPI 3.1, 22 entities, 38 events, permissions and success fixtures.
 - `IT_Interface_Field_Checklist.md`: 13 个业务域的接口、字段表、Owner/SoT、样例与验收证据清单。
 - `Persona_and_WangAuntie_Journey.md`: 四级会员 Persona、微信昵称/会员实名分离及王阿姨完整业务链。
 - `Analytics_and_Rulebook.md`: 埋点、漏斗统计口径与人工处置型 rule-based 建议。
 - `Test_Cases.md`: prototype pass vs integration-pending cases.
 - `Verification_Report.md`: current static/browser evidence and Gate status.
 - `design-qa.md`: source-to-implementation visual QA.
-- `implementation-captures/`: 10 ZIP-derived core mobile, 4 core PC and delivery-hub images；`artifacts/` 另含王阿姨奖励到账与埋点分析实测图。
+- `implementation-captures/`: 历史核心页面截图；新增产品/门店详情、商城兑换与完整 PC 后台以最新浏览器 Gate 为准；`artifacts/` 含王阿姨奖励到账与埋点分析实测图。
 - `source-manifest.json` / `source-captures/`: ZIP provenance and visual reference evidence.
 
 ## Validation
@@ -34,7 +34,7 @@ The pages have no CDN or production API dependency. `app/shared/mock-api.js` pro
 node tests/run-all.mjs
 ```
 
-Expected result: eight validators pass. This proves local source mapping, contracts, click wiring, corrected Phase 1 scope, Wang Auntie referral/points simulation, hierarchy, IT checklist and package completeness. It does not replace real CRM/SCRM/YS/WeChat/SIT/UAT/Pilot evidence.
+Expected result: eight static validators pass. Browser Gates additionally cover Wang Auntie referral/points, product/store details, mall redemption, seven PC routes and 375/1440 geometry. This does not replace real CRM/SCRM/YS/WeChat/SIT/UAT/Pilot evidence.
 
 ## Scope boundary
 

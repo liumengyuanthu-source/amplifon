@@ -18,8 +18,19 @@
   "generateMonthlyReport": { "requestId": "mock-report-generate-001", "data": { "reportId": "REPORT-ILLUSTRATIVE-001", "status": "ready", "period": "示例月份" }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] },
   "exportMonthlyReport": { "requestId": "mock-report-export-001", "data": { "reportId": "REPORT-ILLUSTRATIVE-001", "downloadUrl": "#illustrative-download", "expiresAt": "待确认" }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] },
   "getProducts": { "requestId": "mock-products-001", "data": { "items": [{ "productInstanceId": "PRODUCT-DEMO-001", "warrantyStatus": "IN_WARRANTY" }] }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] },
+  "getProductDetail": { "requestId": "mock-product-detail-001", "data": { "productId": "PRD-DEMO-001", "serialNumberMasked": "SN-****-8826" }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] },
   "getStores": { "requestId": "mock-stores-001", "data": { "items": [{ "storeId": "STORE-DEMO-XUHUI", "storeDisplayName": "演示：徐汇门店" }] }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] },
+  "getStoreDetail": { "requestId": "mock-store-detail-001", "data": { "storeId": "STORE-XUHUI", "phone": "400-***-8826" }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] },
   "getMallCatalog": { "requestId": "mock-mall-001", "data": { "items": [{ "skuId": "SKU-DEMO-001", "pointsPrice": 1200 }] }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] },
+  "getMallProduct": { "requestId": "mock-mall-product-001", "data": { "skuId": "SKU-DRYBOX-001", "pointsPrice": 1200 }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] },
+  "getAddresses": { "requestId": "mock-addresses-001", "data": { "items": [{ "addressId": "ADDR-DEMO-001", "recipientNameMasked": "王**" }] }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] },
+  "upsertAddress": { "requestId": "mock-address-save-001", "data": { "addressId": "ADDR-DEMO-001", "status": "SAVED_DEMO" }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] },
+  "createRedemption": { "requestId": "mock-redemption-001", "data": { "orderId": "ORD-DEMO-001", "status": "CREATED_DEMO" }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] },
   "getAnalyticsSummary": { "requestId": "mock-analytics-001", "data": { "mode": "ILLUSTRATIVE_RULE_BASED" }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] },
-  "ingestBusinessEvent": { "requestId": "mock-event-001", "data": { "accepted": true, "deduplicated": false }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] }
+  "ingestBusinessEvent": { "requestId": "mock-event-001", "data": { "accepted": true, "deduplicated": false }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] },
+  "getMembers": { "requestId": "mock-members-001", "data": { "items": [{ "memberId": "M-DEMO-WANG-001", "levelCode": "L3" }] }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] },
+  "getAmbassadorMigration": { "requestId": "mock-ambassadors-001", "data": { "items": [{ "migrationId": "MIG-DEMO-001", "status": "PENDING_REVIEW" }] }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] },
+  "getRewardReconciliation": { "requestId": "mock-rewards-001", "data": { "items": [{ "entryId": "P-DEMO-OPEN", "status": "MATCHED_DEMO" }] }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] },
+  "getReports": { "requestId": "mock-reports-001", "data": { "items": [{ "reportId": "REPORT-DEMO-001", "status": "READY_DEMO" }] }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] },
+  "getRuleVersions": { "requestId": "mock-rules-001", "data": { "items": [{ "ruleVersion": "RULE-DEMO-001", "status": "DRAFT_DEMO" }] }, "asOf": "illustrative", "source": "待确认", "status": "mock", "errors": [] }
 }

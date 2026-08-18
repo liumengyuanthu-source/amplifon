@@ -108,13 +108,23 @@
     });
     global.document.querySelectorAll('.rep .ph').forEach((header) => interactive(header, 'generate-report', async () => {
       await global.AmplifonMockApi.request('generateMonthlyReport', {}, { delay:120 });
-      showModal('按需生成月度报告', '报告已按当前视角与组织范围生成（示例）。本期没有定期或订阅推送。');
+      showModal('按需生成月度报告', '报告已按当前视角与组织范围生成（示例）。');
     }));
     const navItems = [...global.document.querySelectorAll('.ni')];
-    const binding = navItems.find((element) => element.textContent.includes('邀请与绑定'));
-    const reconcile = navItems.find((element) => element.textContent.includes('积分与奖励'));
-    interactive(binding, 'open-store-workbench', () => { global.location.href = 'store-workbench.html'; });
-    interactive(reconcile, 'open-exceptions', () => { global.location.href = 'exceptions.html'; });
+    const navRoutes = [
+      ['数据看板', 'dashboard.html'],
+      ['邀请与绑定', 'store-workbench.html'],
+      ['埋点监测', 'analytics.html'],
+      ['积分与奖励', 'rewards.html'],
+      ['会员与等级', 'members.html'],
+      ['复聪大使', 'ambassadors.html'],
+      ['报告中心', 'reports.html'],
+      ['规则配置', 'rules.html'],
+    ];
+    for (const [label, route] of navRoutes) {
+      const item = navItems.find((element) => element.textContent.includes(label));
+      interactive(item, `open-${route.replace('.html','')}`, () => { global.location.href = route; });
+    }
   }
 
   function renderStoreWorkbench() {

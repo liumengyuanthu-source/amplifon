@@ -22,6 +22,7 @@ const staticValidators = [
   'validate-phase-boundary.mjs',
   'validate-history-links.mjs',
   'validate-dashboard-contract.mjs',
+  'validate-journey-scenario-completeness.mjs',
 ];
 const runtimeValidators = [
   'validate-dashboard-runtime.mjs',
@@ -145,12 +146,12 @@ const brokenLinks = await auditLocalLinks();
 const phaseBoundaryIssues = await auditPhaseBoundary(data);
 
 const expectedCounts = [
-  [data.screens.length, 20, 'canonical screens'],
-  [phase1Count, 13, 'Phase 1/Conditional screens'],
+  [data.screens.length, 34, 'canonical screens'],
+  [phase1Count, 27, 'Phase 1/Conditional screens'],
   [phase2Count, 7, 'Phase 2 reference screens'],
   [kimiCount, 18, 'Kimi sources'],
   [inspirationCount, 4, 'inspiration sources'],
-  [sourceManifest.length, 31, 'total sources'],
+  [sourceManifest.length, 32, 'total sources'],
 ];
 for (const [actual, expected, label] of expectedCounts) {
   if (actual !== expected) failures.push(`${label}: expected ${expected}, found ${actual}`);
@@ -180,10 +181,10 @@ requireDocument(readme, 'README.md', [
   ['Q-OPS-08', 'dashboard criteria range'],
 ]);
 requireDocument(report, 'verification-report.html', [
-  ['20 个 Canonical Screen', 'canonical-screen count'],
-  ['13 个 Phase 1/Conditional', 'Phase 1/Conditional count'],
+  ['34 个 Canonical Screen', 'canonical-screen count'],
+  ['27 个 Phase 1/Conditional', 'Phase 1/Conditional count'],
   ['7 个 Phase 2', 'Phase 2 count'],
-  ['31 个来源', 'source count'],
+  ['32 个来源', 'source count'],
   ['CHAIN-01', 'trace chain 1'],
   ['CHAIN-02', 'trace chain 2'],
   ['CHAIN-03', 'trace chain 3'],

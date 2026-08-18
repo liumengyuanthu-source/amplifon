@@ -12,12 +12,16 @@ const expectedOperations = [
   'getPointsAccounts', 'getOrganizationContext', 'getDashboardMetrics', 'getExceptions',
   'submitBindingReview', 'actOnException', 'generateMonthlyReport', 'exportMonthlyReport',
   'getProducts', 'getStores', 'getMallCatalog', 'getAnalyticsSummary', 'ingestBusinessEvent',
+  'getProductDetail', 'getStoreDetail', 'getMallProduct', 'getAddresses', 'upsertAddress', 'createRedemption',
+  'getMembers', 'getAmbassadorMigration', 'getRewardReconciliation', 'getReports', 'getRuleVersions',
 ];
 const requiredScreens = [
   'MP-HOME-01', 'MP-SERVICE-01', 'MP-BENEFITS-01', 'MP-MEMBER-CODE-01', 'MP-REFERRAL-01',
   'MP-REFERRAL-02', 'MP-REFERRAL-03', 'MP-REFERRAL-04', 'MP-POINTS-01', 'MP-MY-01',
   'PC-DASHBOARD-01', 'PC-STORE-01', 'PC-EXCEPTION-01',
   'MP-PRODUCTS-01', 'MP-STORES-01', 'MP-MALL-01', 'MP-MALL-PRODUCT-01', 'PC-ANALYTICS-01',
+  'MP-PRODUCT-DETAIL-01', 'MP-STORE-DETAIL-01', 'MP-MALL-ADDRESS-01', 'MP-MALL-CONFIRM-01',
+  'PC-REWARDS-01', 'PC-MEMBERS-01', 'PC-AMBASSADORS-01', 'PC-REPORTS-01', 'PC-RULES-01',
 ];
 const failures = [];
 const expect = (condition, message) => { if (!condition) failures.push(message); };

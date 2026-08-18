@@ -33,10 +33,12 @@
 | POINT-002 | 完成测听、购机、奖励到账与退机扣回 | 1260→38760；扣回购机奖励后为 8760，流水与 PC 统计同步 | PASS_PROTOTYPE |
 | EXIST-001 | 点击“我的产品” | 进入现有产品列表，显示产品编号/状态/服务信息示例 | PASS_PROTOTYPE |
 | EXIST-002 | 点击“寻找门店” | 进入现有门店列表，显示门店、城市、电话、距离与营业信息示例 | PASS_PROTOTYPE |
+| EXIST-003 | 产品列表点击产品 | 进入 MP-PRODUCT-DETAIL-01，显示脱敏序列号、保修和验配门店待确认字段 | PASS_PROTOTYPE |
+| EXIST-004 | 门店列表点击门店 | 进入 MP-STORE-DETAIL-01，电话、导航、选店和现有预约入口说明可操作 | PASS_PROTOTYPE |
 | MALL-001 | 从权益/我的进入积分商城 | 进入现有商城首页并显示积分余额与商品列表 | PASS_PROTOTYPE |
 | MALL-002 | 选择商品 | 进入商品详情并可选择数量 | PASS_PROTOTYPE |
 | MALL-003 | 确认地址 | 进入地址确认页并保留收件人掩码 | PASS_PROTOTYPE |
-| MALL-004 | 确认兑换 | 完成原型级兑换反馈；真实库存、扣分与订单仍待接口联调 | PASS_PROTOTYPE |
+| MALL-004 | 确认兑换 | 王阿姨可用积分 1,260→60，生成演示订单及 `MALL_REDEMPTION` 流水；真实事务仍待联调 | PASS_PROTOTYPE |
 | MY-001 | 查看“我的” | 显示微信昵称、会员等级、我的产品、寻找门店；不出现家庭协同入口 | PASS_PROTOTYPE |
 | MY-002 | 点击订单/帮助/电话 | 显示信息或门店联系兜底 | PASS_PROTOTYPE |
 | STATE-001 | `?state=loading` | 显示加载态并可取消 | PASS_PROTOTYPE |
@@ -49,11 +51,13 @@
 | PC-006 | 点击绑定审核 | mock 返回成功并提示鉴权/审计待确认 | PASS_PROTOTYPE |
 | PC-007 | 打开异常中心并处理 | mock 返回异常动作结果 | PASS_PROTOTYPE |
 | PC-008 | 点击按需报告/导出 | 显示生成/导出结果；不出现定期推送 | PASS_PROTOTYPE |
+| PC-009 | 逐项点击后台侧栏 | 邀请与绑定、埋点、奖励、会员、迁移、报告、规则七个路由均可达 | PASS_PROTOTYPE |
+| PC-010 | 打开五个新增后台页面 | 1440px 无横向溢出，完整侧栏至少八个模块均可回跳 | PASS_PROTOTYPE |
 | SEC-001 | 页面搜索“定期推送/订阅推送” | Phase 1 PC 页面无该入口 | PASS_PROTOTYPE |
 | ANA-001 | 打开埋点监测页并推进链路 | 九阶段漏斗、四分享渠道、事件流、可用/待入账积分随同一 Demo Store 更新 | PASS_PROTOTYPE |
 | ANA-002 | 触发规则建议 | 绑定未到店、到店未测听、奖励待结算、渠道集中等规则按当前状态显示，不自动处置或推送 | PASS_PROTOTYPE |
 | IT-001 | 检查 IT 清单 | 会员、产品、门店、商城、转介绍、积分、组织、埋点等 13 个域均列出接口、字段、Owner/SoT 与证据要求 | PASS_PROTOTYPE |
-| CONTRACT-001 | 静态契约校验 | 23 operations、22 entities、27 events、权限/fixtures 通过 | PASS_PROTOTYPE |
+| CONTRACT-001 | 静态契约校验 | 34 operations、22 entities、38 events、权限/fixtures 通过 | PASS_PROTOTYPE |
 
 ## B. 必须前后端/外部系统接入后执行
 
@@ -85,6 +89,10 @@
 | INT-024 | 到店/测听/购机业务事件 | ARRIVED/TESTED/PURCHASED 的源系统、源事件 ID、业务时间、门店、会员和关系 ID 可追溯 | PENDING_INTEGRATION |
 | INT-025 | 昵称、实名与会员等级 | 微信昵称、会员实名/掩码、CRM 等级 code、前台展示名、倍率和有效期映射无混用 | PENDING_INTEGRATION |
 | INT-026 | 埋点与经营统计口径 | eventName、actor、screen、channel、campaign、组织范围、时间窗、去重规则与漏斗分母经 IT/业务确认 | PENDING_INTEGRATION |
+| INT-027 | 会员与等级后台 | `getMembers` 与 CRM/SCRM 脱敏样例、等级代码、显示名来源和权限一致 | PENDING_INTEGRATION |
+| INT-028 | 复聪大使迁移 | 历史 ID、目标会员、权益快照、冲突、回滚与审计可追溯 | PENDING_INTEGRATION |
+| INT-029 | 积分与奖励对账 | CRM/YS/SCRM 的 relation/source event/txn/rule/balance 可串联且差异可复核 | PENDING_INTEGRATION |
+| INT-030 | 规则版本 | 生效、审批、回滚、历史重算与灰度规则由后端校验并留审计 | PENDING_INTEGRATION |
 
 ## C. 退出标准
 

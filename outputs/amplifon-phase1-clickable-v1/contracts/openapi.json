@@ -22,9 +22,19 @@
     "/v1/operations/reports/monthly": { "post": { "operationId": "generateMonthlyReport", "summary": "Generate an on-demand monthly report", "responses": { "200": { "description": "Report job" } } } },
     "/v1/operations/reports/{reportId}/export": { "get": { "operationId": "exportMonthlyReport", "summary": "Export a generated monthly report", "parameters": [{ "name": "reportId", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Report file" } } } },
     "/v1/member/products": { "get": { "operationId": "getProducts", "summary": "Reuse current member product interface; physical fields to map", "responses": { "200": { "description": "Current product instances" } } } },
+    "/v1/member/products/{productId}": { "get": { "operationId": "getProductDetail", "summary": "Read current product instance detail", "responses": { "200": { "description": "Current product detail" } } } },
     "/v1/stores": { "get": { "operationId": "getStores", "summary": "Reuse current store search interface", "responses": { "200": { "description": "Permitted store list" } } } },
+    "/v1/stores/{storeId}": { "get": { "operationId": "getStoreDetail", "summary": "Read current store detail and contact actions", "responses": { "200": { "description": "Store detail" } } } },
     "/v1/mall/catalog": { "get": { "operationId": "getMallCatalog", "summary": "Reuse current points-mall catalog interface", "responses": { "200": { "description": "Current mall catalog" } } } },
+    "/v1/mall/products/{skuId}": { "get": { "operationId": "getMallProduct", "summary": "Read current mall product detail", "responses": { "200": { "description": "Mall product" } } } },
+    "/v1/member/addresses": { "get": { "operationId": "getAddresses", "summary": "Read masked member delivery addresses", "responses": { "200": { "description": "Address list" } } }, "post": { "operationId": "upsertAddress", "summary": "Create or update a delivery address", "responses": { "200": { "description": "Saved address" } } } },
+    "/v1/mall/redemptions": { "post": { "operationId": "createRedemption", "summary": "Create atomic points redemption", "responses": { "200": { "description": "Redemption order" } } } },
     "/v1/operations/analytics/referral": { "get": { "operationId": "getAnalyticsSummary", "summary": "Read referral funnel, channels and data-quality evidence", "responses": { "200": { "description": "Analytics summary" } } } },
-    "/v1/integration/events": { "post": { "operationId": "ingestBusinessEvent", "summary": "Ingest idempotent ARRIVED/TESTED/PURCHASED/REWARDED/CLAWED_BACK event", "responses": { "202": { "description": "Event accepted or deduplicated" } } } }
+    "/v1/integration/events": { "post": { "operationId": "ingestBusinessEvent", "summary": "Ingest idempotent ARRIVED/TESTED/PURCHASED/REWARDED/CLAWED_BACK event", "responses": { "202": { "description": "Event accepted or deduplicated" } } } },
+    "/v1/operations/members": { "get": { "operationId": "getMembers", "summary": "Read members and membership level state", "responses": { "200": { "description": "Member list" } } } },
+    "/v1/operations/ambassadors/migration": { "get": { "operationId": "getAmbassadorMigration", "summary": "Read legacy ambassador migration evidence", "responses": { "200": { "description": "Migration queue" } } } },
+    "/v1/operations/rewards/reconciliation": { "get": { "operationId": "getRewardReconciliation", "summary": "Read points and reward reconciliation evidence", "responses": { "200": { "description": "Reconciliation list" } } } },
+    "/v1/operations/reports": { "get": { "operationId": "getReports", "summary": "Read on-demand generated reports", "responses": { "200": { "description": "Report list" } } } },
+    "/v1/operations/rules": { "get": { "operationId": "getRuleVersions", "summary": "Read explainable referral rule versions", "responses": { "200": { "description": "Rule version list" } } } }
   }
 }

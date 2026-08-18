@@ -33,6 +33,18 @@ export const sourceManifest = [
   historicalCanvas('CANVAS-08', 'Experience', 'amplifon_living_canvas_02_experience.html', 'Foundation'),
   historicalCanvas('CANVAS-09', 'Architecture', 'amplifon_living_canvas_03_architecture.html', 'Foundation'),
 
+  {
+    sourceId: 'REC-0818',
+    title: 'Current mini-program screen-recording evidence',
+    type: 'recording-evidence',
+    originalPath: '../../../5.phase 1重构/file_v3_0014m_18af003f-de93-47b6-8f80-b379bbb3145g.mov',
+    localPath: 'recording-evidence.html',
+    decision: 'Adapt',
+    borrow: 'Preserve the observed existing product, store and points-mall entries and interaction order.',
+    reject: 'Do not infer undocumented APIs, field ownership or production rules from pixels alone.',
+    phase: 'Phase 1 existing-capability evidence',
+  },
+
   kimiPage('KIMI-01', 'Kimi home', 'home.html'),
   kimiPage('KIMI-02', 'Kimi service', 'service.html'),
   kimiPage('KIMI-03', 'Kimi code', 'code.html'),

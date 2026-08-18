@@ -33,7 +33,6 @@
     '先逛逛': { kind: 'route', target: 'home.html' },
     '提醒好友': { kind: 'operation', operationId: 'getReferralProgress', successTitle: '提醒已准备（示例）' },
     '查看商品': { kind:'route', target:'mall-product.html' },
-    '确认兑换': { kind:'route', target:'mall-confirm.html' },
     '管理地址': { kind:'route', target:'mall-address.html' }
   });
   const states = Object.freeze(['default', 'loading', 'empty', 'error', 'permission-denied', 'expired', 'duplicate-binding', 'success']);

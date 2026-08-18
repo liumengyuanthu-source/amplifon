@@ -21,12 +21,19 @@ const expected = new Map([
   ['PC-STORE-01', 'app/pages/store-workbench.html'],
   ['PC-EXCEPTION-01', 'app/pages/exceptions.html'],
   ['MP-PRODUCTS-01', 'app/pages/products.html'],
+  ['MP-PRODUCT-DETAIL-01', 'app/pages/product-detail.html'],
   ['MP-STORES-01', 'app/pages/stores.html'],
+  ['MP-STORE-DETAIL-01', 'app/pages/store-detail.html'],
   ['MP-MALL-01', 'app/pages/mall.html'],
   ['MP-MALL-PRODUCT-01', 'app/pages/mall-product.html'],
   ['MP-MALL-ADDRESS-01', 'app/pages/mall-address.html'],
   ['MP-MALL-CONFIRM-01', 'app/pages/mall-confirm.html'],
   ['PC-ANALYTICS-01', 'app/pages/analytics.html'],
+  ['PC-REWARDS-01', 'app/pages/rewards.html'],
+  ['PC-MEMBERS-01', 'app/pages/members.html'],
+  ['PC-AMBASSADORS-01', 'app/pages/ambassadors.html'],
+  ['PC-REPORTS-01', 'app/pages/reports.html'],
+  ['PC-RULES-01', 'app/pages/rules.html'],
 ]);
 const failures = [];
 const expect = (condition, message) => { if (!condition) failures.push(message); };

@@ -3,7 +3,7 @@
 本仓库发布两类可公开评审资产：
 
 - `canvas_drafts/`：Persona、Journey、Scenario、Use Case、Canonical Screen、Criteria、参考来源和开发交付层组成的无边画布。
-- `outputs/amplifon-phase1-clickable-v1/`：Phase 1 BRD、21 页面/视图 Clickable HTML、23 个 API operation、22 个概念实体、Test Cases、IT 清单和验证报告。
+- `outputs/amplifon-phase1-clickable-v1/`：Phase 1 BRD、28 页面/视图 Clickable HTML、34 个 API operation、22 个概念实体、Test Cases、IT 清单和验证报告。
 
 在线入口发布后为：`https://liumengyuanthu-source.github.io/amplifon/`
 

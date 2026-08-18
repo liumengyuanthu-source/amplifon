@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const mobilePages = ['home', 'service', 'benefits', 'code', 'r1', 'r2', 'r3', 'r4', 'points', 'me', 'products', 'stores', 'mall', 'mall-product', 'mall-address', 'mall-confirm'];
+const mobilePages = ['home', 'service', 'benefits', 'code', 'r1', 'r2', 'r3', 'r4', 'points', 'me', 'products', 'product-detail', 'stores', 'store-detail', 'mall', 'mall-product', 'mall-address', 'mall-confirm'];
 const requiredRoutes = ['首页', '服务', '会员码', '权益', '我的'];
 const requiredActions = ['查看详情', '生成邀请海报', '生成我的邀请海报', '去推荐', '立即预约', '改期', '我的产品', '寻找门店', '积分商城', '接受邀请', '我的邀请进度', '积分明细', '听力档案', '联系验配师', '一键拨打门店电话', '复制邀请码', '活动规则', '先逛逛', '提醒好友'];
 const requiredStates = ['default', 'loading', 'empty', 'error', 'permission-denied', 'expired', 'duplicate-binding', 'success'];

@@ -9,7 +9,12 @@ const pages = [
   ['dashboard_store', 'PC-DASHBOARD-STORE'],
   ['store-workbench', 'PC-STORE-01'],
   ['exceptions', 'PC-EXCEPTION-01'],
-  ['analytics', 'PC-ANALYTICS-01']
+  ['analytics', 'PC-ANALYTICS-01'],
+  ['rewards', 'PC-REWARDS-01'],
+  ['members', 'PC-MEMBERS-01'],
+  ['ambassadors', 'PC-AMBASSADORS-01'],
+  ['reports', 'PC-REPORTS-01'],
+  ['rules', 'PC-RULES-01']
 ];
 const failures = [];
 const expect = (condition, message) => { if (!condition) failures.push(message); };
@@ -21,11 +26,14 @@ for (const [page, screenId] of pages) {
     expect(source.includes('data-funnel'), `${page} missing referral funnel`);
     expect(source.includes('data-channels'), `${page} missing share-channel statistics`);
     expect(source.includes('data-rules'), `${page} missing rule-based recommendations`);
-  } else {
+  } else if (['dashboard','dashboard_store','store-workbench','exceptions'].includes(page)) {
     expect(source.includes('../shared/ops-delivery.css'), `${page} missing ops-delivery.css`);
     expect(source.includes('../shared/contracts.js'), `${page} missing contracts.js`);
     expect(source.includes('../shared/mock-api.js'), `${page} missing mock-api.js`);
     expect(source.includes('../shared/ops-runtime.js'), `${page} missing ops-runtime.js`);
+  } else {
+    expect(source.includes('../shared/ops-module.css'), `${page} missing ops-module.css`);
+    expect(source.includes('../shared/ops-module.js'), `${page} missing ops-module.js`);
   }
   expect(!/定期推送|订阅推送|每月\s*1\s*日自动生成/.test(source), `${page} must not expose scheduled/recurring push`);
 }

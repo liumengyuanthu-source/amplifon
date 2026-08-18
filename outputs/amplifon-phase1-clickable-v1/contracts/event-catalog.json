@@ -24,8 +24,19 @@
     { "eventId": "referral.stage.purchased", "operationId": "ingestBusinessEvent", "screenIds": ["MP-REFERRAL-04", "PC-ANALYTICS-01"], "owner": "YS待确认", "fields": ["order_id", "relation_id", "member_key", "event", "event_time", "source_event_id", "trace_id"] },
     { "eventId": "referral.stage.rewarded", "operationId": "ingestBusinessEvent", "screenIds": ["MP-POINTS-01", "PC-ANALYTICS-01"], "owner": "SCRM积分待确认", "fields": ["txn_id", "relation_id", "usable_delta", "balance_after", "rule_version", "source_event_id", "trace_id"] }
     ,{ "eventId": "member.products.viewed", "operationId": "getProducts", "screenIds": ["MP-PRODUCTS-01"], "owner": "现有产品域待确认" }
+    ,{ "eventId": "member.product.detail.viewed", "operationId": "getProductDetail", "screenIds": ["MP-PRODUCT-DETAIL-01"], "owner": "现有产品域待确认" }
     ,{ "eventId": "stores.searched", "operationId": "getStores", "screenIds": ["MP-STORES-01"], "owner": "门店主数据待确认" }
+    ,{ "eventId": "store.detail.viewed", "operationId": "getStoreDetail", "screenIds": ["MP-STORE-DETAIL-01"], "owner": "门店主数据待确认" }
     ,{ "eventId": "mall.catalog.viewed", "operationId": "getMallCatalog", "screenIds": ["MP-MALL-01", "MP-MALL-PRODUCT-01"], "owner": "现有商城域待确认" }
+    ,{ "eventId": "mall.product.viewed", "operationId": "getMallProduct", "screenIds": ["MP-MALL-PRODUCT-01"], "owner": "现有商城域待确认" }
+    ,{ "eventId": "member.addresses.viewed", "operationId": "getAddresses", "screenIds": ["MP-MALL-ADDRESS-01", "MP-MALL-CONFIRM-01"], "owner": "现有商城域待确认" }
+    ,{ "eventId": "member.address.saved", "operationId": "upsertAddress", "screenIds": ["MP-MALL-ADDRESS-01"], "owner": "现有商城域待确认" }
+    ,{ "eventId": "mall.redemption.created", "operationId": "createRedemption", "screenIds": ["MP-MALL-CONFIRM-01"], "owner": "现有商城/积分域待确认" }
     ,{ "eventId": "referral.analytics.viewed", "operationId": "getAnalyticsSummary", "screenIds": ["PC-ANALYTICS-01"], "owner": "项目事件库/BI待确认" }
+    ,{ "eventId": "operations.members.viewed", "operationId": "getMembers", "screenIds": ["PC-MEMBERS-01"], "owner": "CRM/SCRM待确认" }
+    ,{ "eventId": "operations.ambassador.migration.viewed", "operationId": "getAmbassadorMigration", "screenIds": ["PC-AMBASSADORS-01"], "owner": "历史大使主数据待确认" }
+    ,{ "eventId": "operations.reward.reconciliation.viewed", "operationId": "getRewardReconciliation", "screenIds": ["PC-REWARDS-01"], "owner": "SCRM积分/财务口径待确认" }
+    ,{ "eventId": "operations.reports.viewed", "operationId": "getReports", "screenIds": ["PC-REPORTS-01"], "owner": "报表服务待确认" }
+    ,{ "eventId": "operations.rules.viewed", "operationId": "getRuleVersions", "screenIds": ["PC-RULES-01"], "owner": "业务/SCRM配置待确认" }
   ]
 }

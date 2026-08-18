@@ -10,6 +10,13 @@
     return {
       version: 2,
       mode: 'ILLUSTRATIVE_RULE_BASED',
+      actors: [
+        { actorId:'ACT-WANG', role:'MEMBER', personaId:'PER-01', displayName:'爱听戏的王阿姨', legalNameMasked:'王**', memberId:'M-DEMO-WANG-001', levelCode:'L3', scope:'SELF' },
+        { actorId:'ACT-LI', role:'INVITEE', personaId:'PER-02', displayName:'李叔叔', legalNameMasked:'李**', memberId:'M-DEMO-LI-001', scope:'SELF' },
+        { actorId:'ACT-CHEN', role:'STORE_STAFF', personaId:'PER-03', displayName:'陈老师', staffId:'S-DEMO-CHEN-001', scope:'STORE-XUHUI' },
+        { actorId:'ACT-ZHOU', role:'HQ_OPERATOR', personaId:'PER-04', displayName:'周经理', staffId:'HQ-DEMO-ZHOU-001', scope:'GLOBAL' },
+        { actorId:'ACT-JASON', role:'IT_OWNER', personaId:'PER-05', displayName:'Jason', staffId:'IT-DEMO-JASON-001', scope:'SYSTEM_METADATA' }
+      ],
       personas: [
         { personaId:'LEVEL_1_MEMBER', levelCode:'L1', levelDisplayName:'等级展示名待接口返回', rewardMultiplier:null, need:'看懂基础权益与服务入口', digitalConfidence:'LOW' },
         { personaId:'LEVEL_2_MEMBER', levelCode:'L2', levelDisplayName:'等级展示名待接口返回', rewardMultiplier:null, need:'理解升级条件和权益差值', digitalConfidence:'MEDIUM' },
@@ -21,6 +28,19 @@
       shareEvents: [],
       referral: { relationId:'REL-DEMO-001', refereeDisplayName:'李叔叔', refereeMemberId:'M-DEMO-LI-001', currentStage:'CREATED', relationStatus:'ACTIVE', protectionUntil:'演示：90天后', stages:[{ stage:'CREATED', status:'SUCCESS', occurredAt:now(), sourceSystem:'PROJECT_DEMO', sourceEventId:'evt-created-001' }] },
       points: { availableBalance:1260, gradeBalance:8200, pendingAmount:0, ledger:[{ entryId:'P-DEMO-OPEN', amount:1260, balanceAfter:1260, reasonCode:'OPENING_BALANCE', status:'POSTED', occurredAt:now(), label:'演示期初可用积分' }] },
+      products: [
+        { productId:'PRD-DEMO-001', displayName:'演示：耳背式助听设备', model:'型号待接口返回', serialNumberMasked:'SN-****-8826', warrantyStatus:'IN_WARRANTY', warrantyEnd:'待接口确认', fittingStoreId:'STORE-XUHUI' }
+      ],
+      stores: [
+        { storeId:'STORE-XUHUI', displayName:'演示：徐汇门店', city:'上海市', address:'地址待门店接口返回', phone:'400-***-8826', distanceKm:1.8, openHours:'营业时间待确认', latitude:null, longitude:null },
+        { storeId:'STORE-JINGAN', displayName:'演示：静安门店', city:'上海市', address:'地址待门店接口返回', phone:'400-***-8826', distanceKm:3.2, openHours:'营业时间待确认', latitude:null, longitude:null }
+      ],
+      mall: {
+        catalog:[{ skuId:'SKU-DRYBOX-001', displayName:'演示：助听器干燥盒', pointsPrice:1200, stockStatus:'IN_STOCK_DEMO', imageLabel:'干燥盒' }],
+        addresses:[{ addressId:'ADDR-DEMO-001', recipientNameMasked:'王**', mobileMasked:'138****0000', addressMasked:'演示地址（生产需脱敏）', isDefault:true }],
+        orders:[]
+      },
+      organization: { hierarchy:['GLOBAL','REGION','AREA','CITY','STORE'], currentStoreId:'STORE-XUHUI', demoPath:['全国','华东大区','上海区域','上海市','徐汇门店'] },
       analytics: { events:[] },
       ui: { lastShareChannel:null, lastAction:null }
     };
@@ -105,6 +125,19 @@
     return emit();
   }
 
+  function redeemPoints(skuId, quantity = 1) {
+    const sku = state.mall.catalog.find((item) => item.skuId === skuId);
+    if (!sku) throw new Error('Unknown mall SKU');
+    const amount = sku.pointsPrice * quantity;
+    if (state.points.availableBalance < amount) throw new Error('INSUFFICIENT_POINTS');
+    state.points.availableBalance -= amount;
+    const orderId = `ORD-DEMO-${String(state.mall.orders.length + 1).padStart(3,'0')}`;
+    state.points.ledger.unshift({ entryId:`P-REDEEM-${state.points.ledger.length + 1}`, amount:-amount, balanceAfter:state.points.availableBalance, reasonCode:'MALL_REDEMPTION', status:'POSTED', occurredAt:now(), label:`积分商城兑换：${sku.displayName} ×${quantity}`, orderId });
+    state.mall.orders.unshift({ orderId, skuId, quantity, pointsAmount:amount, status:'CREATED_DEMO', addressId:state.mall.addresses.find((item) => item.isDefault)?.addressId || null, createdAt:now() });
+    track('mall_redemption_created', { orderId, skuId, quantity, pointsAmount:amount });
+    return emit();
+  }
+
   function reset() { state = initialState(); return emit(); }
   function getState() { return clone(state); }
   function setPersona(personaId) {
@@ -113,5 +146,5 @@
     return emit();
   }
 
-  global.AmplifonDemoStore = Object.freeze({ getState, reset, share, advance, track, setPersona, stageOrder:Object.freeze(stageOrder) });
+  global.AmplifonDemoStore = Object.freeze({ getState, reset, share, advance, track, setPersona, redeemPoints, stageOrder:Object.freeze(stageOrder) });
 })(window);

@@ -21,9 +21,20 @@
     generateMonthlyReport: { reportId: 'REPORT-ILLUSTRATIVE-001', status: 'ready' },
     exportMonthlyReport: { reportId: 'REPORT-ILLUSTRATIVE-001', downloadUrl: '#illustrative-download' },
     getProducts: { items:[{ productId:'PRODUCT-DEMO-001', status:'IN_WARRANTY', displayName:'演示：助听设备', warrantyTo:'待接口确认' }] },
+    getProductDetail: { productId:'PRD-DEMO-001', displayName:'演示：耳背式助听设备', model:'待接口确认', serialNumberMasked:'SN-****-8826', warrantyStatus:'IN_WARRANTY' },
     getStores: { items:[{ storeId:'STORE-DEMO-XUHUI', displayName:'演示：徐汇门店', distanceMeters:1800, phoneMasked:'021-****0001' }] },
+    getStoreDetail: { storeId:'STORE-XUHUI', displayName:'演示：徐汇门店', address:'待接口确认', phone:'400-***-8826', openHours:'待确认' },
     getMallCatalog: { items:[{ skuId:'SKU-DEMO-001', displayName:'演示：干燥盒', pointsPrice:1200, inventoryStatus:'待接口确认' }] },
-    getAnalyticsSummary: { mode:'ILLUSTRATIVE_RULE_BASED' }
+    getMallProduct: { skuId:'SKU-DRYBOX-001', displayName:'演示：助听器干燥盒', pointsPrice:1200, stockStatus:'IN_STOCK_DEMO' },
+    getAddresses: { items:[{ addressId:'ADDR-DEMO-001', recipientNameMasked:'王**', mobileMasked:'138****0000', isDefault:true }] },
+    upsertAddress: { addressId:'ADDR-DEMO-001', status:'SAVED_DEMO' },
+    createRedemption: { orderId:'ORD-DEMO-001', status:'CREATED_DEMO', pointsAmount:1200 },
+    getAnalyticsSummary: { mode:'ILLUSTRATIVE_RULE_BASED' },
+    getMembers: { items:[{ memberId:'M-DEMO-WANG-001', displayName:'爱听戏的王阿姨', levelCode:'L3', status:'ACTIVE' }] },
+    getAmbassadorMigration: { items:[{ migrationId:'MIG-DEMO-001', memberId:'M-DEMO-WANG-001', status:'PENDING_REVIEW' }] },
+    getRewardReconciliation: { items:[{ entryId:'P-DEMO-OPEN', sourceSystem:'SCRM_POINTS', status:'MATCHED_DEMO' }] },
+    getReports: { items:[{ reportId:'REPORT-DEMO-001', period:'示例月份', status:'READY_DEMO' }] },
+    getRuleVersions: { items:[{ ruleVersion:'RULE-DEMO-001', status:'DRAFT_DEMO', effectiveFrom:'待确认' }] }
   };
 
   function envelope(operationId, outcome) {
@@ -44,6 +55,15 @@
     if (demo && operationId === 'getReferralProgress') base.data = { ...demo.referral, points:demo.points };
     if (demo && operationId === 'getPointsAccounts') base.data = demo.points;
     if (demo && operationId === 'getAnalyticsSummary') base.data = demo.analytics;
+    if (demo && operationId === 'getProducts') base.data = { items:demo.products };
+    if (demo && operationId === 'getProductDetail') base.data = demo.products[0];
+    if (demo && operationId === 'getStores') base.data = { items:demo.stores };
+    if (demo && operationId === 'getStoreDetail') base.data = demo.stores[0];
+    if (demo && operationId === 'getMallCatalog') base.data = { items:demo.mall.catalog };
+    if (demo && operationId === 'getMallProduct') base.data = demo.mall.catalog[0];
+    if (demo && operationId === 'getAddresses') base.data = { items:demo.mall.addresses };
+    if (demo && operationId === 'getMembers') base.data = { items:demo.actors.filter((actor) => actor.role === 'MEMBER') };
+    if (demo && operationId === 'getRewardReconciliation') base.data = { items:demo.points.ledger };
     return base;
   }
 

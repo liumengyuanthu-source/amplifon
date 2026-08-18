@@ -103,7 +103,7 @@ try {
   await poll(`document.querySelectorAll('.trace-card').length > 20`, 'canvas render');
 
   const baseline = await evaluate(`({ lanes: document.querySelectorAll('.lane').length, screens: document.querySelectorAll('.screen-card').length, phase2Closed: !document.getElementById('phase-2-group').open, phase2Gates: document.querySelectorAll('[data-reference-gate="future-preview"]').length, integrityStatus: document.getElementById('integrity-warning').dataset.integrityStatus || '', warningHidden: document.getElementById('integrity-warning').hidden })`);
-  check(baseline.lanes === 7 && baseline.screens === 20, 'seven-lane canonical canvas renders', `${baseline.lanes} lanes / ${baseline.screens} screens`);
+  check(baseline.lanes === 7 && baseline.screens === 34, 'seven-lane canonical canvas renders', `${baseline.lanes} lanes / ${baseline.screens} screens`);
   check(baseline.phase2Closed && baseline.phase2Gates === 7, 'Phase 2 folded/reference gate', `closed=${baseline.phase2Closed}; gates=${baseline.phase2Gates}`);
   check(baseline.integrityStatus === 'pass' && baseline.warningHidden, 'integrity warning healthy state', `status=${baseline.integrityStatus || 'missing'}; hidden=${baseline.warningHidden}`);
 
@@ -149,6 +149,16 @@ try {
   await poll(`document.getElementById('preview-frame').classList.contains('is-ready')`, 'source preview');
   const sourcePreview = await evaluate(`(() => { const f=document.getElementById('preview-frame'); return {src:f.getAttribute('src'), readable:Boolean(f.contentDocument?.body?.textContent.trim())}; })()`);
   check(sourcePreview.src?.includes('kimi') && sourcePreview.readable, 'local source iframe preview', sourcePreview.src);
+
+  await clearFilters();
+  await evaluate(`document.querySelector('[data-action="preview"][data-screen-id="MP-PRODUCTS-01"]').click()`);
+  await poll(`document.getElementById('preview-frame').classList.contains('is-ready')`, 'delivery page preview');
+  const deliveryPreview = await evaluate(`(() => { const f=document.getElementById('preview-frame'); return {src:f.getAttribute('src'), id:f.contentDocument?.body?.dataset?.screenId || ''}; })()`);
+  check(deliveryPreview.src?.includes('outputs/amplifon-phase1-clickable-v1/app/pages/products.html') && deliveryPreview.id === 'MP-PRODUCTS-01', 'promoted delivery page iframe preview', `${deliveryPreview.src}; ${deliveryPreview.id}`);
+  await evaluate(`document.querySelector('[data-action="source"][data-screen-id="MP-PRODUCTS-01"]').click()`);
+  await poll(`document.getElementById('preview-frame').classList.contains('is-ready')`, 'recording evidence preview');
+  const recordingPreview = await evaluate(`(() => { const f=document.getElementById('preview-frame'); return {src:f.getAttribute('src'), text:f.contentDocument?.body?.textContent || ''}; })()`);
+  check(recordingPreview.src?.includes('recording-evidence.html') && recordingPreview.text.includes('REC-0818'), 'recording evidence reverse lookup', recordingPreview.src);
 
   await setFilter('phase-filter', 'Phase 2');
   await evaluate(`document.querySelector('[data-action="preview"][data-screen-id="P2-APPOINTMENT-01"]').click()`);

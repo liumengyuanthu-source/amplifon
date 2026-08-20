@@ -1,0 +1,62 @@
+
+$ node prototype/tests/validate-publication-safety.mjs
+PASS publication paths, commands, and browser discovery contain no local absolute literals
+[exit 0] validate-publication-safety.mjs
+
+$ node prototype/tests/validate-outbound-scanner.mjs
+PASS outbound scanner: single/double quote HTML, JS network APIs, and CSS outbound patterns
+[exit 0] validate-outbound-scanner.mjs
+
+$ node prototype/tests/validate-inventory.mjs
+PASS 19 mobile pages
+PASS 10 PC pages
+PASS index mobile/pc grouping
+PASS local QR
+PASS no missing local href/src (272 refs checked)
+PASS broken local links 0
+PASS external URLs 0
+[exit 0] validate-inventory.mjs
+
+$ node prototype/tests/validate-mobile-contract.mjs
+PASS mobile shell contract
+PASS fixed mobile backTarget map
+PASS 19 mobile page metadata and singleton runtime references
+[exit 0] validate-mobile-contract.mjs
+
+$ node prototype/tests/validate-me-experience.mjs
+PASS me page keeps 12 modules
+PASS me page preserves 17 as-is icons
+PASS me page removes module secondary captions
+PASS me page removes named internal helper copy
+PASS me page annotates six fallback-only modules
+[exit 0] validate-me-experience.mjs
+
+$ node prototype/tests/validate-click-chains.mjs
+PASS click-chain graph (13 required edges)
+PASS QR fallback contract for code.html and r2.html
+[exit 0] validate-click-chains.mjs
+
+$ node prototype/tests/validate-shell-runtime.mjs
+PASS shell runtime browser=system Chrome
+PASS desktop frame 390x844 and contained tabbar/footer chrome
+PASS pointer drag, click suppression, keyboard, and wheel contracts
+PASS support dialog focus trap/invoker restore and manifest kind gating
+PASS mobile 390/430 native mode without desktop stage
+[exit 0] validate-shell-runtime.mjs
+
+$ node prototype/tests/validate-responsive.mjs
+INFO Chrome system Chrome
+PASS responsive: 19 mobile pages at 390x844, 430x932, and desktop 390x844 stage
+PASS responsive: 10 PC pages retain desktop layout at 1440x900
+PASS responsive: default computed typography floors (core/module >=14px, compact/order/Tab >=12px, essential under-12 audit 0)
+PASS responsive: default and 125% font geometry; viewport overflow 0; fixed overlap 0; visible primary CTA >=44px
+PASS screenshots 16 written to prototype/artifacts/screenshots
+[exit 0] validate-responsive.mjs
+
+$ node prototype/tests/validate-business-runtime.mjs
+INFO Chrome system Chrome
+PASS runtime home -> me and R1 -> R2 share sheet
+PASS runtime R1 -> R3 -> R4 with 王阿姨 and points/reward mock copy
+PASS runtime stores -> detail and mall -> product -> confirm -> address -> redemption result
+PASS runtime customer-service fallback remains demo-only (no tel:/backend integration)
+[exit 0] validate-business-runtime.mjs

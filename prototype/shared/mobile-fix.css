@@ -1,0 +1,63 @@
+/* ============================================================
+   Amplifon 原型 · 移动端适配修复层
+   注入于所有页面 </head> 之前，覆盖原写死 390px/844px 的布局
+   ============================================================ */
+
+/* --- 布局流体化：解除固定画板尺寸，恢复自然文档流 --- */
+html, body {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  overflow: visible !important;
+  overflow-x: hidden !important;
+  overscroll-behavior-y: none;
+}
+body {
+  -webkit-overflow-scrolling: touch;
+  touch-action: manipulation;          /* 消除双击缩放带来的点击延迟 */
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* --- 背景装饰层：跟随页面高度而不是固定 844px --- */
+.bgfx { position: fixed !important; height: 100dvh !important; }
+
+/* --- 底部 Tabbar：absolute → fixed，适配安全区 --- */
+.tabbar {
+  position: fixed !important;
+  left: 0 !important; right: 0 !important; bottom: 0 !important;
+  height: auto !important;
+  min-height: 84px;
+  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  background: #fff;
+}
+body.has-tabbar { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* --- 点击反馈：按钮 / 卡片 / Tab / 列表项 --- */
+.btn-primary, .btn-ghost, .tab, .tabcode .circle, .go, .more, .bell,
+.item, .card, [data-action], [data-store-action], [data-nav],
+a[href$=".html"], .who, .filters span {
+  transition: transform .12s ease, opacity .12s ease, background-color .12s ease;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.btn-primary:active, .btn-ghost:active, .go:active, .more:active,
+.tabcode .circle:active { transform: scale(.95); opacity: .88; }
+.tab:active { transform: scale(.94); opacity: .75; }
+.bell:active, .who:active, .filters span:active { transform: scale(.95); opacity: .8; }
+.item:active, a[href$=".html"]:active { opacity: .82; }
+[data-action]:active, [data-store-action]:active { opacity: .8; }
+
+/* --- 链接下划线清理（移动端） --- */
+a { -webkit-tap-highlight-color: transparent; }
+
+/* --- 弹层/底部固定操作条安全区 --- */
+.sheet, .modal, .footer-bar, .bottombar {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* --- 图片与 SVG 防溢出 --- */
+img, svg, video { max-width: 100%; }

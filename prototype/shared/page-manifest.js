@@ -1,0 +1,35 @@
+(function attachAmplifonPageManifest(global) {
+  const manifest = [
+    { file: 'home.html', kind: 'mobile', title: '首页', backTarget: '../index.html', screenId: 'MP-HOME-01' },
+    { file: 'service.html', kind: 'mobile', title: '服务', backTarget: 'home.html', screenId: 'MP-SERVICE-01' },
+    { file: 'code.html', kind: 'mobile', title: '会员码', backTarget: 'home.html', screenId: 'MP-MEMBER-CODE-01' },
+    { file: 'benefits.html', kind: 'mobile', title: '权益', backTarget: 'home.html', screenId: 'MP-BENEFITS-01' },
+    { file: 'me.html', kind: 'mobile', title: '我的', backTarget: 'home.html', screenId: 'MP-MY-01' },
+    { file: 'points.html', kind: 'mobile', title: '积分明细', backTarget: 'me.html', screenId: 'MP-POINTS-01' },
+    { file: 'hearing-test.html', kind: 'mobile', title: '听力测试', backTarget: 'service.html', screenId: 'MP-HEARING-TEST-01' },
+    { file: 'stores.html', kind: 'mobile', title: '门店列表', backTarget: 'service.html', screenId: 'MP-STORES-01' },
+    { file: 'store-detail.html', kind: 'mobile', title: '门店详情', backTarget: 'stores.html', screenId: 'MP-STORE-DETAIL-01' },
+    { file: 'mall.html', kind: 'mobile', title: '商城首页', backTarget: 'me.html', screenId: 'MP-MALL-01' },
+    { file: 'mall-product.html', kind: 'mobile', title: '商品详情', backTarget: 'mall.html', screenId: 'MP-MALL-PRODUCT-01' },
+    { file: 'mall-confirm.html', kind: 'mobile', title: '兑换确认', backTarget: 'mall-product.html', screenId: 'MP-MALL-CONFIRM-01' },
+    { file: 'mall-address.html', kind: 'mobile', title: '收货地址', backTarget: 'mall-confirm.html', screenId: 'MP-MALL-ADDRESS-01' },
+    { file: 'products.html', kind: 'mobile', title: '商品管理', backTarget: 'me.html', screenId: 'MP-PRODUCTS-01' },
+    { file: 'product-detail.html', kind: 'mobile', title: '产品详情', backTarget: 'products.html', screenId: 'MP-PRODUCT-DETAIL-01' },
+    { file: 'r1.html', kind: 'mobile', title: 'R1 推荐首页', backTarget: 'home.html', screenId: 'MP-REFERRAL-01' },
+    { file: 'r2.html', kind: 'mobile', title: 'R2 邀请海报', backTarget: 'r1.html', screenId: 'MP-REFERRAL-02' },
+    { file: 'r3.html', kind: 'mobile', title: 'R3 奖励进度', backTarget: 'r1.html', screenId: 'MP-REFERRAL-03' },
+    { file: 'r4.html', kind: 'mobile', title: 'R4 奖励记录', backTarget: 'r3.html', screenId: 'MP-REFERRAL-04' },
+    { file: 'dashboard.html', kind: 'pc', title: '驾驶舱', backTarget: '', screenId: 'PC-DASHBOARD-HQ' },
+    { file: 'dashboard_store.html', kind: 'pc', title: '门店驾驶舱', backTarget: '', screenId: 'PC-DASHBOARD-STORE' },
+    { file: 'analytics.html', kind: 'pc', title: '分析', backTarget: '', screenId: 'PC-ANALYTICS-01' },
+    { file: 'members.html', kind: 'pc', title: '会员管理', backTarget: '', screenId: 'PC-MEMBERS-01' },
+    { file: 'ambassadors.html', kind: 'pc', title: '大使管理', backTarget: '', screenId: 'PC-AMBASSADORS-01' },
+    { file: 'rewards.html', kind: 'pc', title: '奖励管理', backTarget: '', screenId: 'PC-REWARDS-01' },
+    { file: 'rules.html', kind: 'pc', title: '规则配置', backTarget: '', screenId: 'PC-RULES-01' },
+    { file: 'reports.html', kind: 'pc', title: '报表', backTarget: '', screenId: 'PC-REPORTS-01' },
+    { file: 'exceptions.html', kind: 'pc', title: '异常处理', backTarget: '', screenId: 'PC-EXCEPTION-01' },
+    { file: 'store-workbench.html', kind: 'pc', title: '门店工作台', backTarget: '', screenId: 'PC-STORE-01' },
+  ];
+
+  global.AMPLIFON_PAGE_MANIFEST = manifest;
+})(window);

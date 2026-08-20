@@ -1,0 +1,387 @@
+(function attachAmplifonShell(global) {
+  const document = global.document;
+  const FALLBACK_TARGET = 'home.html';
+  const HOME_FALLBACK_TARGET = '../index.html';
+  const SUPPORT_MESSAGE = '演示环境：正式号码及服务时间由业务与 IT 确认';
+  const CONTROL_SELECTOR = 'a,button,input,select,textarea,[role="button"],[contenteditable]';
+  const DRAG_THRESHOLD = 8;
+  const dragState = { active: false, startY: 0, startScrollTop: 0, moved: false };
+  let activeScroll = null;
+  let activePointerId = null;
+  let suppressNextClick = false;
+  let suppressClickPoint = null;
+  let suppressClickTimer = 0;
+  let supportInvoker = null;
+
+  function currentManifestEntry() {
+    const file = global.location.pathname.split('/').pop();
+    return global.AMPLIFON_PAGE_MANIFEST?.find?.((entry) => entry.file === file) || null;
+  }
+
+  function isMobileManifestPage() {
+    return currentManifestEntry()?.kind === 'mobile';
+  }
+
+  function sameOriginReferrer() {
+    if (!document.referrer) return false;
+    try {
+      return new URL(document.referrer).origin === global.location.origin;
+    } catch {
+      return false;
+    }
+  }
+
+  function targetExists(target) {
+    if (!target || /^[a-z]+:/i.test(target) || target.startsWith('//')) return false;
+    return true;
+  }
+
+  function fallbackTarget() {
+    return document.body?.dataset?.screenId === 'MP-HOME-01' ? HOME_FALLBACK_TARGET : FALLBACK_TARGET;
+  }
+
+  function goBack() {
+    if (sameOriginReferrer() && global.history.length > 1) {
+      global.history.back();
+      return;
+    }
+
+    const target = document.body?.dataset?.backTarget;
+    global.location.href = targetExists(target) ? target : fallbackTarget();
+  }
+
+  function backButton() {
+    const button = document.createElement('button');
+    button.className = 'app-back';
+    button.type = 'button';
+    button.setAttribute('data-back-control', '');
+    button.setAttribute('aria-label', '返回上一页');
+    button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>';
+    button.addEventListener('click', goBack);
+    return button;
+  }
+
+  function toast(message) {
+    if (typeof global.AmplifonToast === 'function') {
+      global.AmplifonToast(message);
+      return;
+    }
+
+    let toastEl = document.querySelector('[data-shell-toast]');
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'support-toast';
+      toastEl.setAttribute('data-shell-toast', '');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = message;
+    toastEl.classList.add('on');
+    clearTimeout(toastEl._supportTimer);
+    toastEl._supportTimer = setTimeout(() => toastEl.classList.remove('on'), 1800);
+  }
+
+  function supportDialog() {
+    let dialog = document.querySelector('[data-support-dialog]');
+    if (dialog) return dialog;
+
+    dialog = document.createElement('div');
+    dialog.className = 'support-dialog';
+    dialog.hidden = true;
+    dialog.setAttribute('data-support-dialog', '');
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-labelledby', 'support-dialog-title');
+    dialog.innerHTML = `
+      <div class="support-dialog__panel">
+        <button type="button" class="support-dialog__close" data-support-close aria-label="关闭客服弹层">×</button>
+        <div class="support-dialog__eyebrow">演示客服</div>
+        <h2 id="support-dialog-title">需要人工协助？</h2>
+        <p data-support-context>正式 400 号码与服务时间需业务与 IT 确认。</p>
+        <div class="support-dialog__actions">
+          <button type="button" class="support-dialog__action primary" data-support-action="phone">演示拨打 400</button>
+          <a class="support-dialog__action" href="stores.html" data-support-action="stores">查找门店</a>
+        </div>
+      </div>`;
+    document.body.appendChild(dialog);
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog || event.target.closest('[data-support-close]')) closeSupport();
+      const action = event.target.closest('[data-support-action="phone"]');
+      if (action) {
+        event.preventDefault();
+        toast(SUPPORT_MESSAGE);
+      }
+    });
+
+    return dialog;
+  }
+
+  function supportButton(container) {
+    let button = document.querySelector('[data-support-button]');
+    if (button) {
+      if (container && button.parentElement !== container) container.prepend(button);
+      return button;
+    }
+
+    button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'support-fab';
+    button.setAttribute('data-support-button', '');
+    button.setAttribute('aria-label', '打开 400 客服演示');
+    button.textContent = '400';
+    button.addEventListener('click', () => openSupport('停靠式 400 客服入口', button));
+    (container || document.body).prepend(button);
+    return button;
+  }
+
+  function openSupport(context, invoker = document.activeElement) {
+    const dialog = supportDialog();
+    const contextNode = dialog.querySelector('[data-support-context]');
+    if (contextNode) {
+      contextNode.textContent = context || '正式 400 号码与服务时间需业务与 IT 确认。';
+    }
+    if (invoker instanceof global.HTMLElement && !dialog.contains(invoker)) supportInvoker = invoker;
+    dialog.hidden = false;
+    document.body.classList.add('support-dialog-open');
+    dialog.querySelector('[data-support-close]')?.focus();
+  }
+
+  function closeSupport() {
+    const dialog = document.querySelector('[data-support-dialog]');
+    if (!dialog || dialog.hidden) return;
+    dialog.hidden = true;
+    document.body.classList.remove('support-dialog-open');
+    const invoker = supportInvoker;
+    supportInvoker = null;
+    if (invoker?.isConnected) invoker.focus();
+  }
+
+  function bindSupportFallbacks() {
+    document.querySelectorAll('[data-support-fallback]').forEach((node) => {
+      if (node.dataset.supportBound) return;
+      node.dataset.supportBound = 'true';
+      if (!node.hasAttribute('role')) node.setAttribute('role', 'button');
+      if (!node.hasAttribute('tabindex')) node.setAttribute('tabindex', '0');
+      const handler = (event) => {
+        if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
+        event.preventDefault();
+        openSupport(node.getAttribute('data-support-fallback'), node);
+      };
+      node.addEventListener('click', handler);
+      node.addEventListener('keydown', handler);
+    });
+  }
+
+  function ensureSupport(shell) {
+    supportButton(shell?.querySelector('.app-footer'));
+    supportDialog();
+    bindSupportFallbacks();
+  }
+
+  function resetDragState() {
+    dragState.active = false;
+    dragState.startY = 0;
+    dragState.startScrollTop = 0;
+    dragState.moved = false;
+  }
+
+  function isDesktopStage() {
+    return Boolean(isMobileManifestPage() && global.matchMedia?.('(pointer:fine)').matches && global.innerWidth >= 768);
+  }
+
+  function endDrag(event) {
+    const scroll = activeScroll;
+    const shell = scroll?.closest('.app-shell');
+    if (scroll && activePointerId !== null) {
+      try {
+        if (scroll.hasPointerCapture?.(activePointerId)) scroll.releasePointerCapture(activePointerId);
+      } catch {
+        /* pointer capture may already be gone */
+      }
+    }
+
+    const hasReleasePoint = Number.isFinite(event?.clientX) && Number.isFinite(event?.clientY);
+    if (dragState.moved && hasReleasePoint) {
+      suppressNextClick = true;
+      suppressClickPoint = { x: event.clientX, y: event.clientY };
+      clearTimeout(suppressClickTimer);
+      suppressClickTimer = setTimeout(() => {
+        suppressNextClick = false;
+        suppressClickPoint = null;
+      }, 400);
+    } else if (dragState.moved) {
+      suppressNextClick = false;
+      suppressClickPoint = null;
+      clearTimeout(suppressClickTimer);
+    }
+
+    shell?.classList.remove('is-dragging');
+    document.body?.classList.remove('is-shell-dragging');
+    activeScroll = null;
+    activePointerId = null;
+    resetDragState();
+  }
+
+  function setDesktopStage(shell) {
+    const enabled = isDesktopStage();
+    document.documentElement.classList.toggle('is-desktop-stage', enabled);
+    document.body.classList.toggle('is-desktop-stage', enabled);
+    shell.classList.toggle('is-desktop-stage', enabled);
+    if (!enabled && dragState.active) endDrag();
+  }
+
+  function bindShellRuntime(shell) {
+    const scroll = shell.querySelector('.app-scroll');
+    if (!scroll) return;
+
+    if (!scroll.hasAttribute('tabindex')) scroll.setAttribute('tabindex', '0');
+    setDesktopStage(shell);
+
+    if (!shell.dataset.shellRuntimeBound) {
+      shell.dataset.shellRuntimeBound = 'true';
+      global.addEventListener('resize', () => setDesktopStage(shell));
+      global.matchMedia?.('(pointer:fine)').addEventListener?.('change', () => setDesktopStage(shell));
+      global.addEventListener('blur', endDrag);
+    }
+
+    if (scroll.dataset.shellDragBound) return;
+    scroll.dataset.shellDragBound = 'true';
+
+    scroll.addEventListener('pointerdown', (event) => {
+      if (!isDesktopStage() || event.button !== 0 || event.target.closest?.(CONTROL_SELECTOR)) return;
+      activeScroll = scroll;
+      activePointerId = event.pointerId;
+      dragState.active = true;
+      dragState.startY = event.clientY;
+      dragState.startScrollTop = scroll.scrollTop;
+      dragState.moved = false;
+      scroll.setPointerCapture?.(event.pointerId);
+    });
+
+    scroll.addEventListener('pointermove', (event) => {
+      if (!dragState.active || activeScroll !== scroll || event.pointerId !== activePointerId) return;
+      const deltaY = event.clientY - dragState.startY;
+      if (Math.abs(deltaY) <= DRAG_THRESHOLD && !dragState.moved) return;
+      dragState.moved = true;
+      shell.classList.add('is-dragging');
+      document.body.classList.add('is-shell-dragging');
+      scroll.scrollTop = dragState.startScrollTop - deltaY;
+      event.preventDefault();
+    });
+
+    scroll.addEventListener('pointerup', endDrag);
+    scroll.addEventListener('pointercancel', endDrag);
+
+    scroll.addEventListener('keydown', (event) => {
+      if (event.target.closest?.(CONTROL_SELECTOR)) return;
+      const page = Math.max(1, Math.floor(scroll.clientHeight * 0.8));
+      if (event.key === 'PageDown') scroll.scrollTop += page;
+      else if (event.key === 'PageUp') scroll.scrollTop -= page;
+      else if (event.key === 'Home') scroll.scrollTop = 0;
+      else if (event.key === 'End') scroll.scrollTop = scroll.scrollHeight;
+      else return;
+      event.preventDefault();
+    });
+  }
+
+  function bindBackControl(shell) {
+    const control = shell.querySelector('[data-back-control]');
+    if (control && !control.dataset.shellBound) {
+      control.dataset.shellBound = 'true';
+      control.addEventListener('click', goBack);
+    }
+  }
+
+  function normalizeShell(shell) {
+    const header = shell.querySelector('.app-header');
+    const scroll = shell.querySelector('.app-scroll');
+    const footer = shell.querySelector('.app-footer');
+    if (!header || !scroll || !footer) return;
+    bindShellRuntime(shell);
+
+    shell.querySelectorAll('header > a:first-child, a.back').forEach((node) => {
+      if (node.textContent.trim() === '‹') node.remove();
+    });
+
+    for (const node of Array.from(scroll.children)) {
+      if (node.matches?.('.status,.topbar,header')) header.appendChild(node);
+      else if (node.matches?.('.tabbar,.footer-bar,.bottombar,footer.footer')) footer.appendChild(node);
+    }
+
+    bindBackControl(shell);
+    bindSupportFallbacks();
+  }
+
+  function init() {
+    if (!document?.body || !isMobileManifestPage()) return;
+
+    const existingShell = document.querySelector('[data-app-shell]');
+    if (existingShell) {
+      normalizeShell(existingShell);
+      ensureSupport(existingShell);
+      return;
+    }
+
+    const shell = document.createElement('div');
+    const header = document.createElement('div');
+    const scroll = document.createElement('main');
+    const footer = document.createElement('div');
+    shell.className = 'app-shell';
+    shell.setAttribute('data-app-shell', '');
+    header.className = 'app-header';
+    scroll.className = 'app-scroll';
+    footer.className = 'app-footer';
+
+    header.appendChild(backButton());
+    for (const node of Array.from(document.body.children)) {
+      if (node.matches?.('script')) continue;
+      if (node.matches?.('.status,.topbar,body > header')) header.appendChild(node);
+      else if (node.matches?.('.tabbar,.footer-bar,.bottombar,footer.footer')) footer.appendChild(node);
+      else scroll.appendChild(node);
+    }
+
+    shell.append(header, scroll, footer);
+    document.body.prepend(shell);
+    normalizeShell(shell);
+    ensureSupport(shell);
+  }
+
+  document.addEventListener('keydown', (event) => {
+    const dialog = document.querySelector('[data-support-dialog]');
+    if (event.key === 'Escape') {
+      closeSupport();
+      return;
+    }
+    if (event.key !== 'Tab' || !dialog || dialog.hidden) return;
+    const controls = Array.from(dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'))
+      .filter((node) => node.getClientRects().length > 0);
+    if (!controls.length) return;
+    const first = controls[0];
+    const last = controls.at(-1);
+    if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (!suppressNextClick) return;
+    const nearDragRelease = suppressClickPoint
+      && Math.hypot(event.clientX - suppressClickPoint.x, event.clientY - suppressClickPoint.y) <= 16;
+    suppressNextClick = false;
+    suppressClickPoint = null;
+    clearTimeout(suppressClickTimer);
+    if (!nearDragRelease) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+
+  window.AmplifonShell = { init, goBack, openSupport, dragState };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+})(window);

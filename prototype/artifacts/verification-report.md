@@ -3,11 +3,11 @@
 验证时间：2026-08-20
 验证范围：公开发布目录中的本地静态原型 `prototype/`。
 总验证命令：`node prototype/tests/run-all.mjs`
-总验证结果：退出码 0；Gate A-E 本地验证通过；Gate F GitHub Pages 尚未执行。
+总验证结果：退出码 0；Gate A-E 本地验证通过；Gate F GitHub Pages 于 2026-08-20 19:20 CST 在线验证通过。
 
 浏览器验证使用通过 `CHROME_BIN`、PATH 或运行时平台发现的 system Chrome/Chromium。浏览器验证需要允许自动化脚本启动浏览器，用于检查桌面手机框、拖动、移动视口、响应式几何和业务点击链；该权限仅用于本地原型验证。
 
-## Gate A-E 结果表
+## Gate A-F 结果表
 
 | Gate | 覆盖范围 | 命令 | 退出码 | 关键计数 | 失败数 | 证据 |
 | --- | --- | --- | ---: | --- | ---: | --- |
@@ -16,6 +16,7 @@
 | Gate C PC 拖动与移动触摸 | 桌面 390 x 844 手机框、鼠标拖动、键盘/滚轮、移动原生模式、客服焦点与 manifest 类型门禁 | `node prototype/tests/validate-shell-runtime.mjs` | 0 | 桌面手机框 390 x 844；移动 390/430 原生模式；客服焦点闭环；仅 mobile manifest 启用舞台 | 0 | [validation-output.txt](validation-output.txt) |
 | Gate D 业务点击链 | 首页、我的、转介绍、门店、商城与运行时 mock 链 | `node prototype/tests/validate-click-chains.mjs`; `node prototype/tests/validate-business-runtime.mjs` | 0 / 0 | 13 条必需点击边；会员/转介绍/商城/门店 runtime 链 | 0 | [validation-output.txt](validation-output.txt) |
 | Gate E 可读性与视觉 | 默认 computed typography、390/430 移动视口、1440 PC 后台、125% 字体、截图 | `node prototype/tests/validate-responsive.mjs` | 0 | 核心正文/模块标题 >=14px；紧凑/订单/Tab >=12px；必需文案低于 12px 为 0；16 张截图 | 0 | [screenshots/](screenshots/) |
+| Gate F GitHub Pages | 公开入口、移动主链、转介绍、门店、商城、总部/门店 PC 视角及发布文件一致性 | 线上 HTTP、浏览器点击与 SHA-256 对比 | 0 | 7 个核心 URL HTTP 200；5 个核心线上文件与提交 `7526f45` 哈希一致；线上提醒与 PC 双视角通过 | 0 | [公开入口](https://liumengyuanthu-source.github.io/amplifon/) |
 
 ## 原始命令摘要
 
@@ -29,7 +30,7 @@
 - `validate-click-chains.mjs`：PASS click-chain graph，13 required edges；PASS QR fallback contract for code.html and r2.html；退出码 0。
 - `validate-shell-runtime.mjs`：PASS desktop frame 390x844；PASS pointer drag/click suppression/keyboard/wheel；PASS support dialog focus trap/invoker restore；PASS manifest kind gating；PASS mobile 390/430 native mode；退出码 0。
 - `validate-responsive.mjs`：PASS default computed typography floors（core/module >=14px，compact/order/Tab >=12px，essential under-12 audit 0）；PASS 19 mobile pages at 390x844, 430x932, and desktop stage；PASS 10 PC pages at 1440x900；PASS default and 125% geometry；截图 16 张；退出码 0。
-- `validate-business-runtime.mjs`：PASS home -> me and R1 -> R2 share sheet；PASS R1 -> R3 -> R4 with 王阿姨 and points/reward mock copy；PASS stores -> detail and mall -> product -> confirm -> address -> redemption result；PASS customer-service fallback remains demo-only；退出码 0。
+- `validate-business-runtime.mjs`：PASS home -> me and R1 -> R2 share sheet；PASS R1 -> R3 -> R4 with 王阿姨、points/reward 与 reminder demo feedback；PASS stores -> detail and mall -> product -> confirm -> address -> redemption result，并断言余额 `1,260 -> 60`；PASS customer-service fallback remains demo-only；退出码 0。
 
 ## 截图证据
 
@@ -71,4 +72,12 @@
 
 ## Gate F 状态
 
-Gate F GitHub Pages 发布尚未执行，因此不标记为 PASS。需要公开 URL 可访问，并在线完成首页、我的、转介绍、门店、商城和 dashboard smoke test 后，才可关闭 Gate F。
+**PASS（2026-08-20 19:20 CST）**
+
+- 根入口、版本目录、首页、我的、转介绍、门店和 PC 驾驶舱共 7 个核心 URL 均返回 HTTP 200。
+- 浏览器在线完成：首页底栏 -> 我的 -> 返回、会员码 -> 返回、移动内容滚动与固定 Header/Footer、R1 -> R2 分享面板、R1 -> R3 -> R4、提醒好友反馈、门店列表 -> 门店详情、商城 -> 商品 -> 地址 -> 兑换结果、PC 总部 -> 门店视角切换。
+- 提醒好友按钮在线显示 `已记录提醒（演示）`，并明确不会发送真实消息。
+- `home.html`、`r4.html`、`mall-confirm.html`、`referral-demo.js`、`dashboard.html` 五个线上文件 SHA-256 与本地提交 `7526f45` 完全一致；其中商城余额逻辑已由本地浏览器回归测试断言为 `1,260 -> 60`。
+- 在线入口：[Amplifon Phase 1](https://liumengyuanthu-source.github.io/amplifon/)
+
+Gate F 只证明公开静态原型发布和演示链可用，不代表 CRM/SCRM/YS/微信、真实积分交易、组织权限、SIT、UAT 或 Pilot 已完成。

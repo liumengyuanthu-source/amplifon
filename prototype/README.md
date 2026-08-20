@@ -5,6 +5,9 @@
 
 ## 演示入口
 
+- 线上总入口：[GitHub Pages](https://liumengyuanthu-source.github.io/amplifon/)
+- 线上手机首页：[0820 精修版移动端](https://liumengyuanthu-source.github.io/amplifon/prototype/screens/home.html)
+- 线上 PC 驾驶舱：[0820 精修版 PC](https://liumengyuanthu-source.github.io/amplifon/prototype/screens/dashboard.html)
 - 总入口：[index.html](index.html)
 - 会员小程序首页：[screens/home.html](screens/home.html)
 - 总部运营驾驶舱：[screens/dashboard.html](screens/dashboard.html)
@@ -62,14 +65,14 @@
 - 错误码：原型 mock 已覆盖，生产联调未执行。
 - 数据权限：原型 mock 已覆盖，生产联调未执行。
 
-电话、地图、微信分享、支付和后端接口均为演示交互或 mock 状态，不会对第三方发起真实调用。GitHub Pages 发布 Gate F 尚未执行，公开链接通过后才可标记为线上通过。
+电话、地图、微信分享、支付和后端接口均为演示交互或 mock 状态，不会对第三方发起真实调用。GitHub Pages Gate F 已于 2026-08-20 在线通过；该结论只覆盖公开静态原型，不代表生产集成完成。
 
 ## 验证材料
 
 最新本地浏览器验证已覆盖默认 computed typography：核心正文与模块标题不小于 14px，紧凑/订单/Tab 标签不小于 12px，必需文案低于 12px 的审计结果为 0；默认与 125% 字体截图均已刷新。
 
 - 原始验证输出：[artifacts/validation-output.txt](artifacts/validation-output.txt)
-- Gate A-E 验证报告：[artifacts/verification-report.md](artifacts/verification-report.md)
+- Gate A-F 验证报告：[artifacts/verification-report.md](artifacts/verification-report.md)
 - 设计规格公开副本：[docs/design-spec.md](docs/design-spec.md)
 - 实施计划公开副本：[docs/implementation-plan.md](docs/implementation-plan.md)
 - 截图目录：[artifacts/screenshots/](artifacts/screenshots/)

@@ -6,7 +6,7 @@
 - `outputs/amplifon-phase1-clickable-v1/`：Phase 1 BRD、29 页面/视图 Clickable HTML、34 个 API operation、22 个概念实体、Test Cases、IT 清单、Before/After 对照和验证报告。
 - `prototype/`：2026-08-20 整合精修版，包含移动端、PC 运营后台、共享运行时、测试、文档与验证截图。
 
-在线入口发布后为：`https://liumengyuanthu-source.github.io/amplifon/`
+在线入口（Gate F 已通过）：`https://liumengyuanthu-source.github.io/amplifon/`
 
 手机直接体验：`https://liumengyuanthu-source.github.io/amplifon/outputs/amplifon-phase1-clickable-v1/app/pages/home.html`
 

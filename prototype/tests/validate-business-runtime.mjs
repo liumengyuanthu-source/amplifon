@@ -52,6 +52,12 @@ try {
   check(/积分|奖励进度/.test(r3Text), 'R3 should show points or reward-progress mock copy');
   await cdp.clickAndWaitForFile('[data-nav="r4.html"]', 'r4.html');
   check(/积分|到账|奖励/.test(await bodyText(cdp)), 'R4 should show mock reward progress/results');
+  await cdp.click('[data-remind-friend]');
+  await cdp.waitFor(
+    "document.querySelector('[data-remind-friend]')?.dataset.demoReminded === 'true'",
+    'R4 reminder demo feedback',
+  );
+  check((await bodyText(cdp)).includes('已记录提醒（演示）'), 'R4 reminder should show explicit demo feedback');
 
   await cdp.navigate('stores.html', MOBILE_390);
   await cdp.clickAndWaitForFile('a[href^="store-detail.html"]', 'store-detail.html');
@@ -66,6 +72,14 @@ try {
   await cdp.click('[data-confirm]');
   await cdp.waitFor("document.querySelector('[data-result]')?.classList.contains('on')", 'redemption result');
   check((await bodyText(cdp)).includes('兑换申请已记录（演示）'), 'mall redemption should render recorded demo result');
+  const redemptionBalance = await cdp.evaluate(`({
+    before: document.querySelector('[data-before]')?.textContent.trim(),
+    after: document.querySelector('[data-after]')?.textContent.trim(),
+  })`);
+  check(
+    redemptionBalance.before === '1,260' && redemptionBalance.after === '60',
+    `mall redemption should preserve the before/after balance (got ${JSON.stringify(redemptionBalance)})`,
+  );
 
   await cdp.navigate('me.html', MOBILE_390);
   await cdp.click('[data-personal-module="appointments"]');
@@ -82,6 +96,6 @@ try {
 
 assert.equal(failures.length, 0, `Business runtime violations (${failures.length}):\n${failures.map((item) => `- ${item}`).join('\n')}`);
 console.log('PASS runtime home -> me and R1 -> R2 share sheet');
-console.log('PASS runtime R1 -> R3 -> R4 with 王阿姨 and points/reward mock copy');
+console.log('PASS runtime R1 -> R3 -> R4 with 王阿姨, points/reward, and reminder demo feedback');
 console.log('PASS runtime stores -> detail and mall -> product -> confirm -> address -> redemption result');
 console.log('PASS runtime customer-service fallback remains demo-only (no tel:/backend integration)');

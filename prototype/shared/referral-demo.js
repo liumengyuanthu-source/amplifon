@@ -53,6 +53,14 @@
   }
 
   document.addEventListener('click', (event) => {
+    const remindTrigger = event.target.closest('[data-remind-friend]');
+    if (remindTrigger) {
+      event.preventDefault();
+      remindTrigger.dataset.demoReminded = 'true';
+      remindTrigger.textContent = '已记录提醒（演示）';
+      global.AmplifonToast?.('演示环境：已记录提醒意图，不会发送真实消息');
+      return;
+    }
     if (event.target.closest('[data-action="share"]') && document.querySelector('[data-referral-poster]')) {
       event.preventDefault();
       openShareSheet();

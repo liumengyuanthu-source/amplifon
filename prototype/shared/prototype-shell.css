@@ -25,7 +25,7 @@ html[data-shell-ready="true"] body.has-tabbar{padding-bottom:0!important}
 .app-footer .tabbar :is(.tab,.tabcode){flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:var(--figma-control-min);min-height:var(--figma-control-min)}
 .app-footer .tabbar button{border:0;background:transparent;font:inherit}
 body.is-desktop-stage .app-footer :is(.tabbar,.footer-bar,.bottombar,footer.footer){position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important}
-.support-fab{position:relative;justify-self:end;right:auto;bottom:auto;z-index:80;min-width:52px;min-height:52px;margin:6px 18px;border:0;border-radius:999px;background:#25161a;color:#fff;font-size:15px;font-weight:900;box-shadow:0 8px 18px rgba(37,22,26,.18)}
+.support-fab{position:relative;justify-self:end;right:auto;bottom:auto;z-index:80;min-width:calc(var(--figma-control-min) + 8px);min-height:calc(var(--figma-control-min) + 8px);margin:6px 18px;border:0;border-radius:999px;background:#25161a;color:#fff;font-size:15px;font-weight:900;box-shadow:0 8px 18px rgba(37,22,26,.18)}
 body.is-desktop-stage .support-fab{right:auto;bottom:auto}
 .support-dialog[hidden]{display:none}
 .support-dialog{position:fixed;inset:0;z-index:120;display:grid;align-items:end;background:rgba(37,22,26,.38);padding:20px}

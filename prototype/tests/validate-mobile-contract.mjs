@@ -81,6 +81,7 @@ assert.ok(existsSync(shellJsPath), 'shared/prototype-shell.js should exist');
 const shellCss = readFileSync(shellCssPath, 'utf8');
 const shellJs = readFileSync(shellJsPath, 'utf8');
 const mobileFixCss = readFileSync(join(root, 'shared', 'mobile-fix.css'), 'utf8');
+const figmaCss = readFileSync(join(root, 'shared', 'figma-section1.css'), 'utf8');
 
 assert.match(shellCss, /\.app-shell\s*\{[^}]*height:\s*100dvh/s, 'shell should own the viewport height');
 assert.match(shellCss, /--figma-page-pad/, 'shell should consume the Figma page padding token');
@@ -100,8 +101,9 @@ assert.match(shellJs, /data-support-fallback/, 'shell should consume fallback-on
 assert.match(shellJs, /data-support-action="phone"/, 'support dialog should include a phone demo action');
 assert.match(shellJs, /data-support-action="stores"/, 'support dialog should include a store finder action');
 assert.doesNotMatch(shellJs, /tel:/i, 'support shell must not use tel: in the demo');
-assert.match(shellCss, /\.support-fab\s*\{[^}]*min-width:\s*(?:4[4-9]|[5-9]\d)px/s, 'support button should be at least 44px wide');
-assert.match(shellCss, /\.support-fab\s*\{[^}]*min-height:\s*(?:4[4-9]|[5-9]\d)px/s, 'support button should be at least 44px tall');
+assert.match(figmaCss, /--figma-control-min:\s*44px/, 'Figma control token should define the 44px minimum');
+assert.match(shellCss, /\.support-fab\s*\{[^}]*min-width:\s*calc\(var\(--figma-control-min\)\s*\+\s*8px\)/s, 'support button width should derive its 52px minimum from the Figma control token');
+assert.match(shellCss, /\.support-fab\s*\{[^}]*min-height:\s*calc\(var\(--figma-control-min\)\s*\+\s*8px\)/s, 'support button height should derive its 52px minimum from the Figma control token');
 assert.match(shellCss, /\.support-dialog__action\s*\{[^}]*min-height:\s*(?:4[4-9]|[5-9]\d)px/s, 'support dialog actions should be at least 44px tall');
 assert.doesNotMatch(mobileFixCss, /\.tabbar\s*\{[^}]*position:\s*fixed\s*!important/s, 'mobile fix should not compete with grid-owned tabbar placement');
 

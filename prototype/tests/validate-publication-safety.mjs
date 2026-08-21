@@ -66,7 +66,13 @@ for (const validator of [
 }
 
 const report = readFileSync(path.join(root, 'artifacts', 'verification-report.md'), 'utf8');
+const readme = readFileSync(path.join(root, 'README.md'), 'utf8');
 check(report.includes('node prototype/tests/run-all.mjs'), 'verification report must name the publication run-all command');
+check(readme.includes('Figma Section 1'), 'README must identify the Figma Section 1 delivery version');
+check(readme.includes('上善若水'), 'README must document the deterministic guest fixture');
+check(readme.includes('首页不展示预约信息'), 'README must state the no-appointment home boundary');
+check(report.includes('Gate G'), 'verification report must include the Gate G publication/device status');
+check(report.includes('接口联调后验收'), 'verification report must distinguish integration-required acceptance');
 
 assert.equal(failures.length, 0, `Publication safety violations (${failures.length}):\n${failures.map((failure) => `- ${failure}`).join('\n')}`);
 console.log('PASS publication paths, commands, and browser discovery contain no local absolute literals');

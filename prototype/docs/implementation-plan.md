@@ -1,11 +1,11 @@
-# Amplifon Phase 1 Kimi 0820 移动体验整合实施计划
+# Amplifon Phase 1 Figma Section 1 实施与交付计划
 
-日期：2026-08-20
-状态：客户交付公开副本
+版本：`figma-section1-v2026.08.21`
+状态：本地交付已验证；接口联调与 Gate G 真机/发布验收待完成
 
 ## 目标
 
-以 Kimi 0820 为视觉和内容底版，交付可在手机和 PC 浏览器演示的 Phase 1 整合原型，并为后续 GitHub Pages 发布准备公开交付材料。
+以 Figma Section 1 为视觉事实源，交付可在手机和 PC 浏览器演示的 Phase 1 整合原型，并为后续 GitHub Pages 发布准备公开交付材料。
 
 ## 架构
 
@@ -17,7 +17,7 @@
 
 - 公开发布目录固定为 `prototype/`。
 - 移动页面固定为 19 个，PC 页面固定为 10 个；本次不新增业务页面。
-- 移动演示框桌面尺寸为 390 x 844；移动视口验证尺寸为 390 x 844 和 430 x 932；PC 后台验证尺寸为 1440 x 900。
+- Figma 移动设计基准为 375px；桌面移动演示框为 390 x 844；已验证 375 x 812、390 x 844、430 x 932、125% 字体及 1440 x 900 PC 后台。
 - 所有移动页面必须提供可见、语义化且点击区域至少 44 x 44px 的返回按钮。
 - 核心正文不小于 14px；必要紧凑标签不小于 12px；125% 字体缩放不得遮挡关键操作。
 - Phase 1 不实现真实后端、真实电话、真实地图、真实微信分享、真实支付、门店预约、家庭协同或 PC 后台生产化。
@@ -56,6 +56,14 @@ prototype/
 │   └── implementation-plan.md
 └── README.md
 ```
+
+## 当前交付状态（Figma Section 1）
+
+- 公开入口为 `prototype/index.html`：可直接进入常规首页、GUEST（上善若水）、MEMBER（王阿姨）、INVITEE、HQ 与门店 PC 驾驶舱。
+- 19 个移动页、10 个 PC 页、完整 19 条移动 click chain、五份 handoff 文档和 73 张正式 Figma Section 1 截图均由本地验证器覆盖。
+- 首页不展示预约信息；预约、家庭协同与定期推送不进入本期演示。真实电话、地图、支付、分享与后端接口同样不在本地原型范围。
+- 本地预览使用 `python3 -m http.server 8020 --directory prototype --bind 127.0.0.1`；发布前必须重跑 `node prototype/tests/run-all.mjs`。
+- 本地 Gate 通过后，CRM/SCRM/YS/微信、积分、权限、安全、SIT、UAT、Pilot 和 iOS/Android 真机仍须接口联调后验收。
 
 ## 里程碑 1：建立正式基线与页面清单
 

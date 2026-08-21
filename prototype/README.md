@@ -1,20 +1,30 @@
-# Amplifon Phase 1 Integrated Prototype
+# Amplifon Phase 1 · Figma Section 1 Integrated Prototype
 
-交付日期：2026-08-20
-交付范围：Phase 1 静态交互原型，包含 19 个会员小程序页面、10 个总部/门店 PC 运营页面、本地 mock runtime、验证脚本与截图证据。
+版本：`figma-section1-v2026.08.21`
+交付范围：19 个会员小程序页面、10 个总部/门店 PC 运营页面、本地 mock runtime、五份 Phase 1 handoff 文档、73 张 Figma Section 1 验收截图与可重跑验证 transcript。
+
+## 本地预览（无需安装项目依赖）
+
+从仓库根目录执行：
+
+```sh
+python3 -m http.server 8020 --directory prototype --bind 127.0.0.1
+```
+
+浏览器打开 `http://127.0.0.1:8020/`。该命令只使用系统自带 Python，不依赖 npm、CDN 或生产 API；端口固定为 `8020`。停止服务请在同一终端按 `Ctrl+C`。
 
 ## 演示入口
 
-- 线上总入口：[GitHub Pages](https://liumengyuanthu-source.github.io/amplifon/)
-- 线上手机首页：[0820 精修版移动端](https://liumengyuanthu-source.github.io/amplifon/prototype/screens/home.html)
-- 线上 PC 驾驶舱：[0820 精修版 PC](https://liumengyuanthu-source.github.io/amplifon/prototype/screens/dashboard.html)
-- 总入口：[index.html](index.html)
-- 会员小程序首页：[screens/home.html](screens/home.html)
-- 总部运营驾驶舱：[screens/dashboard.html](screens/dashboard.html)
-- 门店工作台：[screens/store-workbench.html](screens/store-workbench.html)
+- [本地交付目录](index.html)（移动入口在前，PC 入口在后）
+- [移动端常规首页](screens/home.html)
+- [首次进入 · 上善若水](screens/home.html?identity=guest)（GUEST fixture）
+- [已绑定会员 · 王阿姨](screens/home.html?identity=member)（MEMBER fixture）
+- [受邀新客](screens/home.html?identity=invitee)（INVITEE fixture）
+- [PC 总部驾驶舱](screens/dashboard.html)
+- [PC 门店驾驶舱](screens/dashboard_store.html)
+- [门店工作台](screens/store-workbench.html)
 
-在 PC 浏览器访问移动页面时，页面会显示为居中的 390 x 844 手机演示框。可以用鼠标按住中部内容上下拖动，也可以使用滚轮、触控板和键盘滚动；顶部 Header 和底部导航保持固定。
-在手机浏览器访问时，不显示外层手机框，使用系统原生手指滚动。
+在 PC 浏览器访问移动页面时，页面显示为居中的 390 x 844 手机演示框。可以用鼠标按住中部内容上下拖动，也可以使用滚轮、触控板和键盘滚动；顶部 Header 和底部导航保持固定。在手机浏览器访问时，不显示外层手机框，使用系统原生手指滚动。
 
 ## 四条推荐演示路线
 
@@ -22,57 +32,49 @@
 
 入口：[首页](screens/home.html)
 
-推荐顺序：首页 -> [服务](screens/service.html) -> [寻找门店](screens/stores.html) -> [门店详情](screens/store-detail.html) -> [会员码](screens/code.html) -> [我的](screens/me.html) -> [我的产品](screens/products.html) -> [产品详情](screens/product-detail.html)。
-
-可展示内容：会员身份、服务入口、门店信息、会员码本地演示二维码、个人中心和产品权益。
+推荐顺序：首页 → [服务](screens/service.html) → [寻找门店](screens/stores.html) → [门店详情](screens/store-detail.html) → [会员码](screens/code.html) → [我的](screens/me.html) → [我的产品](screens/products.html) → [产品详情](screens/product-detail.html)。
 
 ### 2. 转介绍链
 
 入口：[复聪大使 R1](screens/r1.html)
 
-推荐顺序：[R1 活动首页](screens/r1.html) -> [R2 邀请海报](screens/r2.html) -> [R3 好友进度](screens/r3.html) -> [R4 奖励记录](screens/r4.html)。
-
-可展示内容：邀请海报、分享演示层、王阿姨进度 mock、积分与奖励 mock 文案。微信真实分享回调尚未生产联调。
+推荐顺序：[R1 活动首页](screens/r1.html) → [R2 邀请海报](screens/r2.html) → [R3 好友进度](screens/r3.html) → [R4 奖励记录](screens/r4.html)。
 
 ### 3. 积分商城链
 
 入口：[积分商城](screens/mall.html)
 
-推荐顺序：[商城首页](screens/mall.html) -> [商品详情](screens/mall-product.html) -> [兑换确认](screens/mall-confirm.html) -> [收货地址](screens/mall-address.html)。
-
-可展示内容：积分商品、兑换确认、地址填写和兑换结果 mock。真实库存、积分交易、支付或履约接口尚未生产联调。
+推荐顺序：[商城首页](screens/mall.html) → [商品详情](screens/mall-product.html) → [兑换确认](screens/mall-confirm.html) → [收货地址](screens/mall-address.html)。本地演示可验证余额 `1,260 → 60`；库存、积分交易、支付与履约仍需接口联调。
 
 ### 4. 总部/门店 PC 链
 
 入口：[总部运营驾驶舱](screens/dashboard.html)
 
-推荐顺序：[总部驾驶舱](screens/dashboard.html) -> [门店驾驶舱](screens/dashboard_store.html) -> [复聪大使管理](screens/ambassadors.html) -> [奖励对账](screens/rewards.html) -> [异常处理](screens/exceptions.html) -> [门店工作台](screens/store-workbench.html)。
+推荐顺序：[总部驾驶舱](screens/dashboard.html) → [门店驾驶舱](screens/dashboard_store.html) → [复聪大使管理](screens/ambassadors.html) → [奖励对账](screens/rewards.html) → [异常处理](screens/exceptions.html) → [门店工作台](screens/store-workbench.html)。PC 页面保持 1440px 桌面布局，不套手机框。
 
-可展示内容：总部视角、门店视角、会员/大使/奖励/异常/报表类运营页面。PC 页面保持 1440px 桌面布局，不套手机框。
+## 设备与运行说明
+
+移动设计基准为 375px；已在 375 x 812、390 x 844、430 x 932 及 125% 字体缩放下验证。iOS / Android 真机记录属于 Gate G，尚待接口发布后的实机验收，不能用本地浏览器 PASS 替代。
 
 ## Phase 1 边界
 
-当前交付是客户可演示的静态原型，不是生产系统。以下项目均明确为生产联调待办：
+- 首页不展示预约信息；预约、改约与预约同步均不在本期。
+- 家庭协同、真实支付、真实分享、真实电话、真实地图、自动规则引擎与定期推送均不在本期。
+- 鉴权、会员/产品字段、门店详情、积分交易、转介绍回传、奖励发放、埋点、微信分享回调、错误码与数据权限均为本地 mock；均须接口联调后验收。
 
-- 鉴权：原型 mock 已覆盖，生产联调未执行。
-- 会员/产品字段：原型 mock 已覆盖，生产联调未执行。
-- 门店详情：原型 mock 已覆盖，生产联调未执行。
-- 积分交易：原型 mock 已覆盖，生产联调未执行。
-- 转介绍状态回传：原型 mock 已覆盖，生产联调未执行。
-- 奖励发放：原型 mock 已覆盖，生产联调未执行。
-- 埋点上报：原型 mock 已覆盖，生产联调未执行。
-- 微信分享回调：原型 mock 已覆盖，生产联调未执行。
-- 错误码：原型 mock 已覆盖，生产联调未执行。
-- 数据权限：原型 mock 已覆盖，生产联调未执行。
-
-电话、地图、微信分享、支付和后端接口均为演示交互或 mock 状态，不会对第三方发起真实调用。GitHub Pages Gate F 已于 2026-08-20 在线通过；该结论只覆盖公开静态原型，不代表生产集成完成。
+电话、地图、微信分享、支付和后端接口均为演示交互或 mock 状态，不会对第三方发起真实调用。本地 Gate 通过不表示 CRM/SCRM/YS/微信、组织权限、SIT、UAT 或 Pilot 已完成。
 
 ## 验证材料
 
-最新本地浏览器验证已覆盖默认 computed typography：核心正文与模块标题不小于 14px，紧凑/订单/Tab 标签不小于 12px，必需文案低于 12px 的审计结果为 0；默认与 125% 字体截图均已刷新。
+最新本地浏览器验证覆盖正文/模块字号、移动三档视口、125% 字体、商城 `1,260 → 60`、四种转介绍分享、HQ 逐级下钻与门店授权范围。完整命令、每个 validator 的状态、截图口径和 Gate G 待办见验证报告。
 
-- 原始验证输出：[artifacts/validation-output.txt](artifacts/validation-output.txt)
-- Gate A-F 验证报告：[artifacts/verification-report.md](artifacts/verification-report.md)
-- 设计规格公开副本：[docs/design-spec.md](docs/design-spec.md)
-- 实施计划公开副本：[docs/implementation-plan.md](docs/implementation-plan.md)
-- 截图目录：[artifacts/screenshots/](artifacts/screenshots/)
+- [验证 transcript](artifacts/validation-output.txt)
+- [当前验证报告](artifacts/verification-report.md)
+- [Figma Section 1 设计规格](docs/figma-section1-integration-design.md)
+- [当前实施计划](docs/implementation-plan.md)
+- [BRD Phase 1](docs/brd-phase1.md)
+- [前后端契约](docs/frontend-backend-contract.md)
+- [字段映射](docs/field-mapping.md)
+- [测试用例](docs/test-cases.md)
+- [Figma 追溯矩阵](docs/figma-traceability.md)
+- [73 张正式截图目录](artifacts/screenshots/)

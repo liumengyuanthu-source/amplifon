@@ -38,11 +38,39 @@ async function beginStoreIntentCapture(cdp) {
   await cdp.evaluate(`(() => {
     const original = window.AmplifonMockApi.request;
     window.__storeIntents = [];
+    window.__newContextRequests = [];
+    const captureNewContext = (primitive, target, contextName) => {
+      window.__newContextRequests.push({
+        primitive,
+        target: target == null ? '' : String(target),
+        contextName: contextName == null ? '' : String(contextName),
+      });
+    };
+    window.open = function (target, contextName) {
+      captureNewContext('window.open', target, contextName);
+      return null;
+    };
+    const originalAnchorClick = window.HTMLAnchorElement.prototype.click;
+    window.HTMLAnchorElement.prototype.click = function () {
+      const contextName = (this.getAttribute('target') || '').toLowerCase();
+      if (contextName && !['_self', '_top', '_parent'].includes(contextName)) {
+        captureNewContext('anchor.click', this.getAttribute('href') || this.href, contextName);
+        return;
+      }
+      return originalAnchorClick.call(this);
+    };
     window.AmplifonMockApi.request = function (name, payload, options) {
       if (name === 'store.intent') window.__storeIntents.push({ name, payload });
       return original.call(this, name, payload, Object.assign({}, options, { delay: 0 }));
     };
   })()`);
+}
+
+async function checkNoNewContextRequests(cdp, pageName) {
+  const requests = await cdp.evaluate('window.__newContextRequests');
+  const externalTargets = requests.filter((request) => /^(?:https?:|tel:|geo:)/i.test(request.target));
+  check(requests.length === 0, `${pageName} store actions should make zero new-context calls (got ${JSON.stringify(requests)})`);
+  check(externalTargets.length === 0, `${pageName} store actions should request zero external targets (got ${JSON.stringify(externalTargets)})`);
 }
 
 async function exerciseStoreActions(cdp, rootSelector, storeId, pageName) {
@@ -139,6 +167,7 @@ try {
   check(sortedStoreIds[0] === 'STORE-JA-002', `distance sorting should alter the display to far-first (got ${JSON.stringify(sortedStoreIds)})`);
   await beginStoreIntentCapture(cdp);
   await exerciseStoreActions(cdp, '[data-store-card][data-store-id="STORE-XH-001"]', 'STORE-XH-001', 'stores.html');
+  await checkNoNewContextRequests(cdp, 'stores.html');
   await checkLocalIntegrationSurface(cdp, 'stores.html');
   await cdp.clickAndWaitForFile('a[href="store-detail.html?store=STORE-XH-001"]', 'store-detail.html');
   check((await bodyText(cdp)).includes('演示：徐汇门店'), 'stores -> detail should preserve selected store mock context');
@@ -149,6 +178,7 @@ try {
   check(appointmentControls.length === 0, `store detail should expose no appointment create/confirm/sync control (got ${JSON.stringify(appointmentControls)})`);
   await beginStoreIntentCapture(cdp);
   await exerciseStoreActions(cdp, '[data-store-detail]', 'STORE-XH-001', 'store-detail.html');
+  await checkNoNewContextRequests(cdp, 'store-detail.html');
   await checkLocalIntegrationSurface(cdp, 'store-detail.html');
 
   await cdp.navigate('mall.html', MOBILE_390);
@@ -252,3 +282,4 @@ console.log('PASS runtime customer-service fallback remains demo-only (no tel:/b
 console.log('PASS runtime stable service, QR, tier, and balance selectors');
 console.log('PASS runtime member can use private products, points, and order entries');
 console.log('PASS runtime hearing completion analytics, store.intent actions, and maintenance -> store journey');
+console.log('PASS runtime store actions make zero new-context calls and request zero external targets');

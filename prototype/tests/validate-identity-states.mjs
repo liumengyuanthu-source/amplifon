@@ -1,0 +1,146 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function createContext() {
+  const storage = new Map();
+  const listeners = new Map();
+  const body = { dataset: { screenId: 'MP-HOME-01' } };
+  const document = {
+    body,
+    readyState: 'complete',
+    querySelectorAll: () => [],
+    addEventListener: () => {},
+  };
+  const context = {
+    console,
+    document,
+    localStorage: {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, String(value)),
+    },
+    CustomEvent: function CustomEvent(type, options) { this.type = type; this.detail = options?.detail; },
+    addEventListener: (type, handler) => listeners.set(type, handler),
+    dispatchEvent: (event) => listeners.get(event.type)?.(event),
+    setTimeout,
+    clearTimeout,
+  };
+  context.window = context;
+  context.globalThis = context;
+  return { context: vm.createContext(context), storage };
+}
+
+function load(context, relativePath) {
+  vm.runInContext(readFileSync(path.join(root, relativePath), 'utf8'), context, { filename: relativePath });
+}
+
+function plain(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+const migrationHarness = createContext();
+migrationHarness.storage.set('amplifon-demo-state-v1', JSON.stringify({
+  points: { availableBalance: 60, transactions: [{ type: 'redeem', points: -1200 }] },
+  mall: { orders: [{ orderId: 'DEMO-LEGACY-01' }] },
+  referral: { stages: [{ stage: 'TESTED' }] }
+}));
+load(migrationHarness.context, 'shared/demo-store.js');
+const migrated = migrationHarness.context.AmplifonDemoStore.getState();
+assert.equal(migrated.points.availableBalance, 1260, 'v1 migration preserves the fresh demo balance');
+assert.deepEqual(plain(migrated.points.transactions), [{ type: 'redeem', points: -1200 }]);
+assert.deepEqual(plain(migrated.mall.orders), [{ orderId: 'DEMO-LEGACY-01' }]);
+assert.deepEqual(plain(migrated.referral.stages), [{ stage: 'TESTED' }]);
+
+const { context, storage } = createContext();
+load(context, 'shared/contracts.js');
+load(context, 'shared/demo-store.js');
+for (const source of ['shared/figma-state.js', 'shared/analytics-demo.js']) {
+  if (existsSync(path.join(root, source))) load(context, source);
+}
+load(context, 'shared/mock-api.js');
+
+const contracts = context.AmplifonContracts;
+const store = context.AmplifonDemoStore;
+const guest = store.getState();
+
+assert.deepEqual(Array.from(contracts.identityModes || []), ['GUEST', 'MEMBER', 'INVITEE']);
+assert.deepEqual(Array.from(contracts.bindingStatuses || []), ['UNBOUND', 'PENDING_VERIFICATION', 'BOUND']);
+assert.deepEqual(Array.from(contracts.referralStages || []), ['CREATED', 'SHARED', 'VIEWED', 'AUTHORIZED', 'BOUND', 'ARRIVED', 'TESTED', 'PURCHASED']);
+assert.equal(guest.schemaVersion, 2);
+assert.equal(guest.identity.wechatNickname, '上善若水');
+assert.equal(guest.identity.crmCustomerName, null);
+assert.equal(guest.identity.displaySalutation, '上善若水');
+assert.equal(guest.identity.bindingStatus, 'UNBOUND');
+assert.equal(guest.identity.referralInviterId, null);
+assert.equal(guest.member.memberId, null);
+assert.equal(guest.mall.selectedSku, 'SKU-DRYBOX-001');
+assert.equal(guest.mall.addressId, 'ADDR-DEMO-01');
+assert.equal(guest.referral.referralId, 'REF-DEMO-001');
+
+const member = store.setIdentity('MEMBER');
+assert.equal(member.identity.mode, 'MEMBER');
+assert.equal(member.identity.crmCustomerName, '王秀兰');
+assert.equal(member.identity.displaySalutation, '王阿姨');
+assert.equal(member.identity.bindingStatus, 'BOUND');
+assert.deepEqual(JSON.parse(JSON.stringify(store.getDisplayIdentity())), {
+  mode: 'MEMBER',
+  wechatNickname: '爱听戏的王阿姨',
+  crmCustomerName: '王秀兰',
+  displaySalutation: '王阿姨',
+  bindingStatus: 'BOUND',
+  referralInviterId: null,
+  tierLabel: '金卡会员',
+});
+
+store.setIdentity('INVITEE');
+const verified = store.verifyMember();
+assert.equal(verified.identity.mode, 'MEMBER');
+assert.equal(verified.identity.referralInviterId, 'MEM-WANG-001');
+assert.equal(verified.member.memberId, 'MEM-WANG-001');
+
+let networkCalls = 0;
+context.fetch = () => { networkCalls += 1; throw new Error('network not allowed'); };
+context.XMLHttpRequest = function XMLHttpRequest() { networkCalls += 1; };
+context.navigator = { sendBeacon: () => { networkCalls += 1; return true; } };
+context.WebSocket = function WebSocket() { networkCalls += 1; };
+const event = context.AmplifonAnalytics.track('home_view', { entry: 'fixture' });
+assert.equal(event.eventName, 'home_view');
+assert.equal(event.screenId, 'MP-HOME-01');
+assert.equal(event.memberId, 'MEM-WANG-001');
+assert.equal(event.referralId, 'REF-DEMO-001');
+assert.equal(event.entry, 'fixture');
+assert.equal(context.AmplifonAnalytics.getEvents().length, 1);
+assert.equal(networkCalls, 0, 'analytics must remain local-only');
+
+assert.deepEqual(plain(await context.AmplifonMockApi.request('identity.verify', { phoneLast4: '8826' }, { delay: 0 })), {
+  ok: true,
+  memberId: 'MEM-WANG-001',
+});
+assert.deepEqual(plain(await context.AmplifonMockApi.request('identity.verify', { phoneLast4: '0000' }, { delay: 0 })), {
+  ok: false,
+  error: { code: 'MEMBER_NOT_FOUND', message: '未找到会员，请联系门店' },
+});
+assert.deepEqual(plain(await context.AmplifonMockApi.request('store.intent', { storeId: 'STORE-XUHUI-001' }, { delay: 0 })), {
+  ok: true,
+  intentId: 'INTENT-DEMO-001',
+  storeId: 'STORE-XUHUI-001',
+});
+assert.deepEqual(plain(await context.AmplifonMockApi.request('referral.bind', {}, { delay: 0 })), {
+  ok: true,
+  referralId: 'REF-DEMO-001',
+  leadId: 'LEAD-DEMO-001',
+});
+assert.deepEqual(plain(await context.AmplifonMockApi.request('missing.route', {}, { delay: 0 })), {
+  ok: false,
+  error: { code: 'MOCK_ROUTE_NOT_FOUND' },
+});
+
+assert.ok(storage.has('amplifon-demo-state-v2'), 'v2 state should be persisted locally');
+store.reset();
+assert.equal(store.getState().points.availableBalance, 1260, 'reset restores the published demo balance');
+
+console.log('PASS unified identity state, local analytics, and deterministic mock routes');

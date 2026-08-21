@@ -1,101 +1,203 @@
 /* ============================================================
-   Amplifon 原型 · 演示数据仓库（重建版）
-   契约：getState() / redeemPoints(sku,qty) / amplifon-demo-change 事件
-   余额跨页面通过 localStorage 持久化
+   Amplifon 原型 · 统一演示状态
+   契约：getState() / redeemPoints() / addPoints() / advance() / reset()
+   新增：setIdentity() / verifyMember() / track() / getEvents()
    ============================================================ */
-(function () {
+(function attachAmplifonDemoStore(global) {
   'use strict';
-  var KEY = 'amplifon-demo-state-v1';
+
+  var STORAGE_KEY = 'amplifon-demo-state-v2';
+  var LEGACY_STORAGE_KEY = 'amplifon-demo-state-v1';
+  var PRICE = { 'SKU-DRYBOX-001': 1200, 'SKU-CLEAN-KIT-001': 2600 };
+
+  function now() { return new Date().toISOString(); }
 
   function defaultState() {
     return {
+      schemaVersion: 2,
+      identity: {
+        mode: 'GUEST',
+        wechatNickname: '上善若水',
+        crmCustomerName: null,
+        displaySalutation: '上善若水',
+        bindingStatus: 'UNBOUND',
+        referralInviterId: null
+      },
+      member: { memberId: null, tierCode: null, tierLabel: null, homeStoreId: null },
       points: { availableBalance: 1260, pendingAmount: 7500, transactions: [] },
-      mall: { orders: [] },
-      member: { name: '王阿姨', tier: '金卡会员' },
+      mall: { selectedSku: 'SKU-DRYBOX-001', orders: [], addressId: 'ADDR-DEMO-01' },
       referral: {
-        currentStage: 'TESTED',
-        stages: [
-          { stage: 'CREATED', occurredAt: '2026-08-01T10:00:00', sourceSystem: 'MP', sourceEventId: 'EV-1001' },
-          { stage: 'SHARED', occurredAt: '2026-08-01T10:05:00', sourceSystem: 'MP', sourceEventId: 'EV-1002' },
-          { stage: 'VIEWED', occurredAt: '2026-08-02T09:12:00', sourceSystem: 'MP', sourceEventId: 'EV-1003' },
-          { stage: 'AUTHORIZED', occurredAt: '2026-08-02T09:15:00', sourceSystem: 'MP', sourceEventId: 'EV-1004' },
-          { stage: 'BOUND', occurredAt: '2026-08-03T14:20:00', sourceSystem: 'CRM', sourceEventId: 'EV-1005' },
-          { stage: 'ARRIVED', occurredAt: '2026-08-05T15:00:00', sourceSystem: 'STORE', sourceEventId: 'EV-1006' },
-          { stage: 'TESTED', occurredAt: '2026-08-06T11:30:00', sourceSystem: 'STORE', sourceEventId: 'EV-1007' }
-        ]
+        referralId: 'REF-DEMO-001', inviterMemberId: 'MEM-WANG-001', inviteeLeadId: null,
+        currentStage: 'CREATED', stages: [], rewardStatus: 'NOT_ELIGIBLE'
       },
-      analytics: {
-        events: [
-          { occurredAt: '2026-08-01T10:05:12', eventName: 'share_click', channel: 'WECHAT_FRIEND', sourceSystem: 'MP', eventId: 'A-2001' },
-          { occurredAt: '2026-08-02T08:40:00', eventName: 'share_click', channel: 'WECHAT_FRIEND', sourceSystem: 'MP', eventId: 'A-2002' },
-          { occurredAt: '2026-08-03T16:02:00', eventName: 'share_click', channel: 'MOMENTS_POSTER', sourceSystem: 'MP', eventId: 'A-2003' },
-          { occurredAt: '2026-08-04T12:22:00', eventName: 'share_click', channel: 'COPY_CODE', sourceSystem: 'MP', eventId: 'A-2004' }
-        ]
-      },
-      shareEvents: [
-        { channel: 'WECHAT_FRIEND', at: '2026-08-01' },
-        { channel: 'WECHAT_FRIEND', at: '2026-08-02' },
-        { channel: 'MOMENTS_POSTER', at: '2026-08-03' },
-        { channel: 'COPY_CODE', at: '2026-08-04' }
-      ]
+      analytics: { events: [] },
+      shareEvents: []
     };
   }
-  function load() {
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (raw) { var s = JSON.parse(raw); if (s && s.points && s.mall) { var d = defaultState(); if (!s.referral) s.referral = d.referral; if (!s.shareEvents) s.shareEvents = d.shareEvents; if (!s.analytics) s.analytics = d.analytics; if (!Array.isArray(s.points.transactions)) s.points.transactions = []; if (s.points.pendingAmount == null) s.points.pendingAmount = d.points.pendingAmount; return s; } }
-    } catch (e) {}
-    return defaultState();
-  }
-  var state = load();
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
-  function emit() {
-    save();
-    window.dispatchEvent(new CustomEvent('amplifon-demo-change', { detail: state }));
+
+  function identityFixture(mode, inviterId) {
+    if (mode === 'MEMBER') {
+      return {
+        identity: {
+          mode: 'MEMBER', wechatNickname: '爱听戏的王阿姨', crmCustomerName: '王秀兰',
+          displaySalutation: '王阿姨', bindingStatus: 'BOUND', referralInviterId: inviterId || null
+        },
+        member: { memberId: 'MEM-WANG-001', tierCode: 'GOLD', tierLabel: '金卡会员', homeStoreId: 'STORE-XUHUI-001' }
+      };
+    }
+    if (mode === 'INVITEE') {
+      return {
+        identity: {
+          mode: 'INVITEE', wechatNickname: '李叔叔', crmCustomerName: null,
+          displaySalutation: '李叔叔', bindingStatus: 'PENDING_VERIFICATION', referralInviterId: 'MEM-WANG-001'
+        },
+        member: { memberId: null, tierCode: null, tierLabel: null, homeStoreId: null }
+      };
+    }
+    return {
+      identity: {
+        mode: 'GUEST', wechatNickname: '上善若水', crmCustomerName: null,
+        displaySalutation: '上善若水', bindingStatus: 'UNBOUND', referralInviterId: null
+      },
+      member: { memberId: null, tierCode: null, tierLabel: null, homeStoreId: null }
+    };
   }
 
-  window.AmplifonDemoStore = {
+  function applyV2(saved) {
+    var state = defaultState();
+    if (!saved || saved.schemaVersion !== 2) return state;
+    ['identity', 'member', 'points', 'mall', 'referral', 'analytics'].forEach(function (key) {
+      if (saved[key] && typeof saved[key] === 'object') Object.assign(state[key], saved[key]);
+    });
+    if (Array.isArray(saved.shareEvents)) state.shareEvents = saved.shareEvents;
+    if (!Array.isArray(state.points.transactions)) state.points.transactions = [];
+    if (!Array.isArray(state.mall.orders)) state.mall.orders = [];
+    if (!Array.isArray(state.referral.stages)) state.referral.stages = [];
+    if (!Array.isArray(state.analytics.events)) state.analytics.events = [];
+    return state;
+  }
+
+  function migrateV1(saved) {
+    var state = defaultState();
+    if (!saved || typeof saved !== 'object') return state;
+    if (saved.points && Array.isArray(saved.points.transactions)) state.points.transactions = saved.points.transactions;
+    if (saved.mall && Array.isArray(saved.mall.orders)) state.mall.orders = saved.mall.orders;
+    if (saved.referral && Array.isArray(saved.referral.stages)) state.referral.stages = saved.referral.stages;
+    if (Array.isArray(saved.shareEvents)) state.shareEvents = saved.shareEvents;
+    return state;
+  }
+
+  function load() {
+    try {
+      var saved = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
+      if (saved) return applyV2(JSON.parse(saved));
+      var legacy = global.localStorage && global.localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacy) return migrateV1(JSON.parse(legacy));
+    } catch (error) {}
+    return defaultState();
+  }
+
+  var state = load();
+
+  function save() {
+    try { global.localStorage && global.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (error) {}
+  }
+
+  function emit() {
+    save();
+    try { global.dispatchEvent(new global.CustomEvent('amplifon-demo-change', { detail: state })); } catch (error) {}
+    return state;
+  }
+
+  function screenId() {
+    return global.document && global.document.body && global.document.body.dataset
+      ? global.document.body.dataset.screenId || null
+      : null;
+  }
+
+  function setIdentity(mode) {
+    if (['GUEST', 'MEMBER', 'INVITEE'].indexOf(mode) === -1) throw new Error('UNKNOWN_IDENTITY_MODE');
+    var fixture = identityFixture(mode);
+    state.identity = fixture.identity;
+    state.member = fixture.member;
+    return emit();
+  }
+
+  function verifyMember() {
+    if (state.identity.mode === 'MEMBER') return state;
+    var inviterId = state.identity.mode === 'INVITEE' ? state.identity.referralInviterId : null;
+    var fixture = identityFixture('MEMBER', inviterId);
+    state.identity = fixture.identity;
+    state.member = fixture.member;
+    return emit();
+  }
+
+  function track(eventName, payload) {
+    var event = Object.assign({}, payload || {}, {
+      eventId: 'AN-DEMO-' + String(state.analytics.events.length + 1).padStart(4, '0'),
+      occurredAt: now(),
+      eventName: eventName,
+      screenId: screenId(),
+      memberId: state.member.memberId,
+      referralId: state.referral.referralId,
+      inviterMemberId: state.referral.inviterMemberId,
+      inviteeLeadId: state.referral.inviteeLeadId
+    });
+    state.analytics.events.push(event);
+    emit();
+    return event;
+  }
+
+  global.AmplifonDemoStore = {
     getState: function () { return state; },
+    getDisplayIdentity: function () {
+      return Object.assign({}, state.identity, { tierLabel: state.member.tierLabel });
+    },
+    getEvents: function () { return state.analytics.events; },
+    setIdentity: setIdentity,
+    verifyMember: verifyMember,
+    track: track,
     redeemPoints: function (sku, qty) {
       qty = qty || 1;
-      var PRICE = { 'SKU-DRYBOX-001': 1200, 'SKU-CLEAN-KIT-001': 2600 };
       var cost = (PRICE[sku] || 1200) * qty;
       if (state.points.availableBalance < cost) throw new Error('INSUFFICIENT_POINTS');
       state.points.availableBalance -= cost;
       state.points.transactions.unshift({ type: 'redeem', sku: sku, points: -cost, at: Date.now() });
+      state.mall.selectedSku = sku;
       state.mall.orders.unshift({
-        orderId: 'DEMO' + String(Date.now()).slice(-8),
-        sku: sku, qty: qty, points: cost, status: 'created', at: Date.now()
+        orderId: 'DEMO' + String(Date.now()).slice(-8), sku: sku, qty: qty,
+        points: cost, status: 'created', at: Date.now(), addressId: state.mall.addressId
       });
       emit();
       return state;
     },
-    addPoints: function (n, reason) {
-      state.points.availableBalance += n;
-      state.points.transactions.unshift({ type: 'earn', points: n, reason: reason || '', at: Date.now() });
+    addPoints: function (amount, reason) {
+      state.points.availableBalance += amount;
+      state.points.transactions.unshift({ type: 'earn', points: amount, reason: reason || '', at: Date.now() });
       emit();
       return state;
     },
     advance: function (stage) {
       state.referral.currentStage = stage;
       state.referral.stages.push({
-        stage: stage,
-        occurredAt: new Date().toISOString().slice(0, 19),
+        stage: stage, occurredAt: new Date().toISOString().slice(0, 19),
         sourceSystem: 'DEMO', sourceEventId: 'EV-' + String(Date.now()).slice(-4)
       });
       emit();
       return state;
     },
-    reset: function () { state = defaultState(); emit(); return state; }
+    reset: function () { state = defaultState(); return emit(); }
   };
 
-  /* 页面上的演示余额占位自动填充 */
   function fill() {
-    document.querySelectorAll('[data-demo-balance]').forEach(function (el) {
-      el.textContent = state.points.availableBalance.toLocaleString('zh-CN');
+    if (!global.document || !global.document.querySelectorAll) return;
+    global.document.querySelectorAll('[data-demo-balance]').forEach(function (element) {
+      element.textContent = state.points.availableBalance.toLocaleString('zh-CN');
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fill);
-  else fill();
-  window.addEventListener('amplifon-demo-change', fill);
-})();
+  if (global.document) {
+    if (global.document.readyState === 'loading') global.document.addEventListener('DOMContentLoaded', fill);
+    else fill();
+  }
+  global.addEventListener && global.addEventListener('amplifon-demo-change', fill);
+})(window);

@@ -3,6 +3,13 @@
   const FALLBACK_TARGET = 'home.html';
   const HOME_FALLBACK_TARGET = '../index.html';
   const SUPPORT_MESSAGE = '演示环境：正式号码及服务时间由业务与 IT 确认';
+  const PRIMARY_TABS = [
+    { file: 'home.html', label: '首页' },
+    { file: 'service.html', label: '服务' },
+    { file: 'code.html', label: '会员码', code: true },
+    { file: 'benefits.html', label: '权益' },
+    { file: 'me.html', label: '我的' },
+  ];
   const CONTROL_SELECTOR = 'a,button,input,select,textarea,[role="button"],[contenteditable]';
   const DRAG_THRESHOLD = 8;
   const dragState = { active: false, startY: 0, startScrollTop: 0, moved: false };
@@ -16,6 +23,15 @@
   function currentManifestEntry() {
     const file = global.location.pathname.split('/').pop();
     return global.AMPLIFON_PAGE_MANIFEST?.find?.((entry) => entry.file === file) || null;
+  }
+
+  function currentTabTarget(file) {
+    return PRIMARY_TABS.some((tab) => tab.file === file) ? file : null;
+  }
+
+  function markReady(shell) {
+    shell.dataset.shellReady = 'true';
+    document.documentElement.dataset.shellReady = 'true';
   }
 
   function isMobileManifestPage() {
@@ -292,6 +308,53 @@
     }
   }
 
+  function ensureHeaderTitle(header) {
+    if (header.querySelector('h1,[data-shell-title]')) return;
+    const entry = currentManifestEntry();
+    if (!entry?.title) return;
+    const title = document.createElement('div');
+    title.className = 'app-header__title';
+    title.setAttribute('data-shell-title', '');
+    title.textContent = entry.title;
+    header.appendChild(title);
+  }
+
+  function tabbarMarkup() {
+    return PRIMARY_TABS.map((tab) => `<button type="button" class="${tab.code ? 'tabcode' : 'tab'}" data-tab-target="${tab.file}">${tab.code ? '<span class="circle">码</span>' : ''}<span>${tab.label}</span></button>`).join('');
+  }
+
+  function ensureTabbar(footer) {
+    let tabbar = footer.querySelector('.tabbar');
+    if (!tabbar) {
+      tabbar = document.createElement('nav');
+      tabbar.className = 'tabbar';
+      tabbar.innerHTML = tabbarMarkup();
+      footer.appendChild(tabbar);
+    }
+
+    tabbar.setAttribute('aria-label', '主导航');
+    const current = currentTabTarget(global.location.pathname.split('/').pop());
+    Array.from(tabbar.querySelectorAll('.tab,.tabcode')).slice(0, PRIMARY_TABS.length).forEach((node, index) => {
+      const tab = PRIMARY_TABS[index];
+      node.dataset.tabTarget = tab.file;
+      if (!node.matches('a,button')) {
+        node.setAttribute('role', 'link');
+        node.setAttribute('tabindex', '0');
+      }
+      node.classList.toggle('on', tab.file === current);
+      node.toggleAttribute('aria-current', tab.file === current);
+      if (node.dataset.shellTabBound) return;
+      node.dataset.shellTabBound = 'true';
+      const navigate = (event) => {
+        if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
+        event.preventDefault();
+        global.location.href = tab.file;
+      };
+      node.addEventListener('click', navigate);
+      node.addEventListener('keydown', navigate);
+    });
+  }
+
   function normalizeShell(shell) {
     const header = shell.querySelector('.app-header');
     const scroll = shell.querySelector('.app-scroll');
@@ -308,8 +371,15 @@
       else if (node.matches?.('.tabbar,.footer-bar,.bottombar,footer.footer')) footer.appendChild(node);
     }
 
+    ensureHeaderTitle(header);
+    ensureTabbar(footer);
     bindBackControl(shell);
     bindSupportFallbacks();
+    const current = currentTabTarget(global.location.pathname.split('/').pop());
+    shell.dataset.currentTab = current || '';
+    if (current) document.documentElement.dataset.currentTab = current;
+    else delete document.documentElement.dataset.currentTab;
+    markReady(shell);
   }
 
   function init() {

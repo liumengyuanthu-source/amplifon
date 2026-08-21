@@ -1,22 +1,27 @@
 html.is-desktop-stage,body.is-desktop-stage{width:100%;height:100%!important;min-width:0;min-height:100%;overflow:hidden;background:#eef1f4}
 body.is-desktop-stage{display:grid;place-items:center;place-content:center}
 body.is-desktop-stage.has-tabbar{padding-bottom:0!important}
-.app-shell{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:var(--shell-bg,#f7f4f2)}
+.app-shell{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:var(--figma-page,#F7F4F2)}
 .app-shell.is-desktop-stage{width:390px;height:844px;max-width:none;max-height:none;border:1px solid rgba(37,22,26,.12);border-radius:36px;box-shadow:0 28px 70px rgba(37,22,26,.22);position:relative}
-.app-header{position:relative;z-index:30;background:var(--shell-bg,#f7f4f2)}
-.app-scroll{min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.app-header{position:relative;z-index:30;padding-top:env(safe-area-inset-top,0px);background:rgba(247,244,242,.96)}
+.app-header__title{min-height:56px;display:grid;place-items:center;padding:0 calc(var(--figma-page-pad) + 36px);color:var(--figma-text,#1C1B1B);font-size:17px;font-weight:700;text-align:center}
+.app-scroll{min-height:0;overflow-y:auto;overflow-x:hidden;padding-bottom:var(--page-scroll-tail,20px);overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
 .app-shell.is-desktop-stage .app-scroll{cursor:grab;scrollbar-width:none;user-select:none}
 .app-shell.is-desktop-stage .app-scroll::-webkit-scrollbar{display:none}
 .app-shell.is-dragging .app-scroll{cursor:grabbing}
-.app-footer{position:relative;z-index:30;display:grid;background:var(--shell-bg,#f7f4f2)}
+.app-footer{position:relative;z-index:30;display:grid;padding-bottom:env(safe-area-inset-bottom,0px);background:#fff}
 .app-back{min-width:44px;min-height:44px;display:grid;place-items:center;border:0;background:transparent;color:#25161a;padding:0}
 .app-back svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 .app-scroll :where(p,li,.txt,.subtitle){font-size:max(14px,1em)!important}
 .app-shell .module b{font-size:max(14px,1em)!important}
 .app-shell :where(small,.tab span,.tabcode span,.order-state,.level,.banner .rtag,.banner .rsub,.vipchip,.safe,.dual .ds,.poster .benefit-strip span,.steps span){font-size:max(12px,1em)!important}
-.app-header .app-back{position:absolute;left:6px;top:44px;z-index:40}
+.app-header .app-back{position:absolute;left:6px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:40}
+.app-header:has(.status) .app-back{top:calc(env(safe-area-inset-top,0px) + 44px)}
 .app-header .topbar,.app-header>header{padding-left:max(20px,56px)}
 .app-footer .tabbar,.app-footer .footer-bar,.app-footer .bottombar,.app-footer footer.footer{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important}
+.app-footer .tabbar{display:flex;align-items:flex-start;min-height:84px;padding:10px 6px 0;box-shadow:0 -6px 20px rgba(37,22,26,.06)}
+.app-footer .tabbar :is(.tab,.tabcode){min-width:44px;min-height:44px}
+.app-footer .tabbar button{border:0;background:transparent;font:inherit}
 body.is-desktop-stage .app-footer :is(.tabbar,.footer-bar,.bottombar,footer.footer){position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important}
 .support-fab{position:relative;justify-self:end;right:auto;bottom:auto;z-index:80;min-width:52px;min-height:52px;margin:6px 18px;border:0;border-radius:999px;background:#25161a;color:#fff;font-size:15px;font-weight:900;box-shadow:0 8px 18px rgba(37,22,26,.18)}
 body.is-desktop-stage .support-fab{right:auto;bottom:auto}

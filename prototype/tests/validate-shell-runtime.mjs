@@ -211,6 +211,10 @@ try {
   }, 'manifest kind=pc must prevent mobile shell runtime and desktop-stage activation');
 
   await navigate(cdp, 'home.html', desktopMetrics, false);
+  assert.equal(await evaluate(cdp, "document.documentElement.dataset.shellReady === 'true'"), true, 'shell ready marker');
+  assert.equal(await evaluate(cdp, "getComputedStyle(document.querySelector('.app-header')).position"), 'relative', 'header occupies grid row');
+  assert.equal(await evaluate(cdp, "document.querySelectorAll('.app-footer [data-tab-target]').length"), 5, 'five shared tabs');
+  assert.equal(await evaluate(cdp, "document.documentElement.dataset.currentTab"), 'home.html', 'top-level page should expose the current tab target');
   const setup = await evaluate(cdp, `(() => {
     const shell = document.querySelector('.app-shell');
     const scroll = document.querySelector('.app-scroll');

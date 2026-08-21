@@ -20,6 +20,7 @@ const validators = [
   'validate-responsive.mjs',
   'validate-commerce-runtime.mjs',
   'validate-referral-runtime.mjs',
+  'validate-dashboard-drilldown.mjs',
   'validate-business-runtime.mjs',
 ];
 const transcript = [];

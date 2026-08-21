@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MOBILE_390, launchBrowser } from './browser-harness.mjs';
+import { DESKTOP_1440, MOBILE_390, launchBrowser } from './browser-harness.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
@@ -268,6 +268,22 @@ try {
   await navigateWithIdentity(cdp, 'benefits.html', 'member');
   check(await visible(cdp, '[data-tier-label]'), 'benefits should expose the data-driven tier');
   check(await visible(cdp, '[data-demo-balance]'), 'benefits should expose the data-driven points balance');
+
+  await cdp.navigate('dashboard_store.html', DESKTOP_1440);
+  const storeDashboard = await cdp.evaluate(`(() => {
+    const root = document.querySelector('[data-dashboard-root]');
+    const evidence = document.querySelector('[data-evidence-referral-id="REF-DEMO-001"]');
+    return {
+      scope: root?.dataset.permissionScope,
+      node: root?.dataset.currentNode,
+      hierarchyControls: document.querySelectorAll('[data-org-level]').length,
+      referralId: evidence?.querySelector('[data-referral-id]')?.textContent.trim(),
+    };
+  })()`);
+  check(
+    JSON.stringify(storeDashboard) === JSON.stringify({ scope: 'store', node: 'STORE-XUHUI-001', hierarchyControls: 0, referralId: 'REF-DEMO-001' }),
+    `store dashboard must bind the same local referral record without HQ controls (got ${JSON.stringify(storeDashboard)})`,
+  );
 } catch (error) {
   failures.push(`browser runtime: ${error.stack || error.message}`);
 } finally {
@@ -283,3 +299,4 @@ console.log('PASS runtime stable service, QR, tier, and balance selectors');
 console.log('PASS runtime member can use private products, points, and order entries');
 console.log('PASS runtime hearing completion analytics, store.intent actions, and maintenance -> store journey');
 console.log('PASS runtime store actions make zero new-context calls and request zero external targets');
+console.log('PASS store dashboard reuses DemoStore evidence and remains locked to its authorized store');

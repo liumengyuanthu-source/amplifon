@@ -25,3 +25,24 @@
 ## Commit
 
 Implementation commit: `1c1ec088d8ac92e4ef3f70076eabc4a5708d8fef` (`feat: align points mall and redemption state`).
+
+## Fix Round 1 — privacy and transaction-test hardening
+
+### RED evidence
+
+- The strengthened `validate-commerce-runtime.mjs` failed with 58 observable violations on the prior implementation: guest/invitee direct routes showed the mall balance, confirmation address and before/after balance, and the masked address fixture; deterministic verification/return states and the low-balance query UI were absent.
+- The original direct-route reproduction also showed that `aria-disabled="true"` did not set the confirmation button's native `disabled` property.
+
+### GREEN evidence
+
+- Direct `?identity=guest` and `?identity=invitee` browser navigation now gates `mall`, `mall-confirm`, `mall-address`, and `points`: all checked member selectors and fixture text are non-visible; public catalog browsing remains available; each gated screen has a verification/return state; the confirm control has native `disabled === true`.
+- The revised duplicate submission test performs a real button submission, immediately attempts the public confirmation API before the 160ms processing delay ends, and verifies exactly one order and one ledger transaction with the same order ID. Refresh/return remains separately asserted.
+- `?identity=member&fixture=low-balance` is an ephemeral view-only fixture. A real confirmation click yields a visible insufficient-points result with zero orders/transactions, while the next normal member route remains at 1,260 points.
+- Focused commerce, identity, business, shell, and responsive checks passed. The final `node prototype/tests/run-all.mjs` completed with exit code 0.
+
+### Visual and artifact handling
+
+- Reviewed final `mall-confirm` 390px default and 125% captures: non-member direct entry shows only the verification state, public product card, disabled control, and fixed shell; no private fixture is visible and responsive validation found no overflow or fixed-control collision.
+- Restored the review/test-generated screenshot set and validation transcript before committing.
+
+Fix Round 1 implementation commit: `c27f7e9ec3cc33783398d373f21c6c7659c29e58` (`fix: gate commerce member data and replay states`).

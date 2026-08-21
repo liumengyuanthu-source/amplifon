@@ -30,3 +30,24 @@
 - `prototype/artifacts/screenshots/dashboard-store-1440x900-default.png`
 
 The implementation is an in-browser local prototype. CRM/SCRM, production authorization, metrics definitions, aggregation, report export, exception ownership and data freshness require IT confirmation and are intentionally not fabricated.
+
+## Fix Round 1 — authorization and scoped-data correction
+
+- The store dashboard no longer renders a headquarters link, cross-view control or promotion action. Its only visible header control is an unavailable export placeholder; the focused browser test clicks every visible store action and proves the root remains `store / STORE-XUHUI-001`.
+- `AmplifonDemoStore.referral` now owns `storeId` and `orgScope`, both `STORE-XUHUI-001`. Existing v2 and legacy saved state is migrated when these fields are missing; referral stages, rewards and share events retain the same scope fields.
+- The dashboard runtime now computes a scoped model from the active node plus descendant store IDs. KPI count, funnel counts and evidence rows all render from that model. `CN`, `EAST`, `EAST-1`, `SHANGHAI` and the store leaf include the DemoStore record; the explicit `SOUTH` sibling fixture produces count `0`, an empty evidence state and zero funnel values. Undefined aggregate fields remain `待 IT 接口确认`.
+- The focused browser test now clicks CITY → REGION via the actual breadcrumb and drills back to CITY. It separately captures reset/default and post-R4 persistence states, avoiding misleading “default” evidence.
+
+### Fix Round 1 verification
+
+- RED: the expanded focused test failed with seven findings: missing scoped KPI/funnel bindings, no empty sibling fixture, a visible store-to-HQ href whose real click promoted scope, and the resulting action loop interruption.
+- GREEN: `node prototype/tests/validate-dashboard-drilldown.mjs` passed after the scoped model and store-only surface were implemented.
+- `node prototype/tests/validate-business-runtime.mjs` and `node prototype/tests/validate-responsive.mjs` both passed.
+- Persistent full-suite session `2936`: `node prototype/tests/run-all.mjs` exited 0 and refreshed `prototype/artifacts/validation-output.txt`.
+
+Additional Fix Round 1 visual evidence:
+
+- `prototype/artifacts/screenshots/dashboard-hq-default-1440x900.png`
+- `prototype/artifacts/screenshots/dashboard-hq-city-1440x900.png`
+- `prototype/artifacts/screenshots/dashboard-store-1440x900-default.png`
+- `prototype/artifacts/screenshots/dashboard-store-1440x900-post-r4-persistence.png`

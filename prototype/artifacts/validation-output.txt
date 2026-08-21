@@ -26,7 +26,7 @@ PASS 19 mobile pages
 PASS 10 PC pages
 PASS index mobile/pc grouping
 PASS local QR
-PASS no missing local href/src (335 refs checked)
+PASS no missing local href/src (333 refs checked)
 PASS broken local links 0
 PASS external URLs 0
 [exit 0] validate-inventory.mjs
@@ -85,10 +85,10 @@ PASS invitee landing → authorization/binding → arrival/test/purchase → one
 
 $ node prototype/tests/validate-dashboard-drilldown.mjs
 INFO Chrome system Chrome
-PASS HQ/store authorization and desktop-only dashboard roots
-PASS five-level direct-child drilldown, breadcrumb scope sync, and jump rejection
-PASS store lock with no HQ hierarchy or promotion path
-PASS DemoStore referral stage/reward evidence persists across both dashboard reloads
+PASS HQ/store desktop scope roots and no store-to-HQ promotion path
+PASS direct-child drilldown, CITY → REGION breadcrumb click, and return to CITY
+PASS scoped DemoStore record, KPI, funnel, and empty sibling behavior
+PASS reset-default and post-R4 persistence screenshots are separately captured
 [exit 0] validate-dashboard-drilldown.mjs
 
 $ node prototype/tests/validate-business-runtime.mjs

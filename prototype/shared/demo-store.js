@@ -8,6 +8,7 @@
 
   var STORAGE_KEY = 'amplifon-demo-state-v2';
   var LEGACY_STORAGE_KEY = 'amplifon-demo-state-v1';
+  var DEMO_REFERRAL_STORE_ID = 'STORE-XUHUI-001';
   var CATALOG = {
     'SKU-DRYBOX-001': {
       name: '助听器电子干燥盒', price: 1200, image: 'mall-drybox.png', stockStatus: 'DEMO_AVAILABLE'
@@ -40,7 +41,8 @@
       },
       referral: {
         referralId: 'REF-DEMO-001', inviterMemberId: 'MEM-WANG-001', inviteeLeadId: null,
-        currentStage: 'CREATED', stages: [], rewardStatus: 'NOT_ELIGIBLE'
+        currentStage: 'CREATED', stages: [], rewardStatus: 'NOT_ELIGIBLE',
+        storeId: DEMO_REFERRAL_STORE_ID, orgScope: DEMO_REFERRAL_STORE_ID
       },
       analytics: { events: [] },
       shareEvents: []
@@ -106,6 +108,15 @@
     return changed;
   }
 
+  function normalizeReferralScope(state) {
+    var referral = state.referral || {};
+    var changed = false;
+    if (!referral.storeId) { referral.storeId = DEMO_REFERRAL_STORE_ID; changed = true; }
+    if (!referral.orgScope) { referral.orgScope = referral.storeId; changed = true; }
+    state.referral = referral;
+    return changed;
+  }
+
   function persistLoadedState(loaded) {
     try { global.localStorage && global.localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded)); } catch (error) {}
   }
@@ -124,13 +135,14 @@
       var saved = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
       if (saved) {
         var applied = applyV2(JSON.parse(saved));
-        if (normalizeReferralRewards(applied)) persistLoadedState(applied);
+        if (normalizeReferralRewards(applied) || normalizeReferralScope(applied)) persistLoadedState(applied);
         return applied;
       }
       var legacy = global.localStorage && global.localStorage.getItem(LEGACY_STORAGE_KEY);
       if (legacy) {
         var migrated = migrateV1(JSON.parse(legacy));
         normalizeReferralRewards(migrated);
+        normalizeReferralScope(migrated);
         persistLoadedState(migrated);
         return migrated;
       }
@@ -187,7 +199,9 @@
       sourceSystem: 'DEMO', sourceEventId: 'EV-' + String(Date.now()).slice(-4),
       referralId: state.referral.referralId,
       inviterMemberId: state.referral.inviterMemberId,
-      inviteeLeadId: state.referral.inviteeLeadId
+      inviteeLeadId: state.referral.inviteeLeadId,
+      storeId: state.referral.storeId,
+      orgScope: state.referral.orgScope
     });
     emit();
     return state;
@@ -221,7 +235,8 @@
       transactionId: 'POINTS-DEMO-' + String(state.points.transactions.length + 1).padStart(3, '0'),
       type: 'referral_reward', points: points, reason: 'referral_reward', rewardId: 'REWARD-DEMO-001',
       referralId: state.referral.referralId, inviterMemberId: state.referral.inviterMemberId,
-      inviteeLeadId: state.referral.inviteeLeadId, orderId: null, at: Date.now()
+      inviteeLeadId: state.referral.inviteeLeadId, storeId: state.referral.storeId,
+      orgScope: state.referral.orgScope, orderId: null, at: Date.now()
     });
     state.referral.rewardStatus = 'ISSUED';
     track('referral_reward_issued', { points: points, localOnly: true });
@@ -235,7 +250,8 @@
       shareEventId: 'SHARE-DEMO-' + String(state.shareEvents.length + 1).padStart(3, '0'),
       occurredAt: now(), channel: channel, source: 'LOCAL_DEMO',
       referralId: state.referral.referralId, inviterMemberId: state.referral.inviterMemberId,
-      inviteeLeadId: state.referral.inviteeLeadId
+      inviteeLeadId: state.referral.inviteeLeadId, storeId: state.referral.storeId,
+      orgScope: state.referral.orgScope
     };
     state.shareEvents.push(event);
     emit();

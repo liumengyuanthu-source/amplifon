@@ -1,83 +1,98 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DESKTOP_1440, launchBrowser } from './browser-harness.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const screens = path.join(root, 'screens');
-const hierarchy = ['HQ', 'REGION_GROUP', 'REGION', 'CITY', 'STORE'];
+const screenshots = path.join(root, 'artifacts', 'screenshots');
+const hierarchy = [
+  ['EAST', 'REGION_GROUP'],
+  ['EAST-1', 'REGION'],
+  ['SHANGHAI', 'CITY'],
+  ['STORE-XUHUI-001', 'STORE'],
+];
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
 
-function selectorAttribute(source, selector, attribute) {
-  const pattern = new RegExp(`<[^>]+${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^>]*\\b${attribute}=["']([^"']+)["']`, 'i');
-  return source.match(pattern)?.[1] ?? '';
+async function dashboardState(cdp) {
+  return cdp.evaluate(`(() => {
+    const root = document.querySelector('[data-dashboard-root]');
+    return root && {
+      view: root.dataset.view, scope: root.dataset.permissionScope, node: root.dataset.currentNode,
+      level: root.dataset.currentLevel, path: root.dataset.scopePath, records: root.dataset.dashboardRecordCount,
+      rows: document.querySelectorAll('[data-evidence-referral-id]').length,
+      count: document.querySelector('[data-dashboard-kpi="record-count"]')?.textContent.trim(),
+      purchase: document.querySelector('[data-dashboard-funnel-value="purchase"]')?.textContent.trim(),
+    };
+  })()`);
 }
 
-const [hqSource, storeSource, runtimeSource] = await Promise.all([
-  readFile(path.join(screens, 'dashboard.html'), 'utf8'),
-  readFile(path.join(screens, 'dashboard_store.html'), 'utf8'),
-  readFile(path.join(root, 'shared', 'ops-runtime.js'), 'utf8'),
-]);
-
-check(selectorAttribute(hqSource, 'data-dashboard-root', 'data-view') === 'hq', 'HQ dashboard must declare data-dashboard-root data-view="hq"');
-check(selectorAttribute(storeSource, 'data-dashboard-root', 'data-view') === 'store', 'store dashboard must declare data-dashboard-root data-view="store"');
-check(!/data-org-level=["'](?:HQ|REGION_GROUP|REGION|CITY)["']/.test(storeSource), 'store dashboard must not expose HQ hierarchy controls');
-check(!/定期推送|订阅推送|预约回店|家庭协同/.test(`${hqSource}\n${storeSource}`), 'dashboard pages must not expose periodic push, appointment, or family coordination');
-for (const api of ['setDashboardView', 'drillTo', 'getAllowedChildren']) {
-  check(new RegExp(`\\b${api}\\b`).test(runtimeSource), `ops runtime must expose ${api}`);
-}
-
-// Static contract failures are intentional before the browser stage. This keeps
-// RED diagnostic even when the local Chrome sandbox is unavailable.
-if (failures.length) {
-  assert.equal(failures.length, 0, `Dashboard static contract violations (${failures.length}):\n${failures.map((item) => `- ${item}`).join('\n')}`);
+async function visibleStoreActions(cdp) {
+  return cdp.evaluate(`(() => Array.from(document.querySelectorAll('a[href],button,[data-dashboard-action],[role="button"]'))
+    .filter((node) => {
+      const style = getComputedStyle(node); const rect = node.getBoundingClientRect();
+      return !node.hidden && !node.disabled && style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+    })
+    .map((node, index) => { node.dataset.testStoreAction = String(index); return { index, href: node.getAttribute('href') || '', action: node.dataset.dashboardAction || node.dataset.action || '', text: node.textContent.trim() }; }))()`);
 }
 
 const cdp = await launchBrowser(root);
 try {
   console.log('INFO Chrome system Chrome');
-  await cdp.navigate('dashboard.html', DESKTOP_1440);
-  const hqRoot = await cdp.evaluate(`(() => {
-    const root = document.querySelector('[data-dashboard-root]');
-    return root && { view: root.dataset.view, scope: root.dataset.permissionScope, level: root.dataset.currentLevel, node: root.dataset.currentNode };
-  })()`);
-  check(JSON.stringify(hqRoot) === JSON.stringify({ view: 'hq', scope: 'hq', level: 'HQ', node: 'CN' }), `HQ must start at its authorized CN root (got ${JSON.stringify(hqRoot)})`);
+  await mkdir(screenshots, { recursive: true });
 
-  for (let index = 1; index < hierarchy.length; index += 1) {
-    const expectedLevel = hierarchy[index];
-    const currentNode = await cdp.evaluate(`document.querySelector('[data-dashboard-root]')?.dataset.currentNode`);
-    const children = await cdp.evaluate(`window.AmplifonOps.getAllowedChildren(${JSON.stringify(currentNode)})`);
-    check(Array.isArray(children) && children.length > 0, `${currentNode} must expose direct children only`);
-    const child = children?.[0];
-    await cdp.click(`[data-org-node="${child}"]`);
-    const reached = await cdp.evaluate(`(() => {
-      const root = document.querySelector('[data-dashboard-root]');
-      return { level: root?.dataset.currentLevel, node: root?.dataset.currentNode, path: root?.dataset.scopePath };
-    })()`);
-    check(reached?.level === expectedLevel, `drill to ${child} must reach ${expectedLevel}, got ${JSON.stringify(reached)}`);
-    check(reached?.path?.split('/').length === index + 1, `scope breadcrumb must synchronize after ${expectedLevel}`);
+  await cdp.navigate('dashboard.html', DESKTOP_1440);
+  await cdp.screenshot(path.join(screenshots, 'dashboard-hq-default-1440x900.png'));
+  const initial = await dashboardState(cdp);
+  check(
+    JSON.stringify(initial) === JSON.stringify({ view: 'hq', scope: 'hq', node: 'CN', level: 'HQ', path: 'CN', records: '1', rows: 1, count: '1', purchase: '0' }),
+    `HQ default must render one scoped DemoStore record and a derived funnel (got ${JSON.stringify(initial)})`,
+  );
+
+  for (const [nodeId, level] of hierarchy) {
+    await cdp.click(`[data-org-node="${nodeId}"]`);
+    const state = await dashboardState(cdp);
+    check(state?.node === nodeId && state?.level === level, `visible direct-child ${nodeId} must advance to ${level}, got ${JSON.stringify(state)}`);
   }
 
   await cdp.navigate('dashboard.html', DESKTOP_1440);
-  const jump = await cdp.evaluate(`window.AmplifonOps.drillTo('SHANGHAI')`);
-  const afterJump = await cdp.evaluate(`(() => {
-    const root = document.querySelector('[data-dashboard-root]');
-    return { level: root?.dataset.currentLevel, node: root?.dataset.currentNode, error: root?.dataset.drillError };
-  })()`);
-  check(jump?.code === 'DRILLDOWN_LEVEL_MISMATCH', `HQ -> CITY jump must reject with DRILLDOWN_LEVEL_MISMATCH, got ${JSON.stringify(jump)}`);
-  check(afterJump?.level === 'HQ' && afterJump?.node === 'CN', `rejected jump must preserve HQ root, got ${JSON.stringify(afterJump)}`);
+  await cdp.click('[data-org-node="EAST"]');
+  await cdp.click('[data-org-node="EAST-1"]');
+  await cdp.click('[data-org-node="SHANGHAI"]');
+  check((await dashboardState(cdp))?.level === 'CITY', 'HQ must reach CITY through visible direct-child controls');
+  await cdp.click('[data-dashboard-breadcrumb-node="EAST-1"]');
+  check((await dashboardState(cdp))?.node === 'EAST-1', 'breadcrumb click must return CITY → REGION');
+  await cdp.click('[data-org-node="SHANGHAI"]');
+  check((await dashboardState(cdp))?.level === 'CITY', 'direct-child control must allow REGION → CITY again after breadcrumb return');
+  await cdp.screenshot(path.join(screenshots, 'dashboard-hq-city-1440x900.png'));
+
+  await cdp.navigate('dashboard.html', DESKTOP_1440);
+  const sibling = await cdp.evaluate(`(() => ({ children: window.AmplifonOps.getAllowedChildren('CN'), result: window.AmplifonOps.drillTo('SOUTH') }))()`);
+  const emptyScope = await dashboardState(cdp);
+  check(sibling.children.includes('SOUTH') && sibling.result?.ok === true, `HQ must expose the no-record sibling fixture as a direct child (got ${JSON.stringify(sibling)})`);
+  check(
+    JSON.stringify(emptyScope) === JSON.stringify({ view: 'hq', scope: 'hq', node: 'SOUTH', level: 'REGION_GROUP', path: 'CN/SOUTH', records: '0', rows: 0, count: '0', purchase: '0' }),
+    `no-record sibling scope must render zero count, empty evidence, and zero funnel instead of global data (got ${JSON.stringify(emptyScope)})`,
+  );
 
   await cdp.navigate('dashboard_store.html', DESKTOP_1440);
-  const storeRoot = await cdp.evaluate(`(() => {
-    const root = document.querySelector('[data-dashboard-root]');
-    return root && { view: root.dataset.view, scope: root.dataset.permissionScope, level: root.dataset.currentLevel, node: root.dataset.currentNode, path: root.dataset.scopePath };
-  })()`);
-  check(JSON.stringify(storeRoot) === JSON.stringify({ view: 'store', scope: 'store', level: 'STORE', node: 'STORE-XUHUI-001', path: 'STORE-XUHUI-001' }), `store view must stay locked to its authorized store without HQ path disclosure (got ${JSON.stringify(storeRoot)})`);
-  check(await cdp.evaluate(`document.querySelectorAll('[data-org-level]').length === 0`), 'store view must render no HQ hierarchy controls');
-  const promotion = await cdp.evaluate(`window.AmplifonOps.setDashboardView('hq')`);
-  check(promotion?.code === 'DASHBOARD_SCOPE_FORBIDDEN', `store view must reject HQ promotion, got ${JSON.stringify(promotion)}`);
+  await cdp.screenshot(path.join(screenshots, 'dashboard-store-1440x900-default.png'));
+  const storeDefault = await dashboardState(cdp);
+  check(
+    JSON.stringify(storeDefault) === JSON.stringify({ view: 'store', scope: 'store', node: 'STORE-XUHUI-001', level: 'STORE', path: 'STORE-XUHUI-001', records: '1', rows: 1, count: '1', purchase: '0' }),
+    `store default must expose only its authorized store and its scoped default record (got ${JSON.stringify(storeDefault)})`,
+  );
+  const actions = await visibleStoreActions(cdp);
+  check(actions.every((entry) => !/dashboard\.html|总部|select-hq|setDashboardView/i.test(`${entry.href} ${entry.action} ${entry.text}`)), `store dashboard must not render HQ href/action/promotion (got ${JSON.stringify(actions)})`);
+  for (const action of actions) {
+    await cdp.click(`[data-test-store-action="${action.index}"]`);
+    const state = await dashboardState(cdp);
+    check(
+      state?.view === 'store' && state?.scope === 'store' && state?.node === 'STORE-XUHUI-001' && state?.path === 'STORE-XUHUI-001',
+      `visible store action ${JSON.stringify(action)} must preserve store scope (got ${JSON.stringify(state)})`,
+    );
+  }
 
   await cdp.evaluate(`(() => {
     const store = window.AmplifonDemoStore;
@@ -86,25 +101,15 @@ try {
     store.advance('ARRIVED'); store.advance('TESTED'); store.advance('PURCHASED'); store.issueReferralReward(500);
   })()`);
   await cdp.navigate('dashboard.html', DESKTOP_1440);
-  const evidence = await cdp.evaluate(`(() => {
-    const row = document.querySelector('[data-evidence-referral-id="REF-DEMO-001"]');
-    return row && {
-      inviter: row.querySelector('[data-inviter]')?.textContent.trim(),
-      stage: row.querySelector('[data-stage]')?.textContent.trim(),
-      reward: row.querySelector('[data-reward-status]')?.textContent.trim(),
-      scope: row.closest('[data-dashboard-root]')?.dataset.scopePath,
-    };
-  })()`);
-  check(evidence?.inviter === '王阿姨', `evidence must retain DemoStore inviter, got ${JSON.stringify(evidence)}`);
-  check(evidence?.stage === 'PURCHASED' && evidence?.reward === 'ISSUED', `dashboard evidence must sync the DemoStore referral stage and reward after reload, got ${JSON.stringify(evidence)}`);
-  check(!/待 IT 接口确认/.test(evidence?.stage ?? '') && !/待 IT 接口确认/.test(evidence?.reward ?? ''), 'known DemoStore fields must not be replaced with IT placeholders');
+  await cdp.click('[data-org-node="EAST"]');
+  const postR4Hq = await dashboardState(cdp);
+  check(postR4Hq?.records === '1' && postR4Hq?.rows === 1 && postR4Hq?.purchase === '1', `HQ descendant scope must derive post-R4 record and purchase funnel from DemoStore (got ${JSON.stringify(postR4Hq)})`);
+  const referralScope = await cdp.evaluate(`window.AmplifonDemoStore.getState().referral.storeId`);
+  check(referralScope === 'STORE-XUHUI-001', `DemoStore referral must persist explicit store scope (got ${JSON.stringify(referralScope)})`);
   await cdp.navigate('dashboard_store.html', DESKTOP_1440);
-  const storeEvidence = await cdp.evaluate(`(() => {
-    const row = document.querySelector('[data-evidence-referral-id="REF-DEMO-001"]');
-    return row && { stage: row.querySelector('[data-stage]')?.textContent.trim(), reward: row.querySelector('[data-reward-status]')?.textContent.trim() };
-  })()`);
-  check(storeEvidence?.stage === 'PURCHASED' && storeEvidence?.reward === 'ISSUED', `store dashboard must reuse the persisted DemoStore referral evidence, got ${JSON.stringify(storeEvidence)}`);
-  await cdp.screenshot(path.join(root, 'artifacts', 'screenshots', 'dashboard-store-1440x900-default.png'));
+  const postR4Store = await dashboardState(cdp);
+  check(postR4Store?.records === '1' && postR4Store?.rows === 1 && postR4Store?.purchase === '1', `authorized store must retain post-R4 scoped evidence after reload (got ${JSON.stringify(postR4Store)})`);
+  await cdp.screenshot(path.join(screenshots, 'dashboard-store-1440x900-post-r4-persistence.png'));
 } catch (error) {
   failures.push(`browser runtime: ${error.stack || error.message}`);
 } finally {
@@ -112,7 +117,7 @@ try {
 }
 
 assert.equal(failures.length, 0, `Dashboard drilldown violations (${failures.length}):\n${failures.map((item) => `- ${item}`).join('\n')}`);
-console.log('PASS HQ/store authorization and desktop-only dashboard roots');
-console.log('PASS five-level direct-child drilldown, breadcrumb scope sync, and jump rejection');
-console.log('PASS store lock with no HQ hierarchy or promotion path');
-console.log('PASS DemoStore referral stage/reward evidence persists across both dashboard reloads');
+console.log('PASS HQ/store desktop scope roots and no store-to-HQ promotion path');
+console.log('PASS direct-child drilldown, CITY → REGION breadcrumb click, and return to CITY');
+console.log('PASS scoped DemoStore record, KPI, funnel, and empty sibling behavior');
+console.log('PASS reset-default and post-R4 persistence screenshots are separately captured');

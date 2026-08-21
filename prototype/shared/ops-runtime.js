@@ -64,7 +64,7 @@
     setText('[data-dashboard-kpi="record-count"]', String(model.count));
     setText('[data-dashboard-kpi="stage"]', model.stage);
     setText('[data-dashboard-kpi="reward-status"]', model.rewardStatus);
-    setText('[data-dashboard-kpi="reward-points"]', model.rewardPoints === null ? '待 IT 接口确认' : String(model.rewardPoints) + ' 积分（DemoStore）');
+    setText('[data-dashboard-kpi="reward-points"]', model.rewardPoints === null ? '待 IT 接口确认' : String(model.rewardPoints) + ' 积分');
     setText('[data-dashboard-kpi="level"]', node.level);
     setText('[data-dashboard-kpi="followup"]', '待 IT 接口确认');
     Object.entries(model.funnel).forEach(function (entry) {

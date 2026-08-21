@@ -70,6 +70,13 @@ PASS focused city-switch and product-tab controls each render at >=44px
 PASS screenshots 16 written to prototype/artifacts/screenshots
 [exit 0] validate-responsive.mjs
 
+$ node prototype/tests/validate-figma-responsive.mjs
+INFO Chrome system Chrome
+PASS 19 mobile pages at 390x844, 430x932, desktop 390x844 stage, and 125% font scale
+PASS 375x812 primary-route acceptance, origin-only one-scroll validation, fixed shell, visible return, and non-obscuring 400 control
+PASS formal screenshots: all mobile baseline/font125 plus identity, referral, commerce, store-action, HQ, and store-dashboard states
+[exit 0] validate-figma-responsive.mjs
+
 $ node prototype/tests/validate-commerce-runtime.mjs
 INFO Chrome system Chrome
 PASS commerce protects every direct guest/invitee route while preserving a public catalog
@@ -103,3 +110,7 @@ PASS runtime hearing completion analytics, store.intent actions, and maintenance
 PASS runtime store actions make zero new-context calls and request zero external targets
 PASS store dashboard reuses DemoStore evidence and remains locked to its authorized store
 [exit 0] validate-business-runtime.mjs
+
+$ node prototype/tests/validate-delivery-docs.mjs
+PASS 5 Phase 1 handoff documents; PASS field/API/test/traceability gates
+[exit 0] validate-delivery-docs.mjs

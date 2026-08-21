@@ -56,6 +56,18 @@ function label(file, viewport, fontScale) {
 
 async function inspect(cdp, file, viewport, fontScale, kind) {
   await cdp.navigate(file, viewport, { fontScale });
+  const origin = await cdp.evaluate(`(() => {
+    const scrolls = Array.from(document.querySelectorAll('.app-scroll'));
+    const scroll = scrolls[0];
+    return { count: scrolls.length, windowY: scrollY, scrollTop: scroll?.scrollTop, overflowY: scroll ? getComputedStyle(scroll).overflowY : '' };
+  })()`);
+  const originContext = label(file, viewport, fontScale);
+  if (kind === 'mobile-native' || kind === 'mobile-stage') {
+    check(origin.count === 1 && /auto|scroll/.test(origin.overflowY), `${originContext}: must start with exactly one scrolling app region (${origin.count}/${origin.overflowY})`);
+    check(origin.windowY === 0 && origin.scrollTop === 0, `${originContext}: must start inspection at scroll origin (${origin.windowY}/${origin.scrollTop})`);
+  } else {
+    check(origin.windowY === 0, `${originContext}: PC capture must start at document origin (${origin.windowY})`);
+  }
   const primarySelector = kind === 'mobile-native' || kind === 'mobile-stage' ? primaryContracts[file] : null;
   if (primarySelector) {
     await cdp.evaluate(`(() => {

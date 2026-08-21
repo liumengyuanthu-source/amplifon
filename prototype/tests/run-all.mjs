@@ -18,6 +18,7 @@ const validators = [
   'validate-click-chains.mjs',
   'validate-shell-runtime.mjs',
   'validate-responsive.mjs',
+  'validate-figma-responsive.mjs',
   'validate-commerce-runtime.mjs',
   'validate-referral-runtime.mjs',
   'validate-dashboard-drilldown.mjs',

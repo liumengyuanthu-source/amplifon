@@ -122,6 +122,18 @@ async function inspect(cdp, file, viewport, fontScale, kind) {
       text: node.textContent.trim().replace(/\\s+/g, ' ').slice(0, 60),
       height: node.getBoundingClientRect().height,
     }));
+    const focusedControlSelector = ${JSON.stringify(file === 'stores.html'
+      ? '[data-city-option]'
+      : file === 'products.html'
+        ? '[data-product-tab]'
+        : '')};
+    const focusedControls = focusedControlSelector
+      ? Array.from(document.querySelectorAll(focusedControlSelector)).map((node) => ({
+          text: node.textContent.trim().replace(/\\s+/g, ' ').slice(0, 60),
+          height: node.getBoundingClientRect().height,
+          visible: visible(node),
+        }))
+      : [];
     const contractedCtas = ${JSON.stringify(primarySelector)}
       ? Array.from(document.querySelectorAll(${JSON.stringify(primarySelector)})).filter(visible).map((node) => ({
           text: node.textContent.trim().replace(/\\s+/g, ' ').slice(0, 60),
@@ -191,6 +203,7 @@ async function inspect(cdp, file, viewport, fontScale, kind) {
         essentialUnder12: typographyNodes.filter((entry) => entry.size < 12),
       },
       primaryCtas,
+      focusedControls,
       contractedCtas,
       fixedOverlaps,
       fabCandidateCount: fabCandidates.length,
@@ -210,6 +223,16 @@ async function inspect(cdp, file, viewport, fontScale, kind) {
   check(result.captureStable, `${context}: page was inspected before deterministic capture stability`);
   for (const cta of result.primaryCtas) {
     check(cta.height >= 44, `${context}: visible primary CTA below 44px (${cta.height.toFixed(1)}px, ${cta.text})`);
+  }
+  if (file === 'stores.html' || file === 'products.html') {
+    const controlLabel = file === 'stores.html' ? 'city-switch' : 'product-tab';
+    check(result.focusedControls.length === 2,
+      `${context}: expected two ${controlLabel} controls, got ${JSON.stringify(result.focusedControls)}`);
+    for (const control of result.focusedControls) {
+      check(control.visible, `${context}: focused ${controlLabel} control is not visible (${control.text})`);
+      check(control.height >= 44,
+        `${context}: focused ${controlLabel} control below 44px (${control.height.toFixed(1)}px, ${control.text})`);
+    }
   }
 
   if (kind === 'mobile-native') {
@@ -290,4 +313,5 @@ console.log('PASS responsive: 19 mobile pages at 390x844, 430x932, and desktop 3
 console.log('PASS responsive: 10 PC pages retain desktop layout at 1440x900');
 console.log('PASS responsive: default computed typography floors (core/module >=14px, compact/order/Tab >=12px, essential under-12 audit 0)');
 console.log('PASS responsive: default and 125% font geometry; viewport overflow 0; fixed overlap 0; visible primary CTA >=44px');
+console.log('PASS focused city-switch and product-tab controls each render at >=44px');
 console.log(`PASS screenshots ${captures.length * 2} written to prototype/artifacts/screenshots`);

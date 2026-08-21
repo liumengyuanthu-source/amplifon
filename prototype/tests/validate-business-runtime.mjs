@@ -34,6 +34,61 @@ async function navigateWithIdentity(cdp, file, identity) {
   await cdp.waitFor(`document.body.dataset.identityMode === ${JSON.stringify(identity)}`, `${file} ${identity} identity`);
 }
 
+async function beginStoreIntentCapture(cdp) {
+  await cdp.evaluate(`(() => {
+    const original = window.AmplifonMockApi.request;
+    window.__storeIntents = [];
+    window.AmplifonMockApi.request = function (name, payload, options) {
+      if (name === 'store.intent') window.__storeIntents.push({ name, payload });
+      return original.call(this, name, payload, Object.assign({}, options, { delay: 0 }));
+    };
+  })()`);
+}
+
+async function exerciseStoreActions(cdp, rootSelector, storeId, pageName) {
+  const expectedFeedback = {
+    phone: '未发起电话呼叫',
+    navigation: '未打开地图',
+    select: '未创建、确认或同步预约',
+  };
+  for (const action of ['phone', 'navigation', 'select']) {
+    await cdp.click(`${rootSelector} [data-store-action="${action}"]`);
+    await cdp.waitFor(
+      `document.querySelector('[data-store-feedback]')?.dataset.feedbackAction === ${JSON.stringify(action)}`,
+      `${pageName} ${action} demo feedback`,
+    );
+    check(
+      (await bodyText(cdp)).includes(expectedFeedback[action]),
+      `${pageName} ${action} feedback should explicitly say ${expectedFeedback[action]}`,
+    );
+    check(await currentFile(cdp) === pageName, `${pageName} ${action} should remain local instead of opening an integration`);
+  }
+  const intents = await cdp.evaluate('window.__storeIntents');
+  check(
+    JSON.stringify(intents.map((item) => item.payload)) === JSON.stringify([
+      { storeId, action: 'phone' },
+      { storeId, action: 'navigation' },
+      { storeId, action: 'select' },
+    ]),
+    `${pageName} actions should call store.intent with explicit action/store payloads (got ${JSON.stringify(intents)})`,
+  );
+}
+
+async function checkLocalIntegrationSurface(cdp, pageName) {
+  const surface = await cdp.evaluate(`(() => ({
+    outboundHrefs: Array.from(document.querySelectorAll('a[href]'))
+      .map((node) => node.getAttribute('href'))
+      .filter((href) => /^(?:https?:|tel:|geo:)|maps?(?:[.:/]|$)/i.test(href)),
+    outboundResources: performance.getEntriesByType('resource')
+      .map((entry) => entry.name)
+      .filter((url) => /^(?:https?:|tel:|geo:)/i.test(url)),
+  }))()`);
+  check(
+    surface.outboundHrefs.length === 0 && surface.outboundResources.length === 0,
+    `${pageName} should expose no tel/network/map integration (got ${JSON.stringify(surface)})`,
+  );
+}
+
 const cdp = await launchBrowser(root);
 try {
   console.log('INFO Chrome system Chrome');
@@ -82,33 +137,19 @@ try {
   await cdp.click('[data-distance-sort]');
   const sortedStoreIds = await cdp.evaluate("Array.from(document.querySelectorAll('[data-store-card]:not([hidden])')).map(node => node.dataset.storeId)");
   check(sortedStoreIds[0] === 'STORE-JA-002', `distance sorting should alter the display to far-first (got ${JSON.stringify(sortedStoreIds)})`);
-  await cdp.evaluate(`(() => {
-    const original = window.AmplifonMockApi.request;
-    window.__storeIntents = [];
-    window.AmplifonMockApi.request = function (name, payload, options) {
-      if (name === 'store.intent') window.__storeIntents.push({ name, payload });
-      return original.call(this, name, payload, Object.assign({}, options, { delay: 0 }));
-    };
-  })()`);
-  for (const action of ['phone', 'navigation', 'select']) {
-    await cdp.click(`[data-store-card][data-store-id="STORE-XH-001"] [data-store-action="${action}"]`);
-    await cdp.waitFor(
-      `document.querySelector('[data-store-feedback]')?.dataset.feedbackAction === ${JSON.stringify(action)}`,
-      `stores ${action} demo feedback`,
-    );
-  }
-  const storeIntents = await cdp.evaluate('window.__storeIntents');
-  check(
-    JSON.stringify(storeIntents.map((item) => item.payload)) === JSON.stringify([
-      { storeId: 'STORE-XH-001', action: 'phone' },
-      { storeId: 'STORE-XH-001', action: 'navigation' },
-      { storeId: 'STORE-XH-001', action: 'select' },
-    ]),
-    `store actions should call store.intent with explicit action/store payloads (got ${JSON.stringify(storeIntents)})`,
-  );
+  await beginStoreIntentCapture(cdp);
+  await exerciseStoreActions(cdp, '[data-store-card][data-store-id="STORE-XH-001"]', 'STORE-XH-001', 'stores.html');
+  await checkLocalIntegrationSurface(cdp, 'stores.html');
   await cdp.clickAndWaitForFile('a[href="store-detail.html?store=STORE-XH-001"]', 'store-detail.html');
   check((await bodyText(cdp)).includes('演示：徐汇门店'), 'stores -> detail should preserve selected store mock context');
   check((await bodyText(cdp)).includes('本期不新增预约；如需安排服务，请直接联系门店'), 'store detail should show the exact no-appointment boundary');
+  const appointmentControls = await cdp.evaluate(`Array.from(document.querySelectorAll('a,button,input,select,textarea,[role="button"]'))
+    .map((node) => ({ text: node.textContent.trim(), action: node.dataset.action || node.dataset.storeAction || '', href: node.getAttribute('href') || '' }))
+    .filter((control) => /预约|appointment|(?:^|[-_.])(create|confirm|sync)(?:$|[-_.])/i.test(control.text + ' ' + control.action + ' ' + control.href))`);
+  check(appointmentControls.length === 0, `store detail should expose no appointment create/confirm/sync control (got ${JSON.stringify(appointmentControls)})`);
+  await beginStoreIntentCapture(cdp);
+  await exerciseStoreActions(cdp, '[data-store-detail]', 'STORE-XH-001', 'store-detail.html');
+  await checkLocalIntegrationSurface(cdp, 'store-detail.html');
 
   await cdp.navigate('mall.html', MOBILE_390);
   await cdp.clickAndWaitForFile('a.item[href="mall-product.html"]', 'mall-product.html');
@@ -158,8 +199,18 @@ try {
   check(hearingResult.includes('仅供听力健康参考，不构成医学诊断'), 'hearing result should be explicitly non-diagnostic');
   check(await visible(cdp, '[data-hearing-result] a[href="stores.html"]'), 'hearing result should offer stores');
   check(await visible(cdp, '[data-hearing-support]'), 'hearing result should offer 400 support');
-  const hearingEvents = await cdp.evaluate("window.AmplifonAnalytics.getEvents().filter(event => event.eventName === 'hearing_test_complete')");
-  check(hearingEvents.length === 1 && hearingEvents[0].score === 6, `hearing completion should record one local analytics event (got ${JSON.stringify(hearingEvents)})`);
+  const hearingEvents = await cdp.evaluate("window.AmplifonAnalytics.getEvents().filter(event => ['hearing_test_start', 'hearing_test_complete'].includes(event.eventName))");
+  const hearingStart = hearingEvents.find((event) => event.eventName === 'hearing_test_start');
+  const hearingComplete = hearingEvents.find((event) => event.eventName === 'hearing_test_complete');
+  check(
+    hearingEvents.length === 2
+      && hearingStart?.localOnly === true
+      && hearingStart?.questionCount === 3
+      && hearingComplete?.localOnly === true
+      && hearingComplete?.questionCount === 3
+      && hearingComplete?.score === 6,
+    `hearing start/complete should record local-only three-question analytics (got ${JSON.stringify(hearingEvents)})`,
+  );
 
   await cdp.navigate('products.html', MOBILE_390);
   check(await visible(cdp, 'img[src="../assets/figma-section1/product-card.png"]'), 'products should render the semantic product card asset');
@@ -167,9 +218,19 @@ try {
   await cdp.clickAndWaitForFile('a[href="product-detail.html"]', 'product-detail.html');
   const productText = await bodyText(cdp);
   check(productText.includes('建议本月做一次清洁保养'), 'product detail should show the approved maintenance recommendation');
-  check(productText.includes('待 IT 接口确认'), 'unknown product fields should use the approved IT placeholder');
+  const productFields = await cdp.evaluate("Object.fromEntries(Array.from(document.querySelectorAll('[data-product-field]')).map((node) => [node.dataset.productField, node.textContent.trim()]))");
+  check(
+    JSON.stringify(productFields) === JSON.stringify({
+      model: '待 IT 接口确认',
+      serial: '待 IT 接口确认',
+      warranty: '待 IT 接口确认',
+      store: '待 IT 接口确认',
+    }),
+    `all named product fields should use the approved IT placeholder (got ${JSON.stringify(productFields)})`,
+  );
   check(await visible(cdp, 'img[src="../assets/figma-section1/product-device.png"]'), 'product detail should render the semantic device asset');
   check(await visible(cdp, '[data-service-recommendation] a[href="store-detail.html"]'), 'maintenance recommendation should contact the fitting store');
+  await cdp.clickAndWaitForFile('[data-service-recommendation] a[href="store-detail.html"]', 'store-detail.html');
 
   await navigateWithIdentity(cdp, 'code.html', 'member');
   check(await visible(cdp, '[data-member-qr]'), 'member code should expose the demo QR');

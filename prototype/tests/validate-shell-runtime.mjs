@@ -356,14 +356,68 @@ try {
       start: { x: Math.round(scrollRect.left + scrollRect.width / 2), y: Math.round(scrollRect.bottom - 100) },
       end: { x: Math.round(scrollRect.left + scrollRect.width / 2), y: Math.round(scrollRect.bottom - 410) },
       dragState: window.AmplifonShell?.dragState,
+      documentScroll: {
+        height: document.scrollingElement.scrollHeight,
+        clientHeight: document.scrollingElement.clientHeight,
+      },
     };
   })()`);
   assert.equal(mobileSetup.stage, false, '390px mobile viewport should not enable desktop stage');
   assert.deepEqual(mobileSetup.geometry, { width: 390, height: 844 }, 'mobile shell should fill the native viewport');
   assert.deepEqual(mobileSetup.dragState, { active: false, startY: 0, startScrollTop: 0, moved: false });
+  assert.deepEqual(mobileSetup.documentScroll, { height: 844, clientHeight: 844 }, 'ready mobile shell should prevent document-level scrolling');
   await touchDrag(cdp, mobileSetup.start, mobileSetup.end);
   const mobileScrollTop = await evaluate(cdp, "document.querySelector('.app-scroll').scrollTop");
   assert.ok(mobileScrollTop > 120, `mobile touch gesture should use native scrolling, got ${mobileScrollTop}`);
+
+  await navigate(cdp, 'r1.html', mobileMetrics, true);
+  assert.deepEqual(await evaluate(cdp, `(() => {
+    const root = document.scrollingElement;
+    const scroll = document.querySelector('.app-scroll');
+    const titles = document.querySelectorAll('.app-header .ptitle,[data-shell-title]');
+    return {
+      documentScroll: { height: root.scrollHeight, clientHeight: root.clientHeight },
+      scrollable: scroll.scrollHeight > scroll.clientHeight,
+      titleCount: titles.length,
+      legacyTitleInScroll: Boolean(scroll.querySelector('.ptitle')),
+    };
+  })()`), {
+    documentScroll: { height: 844, clientHeight: 844 },
+    scrollable: true,
+    titleCount: 1,
+    legacyTitleInScroll: false,
+  }, 'legacy-tab ptitle page should use app-scroll only and retain one header title');
+
+  await navigate(cdp, 'code.html', mobileMetrics, true);
+  assert.deepEqual(await evaluate(cdp, `(() => ({
+    headerTitles: document.querySelectorAll('.app-header .ft,[data-shell-title]').length,
+    legacyTitleInScroll: Boolean(document.querySelector('.app-scroll .ft')),
+  }))()`), { headerTitles: 1, legacyTitleInScroll: false }, 'ft page should move its existing title into the shared header once');
+
+  await navigate(cdp, 'hearing-test.html', mobileMetrics, true);
+  assert.deepEqual(await evaluate(cdp, `(() => {
+    const tabbar = document.querySelector('.app-footer .tabbar');
+    const tabs = Array.from(tabbar.querySelectorAll('[data-tab-target]'));
+    const widths = tabs.map((node) => Math.round(node.getBoundingClientRect().width));
+    const tabStyle = getComputedStyle(tabs[0]);
+    return {
+      generated: tabbar.dataset.shellGenerated === 'true',
+      headerTitles: document.querySelectorAll('.app-header h1,[data-shell-title]').length,
+      legacyTitleInScroll: Boolean(document.querySelector('.app-scroll h1')),
+      tabCount: tabs.length,
+      equalWidth: widths.every((width) => Math.abs(width - widths[0]) <= 1),
+      direction: tabStyle.flexDirection,
+      aligned: tabStyle.alignItems,
+    };
+  })()`), {
+    generated: true,
+    headerTitles: 1,
+    legacyTitleInScroll: false,
+    tabCount: 5,
+    equalWidth: true,
+    direction: 'column',
+    aligned: 'center',
+  }, 'generated navigation and h1 header normalization should use shared geometry exactly once');
 
   await navigate(cdp, 'home.html', mobileWideMetrics, true);
   const mobileWide = await evaluate(cdp, `(() => {

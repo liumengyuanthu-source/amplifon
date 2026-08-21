@@ -32,6 +32,7 @@
   function markReady(shell) {
     shell.dataset.shellReady = 'true';
     document.documentElement.dataset.shellReady = 'true';
+    document.body?.classList.remove('has-tabbar');
   }
 
   function isMobileManifestPage() {
@@ -309,7 +310,7 @@
   }
 
   function ensureHeaderTitle(header) {
-    if (header.querySelector('h1,[data-shell-title]')) return;
+    if (header.querySelector('h1,.ptitle,.ft,[data-shell-title]')) return;
     const entry = currentManifestEntry();
     if (!entry?.title) return;
     const title = document.createElement('div');
@@ -328,6 +329,7 @@
     if (!tabbar) {
       tabbar = document.createElement('nav');
       tabbar.className = 'tabbar';
+      tabbar.dataset.shellGenerated = 'true';
       tabbar.innerHTML = tabbarMarkup();
       footer.appendChild(tabbar);
     }
@@ -367,7 +369,7 @@
     });
 
     for (const node of Array.from(scroll.children)) {
-      if (node.matches?.('.status,.topbar,header')) header.appendChild(node);
+      if (node.matches?.('.status,.topbar,header,.ptitle,.fhead,.ft')) header.appendChild(node);
       else if (node.matches?.('.tabbar,.footer-bar,.bottombar,footer.footer')) footer.appendChild(node);
     }
 

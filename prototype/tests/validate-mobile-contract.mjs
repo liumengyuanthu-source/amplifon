@@ -84,9 +84,11 @@ const mobileFixCss = readFileSync(join(root, 'shared', 'mobile-fix.css'), 'utf8'
 
 assert.match(shellCss, /\.app-shell\s*\{[^}]*height:\s*100dvh/s, 'shell should own the viewport height');
 assert.match(shellCss, /--figma-page-pad/, 'shell should consume the Figma page padding token');
+assert.match(shellCss, /\.app-shell\s*\{[^}]*background:\s*var\(--figma-rose\)/s, 'shell background should use a defined Section 1 token');
+assert.match(shellCss, /\.app-footer \.tabbar :is\(\.tab,\.tabcode\)\s*\{[^}]*flex:\s*1[^}]*flex-direction:\s*column[^}]*align-items:\s*center[^}]*min-width:\s*var\(--figma-control-min\)/s, 'shared tab controls should use tokenized equal-width centered geometry');
 assert.match(shellCss, /\.app-scroll\s*\{[^}]*overflow-y:\s*auto/s, 'app-scroll should be the vertical scroller');
-assert.match(shellCss, /\.app-back\s*\{[^}]*min-width:\s*44px/s, 'back control should be at least 44px wide');
-assert.match(shellCss, /\.app-back\s*\{[^}]*min-height:\s*44px/s, 'back control should be at least 44px tall');
+assert.match(shellCss, /\.app-back\s*\{[^}]*min-width:\s*var\(--figma-control-min\)/s, 'back control width should use the 44px Figma token');
+assert.match(shellCss, /\.app-back\s*\{[^}]*min-height:\s*var\(--figma-control-min\)/s, 'back control height should use the 44px Figma token');
 assert.match(shellJs, /window\.AmplifonShell/, 'shell should expose window.AmplifonShell');
 assert.match(shellJs, /data-back-control/, 'shell should create or manage the semantic back control');
 assert.match(shellJs, /history\.back\(\)/, 'shell should use browser history for valid same-origin history');

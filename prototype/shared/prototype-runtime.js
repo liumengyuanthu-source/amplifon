@@ -17,6 +17,11 @@
 
   var here = location.pathname.split('/').pop() || 'home.html';
 
+  /* Prototype-only identity fixtures write through the shared demo store. */
+  if (window.AmplifonFigmaState && typeof window.AmplifonFigmaState.initializeIdentity === 'function') {
+    window.AmplifonFigmaState.initializeIdentity();
+  }
+
   /* ---------- 标记含 tabbar 的页面（用于底部留白） ---------- */
   if (document.querySelector('.tabbar')) {
     document.body.classList.add('has-tabbar');
@@ -81,6 +86,15 @@
     if (nav) {
       var to = nav.getAttribute('data-nav');
       if (to) { e.preventDefault(); location.href = to; }
+      return;
+    }
+
+    /* 6) prototype-only identity verification */
+    var verify = t.closest && t.closest('[data-verify-member],[data-guest-verify]');
+    if (verify && window.AmplifonFigmaState) {
+      e.preventDefault();
+      window.AmplifonFigmaState.verifyMember();
+      toast('会员身份验证完成（演示）');
     }
   }, { passive: false });
 

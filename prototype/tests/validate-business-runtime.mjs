@@ -28,16 +28,25 @@ async function visible(cdp, selector) {
   })()`);
 }
 
+async function navigateWithIdentity(cdp, file, identity) {
+  await cdp.navigate(file, MOBILE_390);
+  await cdp.evaluate(`history.replaceState(null, '', ${JSON.stringify(`?identity=${identity}`)}); window.AmplifonFigmaState.initializeIdentity();`);
+  await cdp.waitFor(`document.body.dataset.identityMode === ${JSON.stringify(identity)}`, `${file} ${identity} identity`);
+}
+
 const cdp = await launchBrowser(root);
 try {
   console.log('INFO Chrome system Chrome');
-  await cdp.navigate('home.html', MOBILE_390);
+  await navigateWithIdentity(cdp, 'home.html', 'member');
   check(await currentFile(cdp) === 'home.html', 'home should load');
-  check((await bodyText(cdp)).includes('下一次服务'), 'home should render the service summary');
+  const homeText = await bodyText(cdp);
+  check(await visible(cdp, '[data-home-service-card]'), 'home should render the store-led service card');
+  check(homeText.includes('联系门店') && homeText.includes('安排服务'), 'home should lead service intent to stores');
+  check(!/下一次预约|下一次服务|预约提醒|预约时间/.test(homeText), 'home should not expose appointment data');
   await cdp.clickAndWaitForFile('.tabbar .tab:last-child', 'me.html');
-  check((await bodyText(cdp)).includes('爱听戏的王阿姨'), 'me should render the member mock identity');
+  check(await visible(cdp, '[data-products-entry]'), 'me should retain the products entry');
 
-  await cdp.navigate('home.html', MOBILE_390);
+  await navigateWithIdentity(cdp, 'home.html', 'member');
   await cdp.clickAndWaitForFile('[data-nav="r1.html"]', 'r1.html');
   await cdp.clickAndWaitForFile('[data-nav="r2.html"]', 'r2.html');
   check(await visible(cdp, '[data-referral-poster]'), 'R1 -> R2 should render the invitation poster');
@@ -88,6 +97,18 @@ try {
   await cdp.click('[data-support-action="phone"]');
   await cdp.waitFor("document.body.innerText.includes('正式号码及服务时间由业务与 IT 确认')", 'support fallback toast');
   check(!/tel:/i.test(await cdp.evaluate('document.documentElement.outerHTML')), 'support fallback must not introduce a tel: integration');
+
+  await navigateWithIdentity(cdp, 'service.html', 'member');
+  check(await visible(cdp, '[data-hearing-entry]'), 'service should retain the hearing entry');
+  check(await visible(cdp, '[data-products-entry]'), 'service should retain the products entry');
+  check(await visible(cdp, '[data-store-entry]'), 'service should retain the store entry');
+
+  await navigateWithIdentity(cdp, 'code.html', 'member');
+  check(await visible(cdp, '[data-member-qr]'), 'member code should expose the demo QR');
+
+  await navigateWithIdentity(cdp, 'benefits.html', 'member');
+  check(await visible(cdp, '[data-tier-label]'), 'benefits should expose the data-driven tier');
+  check(await visible(cdp, '[data-demo-balance]'), 'benefits should expose the data-driven points balance');
 } catch (error) {
   failures.push(`browser runtime: ${error.stack || error.message}`);
 } finally {
@@ -95,7 +116,8 @@ try {
 }
 
 assert.equal(failures.length, 0, `Business runtime violations (${failures.length}):\n${failures.map((item) => `- ${item}`).join('\n')}`);
-console.log('PASS runtime home -> me and R1 -> R2 share sheet');
+console.log('PASS runtime store-led home -> me and R1 -> R2 share sheet');
 console.log('PASS runtime R1 -> R3 -> R4 with 王阿姨, points/reward, and reminder demo feedback');
 console.log('PASS runtime stores -> detail and mall -> product -> confirm -> address -> redemption result');
 console.log('PASS runtime customer-service fallback remains demo-only (no tel:/backend integration)');
+console.log('PASS runtime stable service, QR, tier, and balance selectors');

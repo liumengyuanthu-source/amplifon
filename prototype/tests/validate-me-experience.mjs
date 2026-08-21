@@ -55,6 +55,12 @@ check(
     moduleSegments.filter((segment) => /<small\b/.test(segment)).length
   }`,
 );
+check(/data-products-entry\b[^>]*href="products\.html"/.test(meHtml), 'my products should expose the stable products entry');
+check(/data-store-entry\b[^>]*href="stores\.html"/.test(meHtml), 'stores should expose the stable store entry');
+check(/data-hearing-entry\b[^>]*href="hearing-test\.html"/.test(meHtml), 'hearing test should expose the stable hearing entry');
+check(/data-display-salutation/.test(meHtml), 'member summary should render the display salutation from state');
+check(/data-tier-label/.test(meHtml), 'member summary should render the tier label from state');
+check(/data-demo-balance/.test(meHtml), 'member summary should render the points balance from state');
 
 for (const phrase of namedInternalNotes) {
   check(!meHtml.includes(phrase), `me page should remove internal helper copy: ${phrase}`);
@@ -74,3 +80,4 @@ console.log('PASS me page preserves 17 as-is icons');
 console.log('PASS me page removes module secondary captions');
 console.log('PASS me page removes named internal helper copy');
 console.log('PASS me page annotates six fallback-only modules');
+console.log('PASS me page keeps stable business entries and state-driven member fields');

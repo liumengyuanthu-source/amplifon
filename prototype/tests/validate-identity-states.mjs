@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { MOBILE_390, launchBrowser } from './browser-harness.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -146,4 +147,76 @@ assert.ok(storage.has('amplifon-demo-state-v2'), 'v2 state should be persisted l
 store.reset();
 assert.equal(store.getState().points.availableBalance, 1260, 'reset restores the published demo balance');
 
+function pageUrl(file, identity) {
+  const url = new URL(pathToFileURL(path.join(root, 'screens', file)).href);
+  if (identity) url.searchParams.set('identity', identity);
+  return url.href;
+}
+
+async function bodyText(cdp) {
+  return cdp.evaluate("document.body.innerText.replace(/\\s+/g, ' ').trim()");
+}
+
+async function visible(cdp, selector) {
+  return cdp.evaluate(`(() => {
+    const node = document.querySelector(${JSON.stringify(selector)});
+    if (!node) return false;
+    const rect = node.getBoundingClientRect();
+    const style = getComputedStyle(node);
+    return !node.hidden && style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+  })()`);
+}
+
+async function navigateIdentity(cdp, identity) {
+  await cdp.send('Page.navigate', { url: pageUrl('home.html', identity) });
+  await cdp.waitFor(
+    `location.search === ${JSON.stringify(`?identity=${identity}`)} && document.body?.dataset.identityMode === ${JSON.stringify(identity)}`,
+    `home ${identity} fixture`,
+  );
+}
+
+const browserFailures = [];
+const cdp = await launchBrowser(root);
+try {
+  await cdp.navigate('home.html', MOBILE_390);
+
+  await navigateIdentity(cdp, 'guest');
+  const guestText = await bodyText(cdp);
+  if (!guestText.includes('上善若水')) browserFailures.push('guest nickname');
+  if (guestText.includes('金卡会员')) browserFailures.push('guest private tier hidden');
+  if (await visible(cdp, '[data-member-private]')) browserFailures.push('guest member-private content hidden');
+  if (/下一次预约|下一次服务|预约提醒|预约时间/.test(guestText)) browserFailures.push('appointment copy absent');
+
+  await navigateIdentity(cdp, 'member');
+  const memberText = await bodyText(cdp);
+  if (!memberText.includes('王阿姨')) browserFailures.push('member salutation');
+  if (!(await visible(cdp, '[data-member-private="points"]'))) browserFailures.push('member points visible');
+
+  await navigateIdentity(cdp, 'invitee');
+  const inviteeText = await bodyText(cdp);
+  if (!inviteeText.includes('王阿姨邀请')) browserFailures.push('inviter context');
+  if (!(await visible(cdp, '[data-verify-member]'))) browserFailures.push('invitee verification');
+  if (await visible(cdp, '[data-member-private]')) browserFailures.push('invitee member-private content hidden');
+
+  const storedIdentity = await cdp.evaluate(`JSON.parse(localStorage.getItem('amplifon-demo-state-v2')).identity`);
+  if (storedIdentity.mode !== 'INVITEE' || storedIdentity.crmCustomerName !== null
+      || storedIdentity.displaySalutation !== '李叔叔' || storedIdentity.referralInviterId !== 'MEM-WANG-001') {
+    browserFailures.push(`query fixture writes separated invitee fields through the demo store (got ${JSON.stringify(storedIdentity)})`);
+  }
+
+  await cdp.send('Page.navigate', { url: pageUrl('home.html') });
+  await cdp.waitFor(
+    "location.search === '' && document.body?.dataset.identityMode === 'invitee'",
+    'normal navigation preserves the stored identity',
+  );
+} catch (error) {
+  browserFailures.push(`browser identity runtime: ${error.stack || error.message}`);
+} finally {
+  await cdp.close();
+}
+
+assert.equal(browserFailures.length, 0, `Home identity violations (${browserFailures.length}):\n${browserFailures.map((item) => `- ${item}`).join('\n')}`);
+
 console.log('PASS unified identity state, local analytics, and deterministic mock routes');
+console.log('PASS home renders guest, member, and invitee privacy states');
+console.log('PASS prototype identity query writes through the demo store without resetting normal navigation');

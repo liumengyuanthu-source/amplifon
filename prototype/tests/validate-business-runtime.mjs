@@ -45,6 +45,10 @@ try {
   check(!/下一次预约|下一次服务|预约提醒|预约时间/.test(homeText), 'home should not expose appointment data');
   await cdp.clickAndWaitForFile('.tabbar .tab:last-child', 'me.html');
   check(await visible(cdp, '[data-products-entry]'), 'me should retain the products entry');
+  check(await visible(cdp, '[data-member-private="orders"]'), 'member should see private order content');
+  await cdp.clickAndWaitForFile('[data-products-entry]', 'products.html');
+  await navigateWithIdentity(cdp, 'me.html', 'member');
+  await cdp.clickAndWaitForFile('[data-personal-module="points"]', 'points.html');
 
   await navigateWithIdentity(cdp, 'home.html', 'member');
   await cdp.clickAndWaitForFile('[data-nav="r1.html"]', 'r1.html');
@@ -121,3 +125,4 @@ console.log('PASS runtime R1 -> R3 -> R4 with 王阿姨, points/reward, and remi
 console.log('PASS runtime stores -> detail and mall -> product -> confirm -> address -> redemption result');
 console.log('PASS runtime customer-service fallback remains demo-only (no tel:/backend integration)');
 console.log('PASS runtime stable service, QR, tier, and balance selectors');
+console.log('PASS runtime member can use private products, points, and order entries');

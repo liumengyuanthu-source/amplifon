@@ -167,11 +167,26 @@ async function visible(cdp, selector) {
   })()`);
 }
 
-async function navigateIdentity(cdp, identity) {
-  await cdp.send('Page.navigate', { url: pageUrl('home.html', identity) });
+async function visibleMatches(cdp, selector) {
+  return cdp.evaluate(`(() => Array.from(document.querySelectorAll(${JSON.stringify(selector)}))
+    .filter((node) => {
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      return !node.hidden && style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+    })
+    .map((node) => ({
+      tag: node.tagName.toLowerCase(),
+      private: node.getAttribute('data-member-private'),
+      module: node.getAttribute('data-personal-module'),
+      href: node.getAttribute('href'),
+    })))()`);
+}
+
+async function navigateIdentity(cdp, identity, file = 'home.html') {
+  await cdp.send('Page.navigate', { url: pageUrl(file, identity) });
   await cdp.waitFor(
     `location.search === ${JSON.stringify(`?identity=${identity}`)} && document.body?.dataset.identityMode === ${JSON.stringify(identity)}`,
-    `home ${identity} fixture`,
+    `${file} ${identity} fixture`,
   );
 }
 
@@ -184,7 +199,8 @@ try {
   const guestText = await bodyText(cdp);
   if (!guestText.includes('上善若水')) browserFailures.push('guest nickname');
   if (guestText.includes('金卡会员')) browserFailures.push('guest private tier hidden');
-  if (await visible(cdp, '[data-member-private]')) browserFailures.push('guest member-private content hidden');
+  const guestHomePrivateNodes = await visibleMatches(cdp, '[data-member-private]');
+  if (guestHomePrivateNodes.length) browserFailures.push(`guest member-private content hidden (visible ${JSON.stringify(guestHomePrivateNodes)})`);
   if (/下一次预约|下一次服务|预约提醒|预约时间/.test(guestText)) browserFailures.push('appointment copy absent');
 
   await navigateIdentity(cdp, 'member');
@@ -196,7 +212,28 @@ try {
   const inviteeText = await bodyText(cdp);
   if (!inviteeText.includes('王阿姨邀请')) browserFailures.push('inviter context');
   if (!(await visible(cdp, '[data-verify-member]'))) browserFailures.push('invitee verification');
-  if (await visible(cdp, '[data-member-private]')) browserFailures.push('invitee member-private content hidden');
+  const inviteeHomePrivateNodes = await visibleMatches(cdp, '[data-member-private]');
+  if (inviteeHomePrivateNodes.length) browserFailures.push(`invitee member-private content hidden (visible ${JSON.stringify(inviteeHomePrivateNodes)})`);
+
+  for (const identity of ['guest', 'invitee']) {
+    await navigateIdentity(cdp, identity, 'me.html');
+    const exposedPrivateNodes = await visibleMatches(cdp, '[data-member-private]');
+    if (exposedPrivateNodes.length) {
+      browserFailures.push(`${identity} me hides every member-private node (visible ${JSON.stringify(exposedPrivateNodes)})`);
+    }
+
+    const exposedPrivateDestinations = await visibleMatches(
+      cdp,
+      'a[href="products.html"],a[href="benefits.html"],a[href="mall.html"],a[href="points.html"]',
+    );
+    if (exposedPrivateDestinations.length) {
+      browserFailures.push(`${identity} me cannot reach private destinations before verification (visible ${JSON.stringify(exposedPrivateDestinations)})`);
+    }
+
+    if (!(await visible(cdp, '[data-store-entry]')) || !(await visible(cdp, '[data-hearing-entry]'))) {
+      browserFailures.push(`${identity} me keeps public store and hearing-test services visible`);
+    }
+  }
 
   const storedIdentity = await cdp.evaluate(`JSON.parse(localStorage.getItem('amplifon-demo-state-v2')).identity`);
   if (storedIdentity.mode !== 'INVITEE' || storedIdentity.crmCustomerName !== null
@@ -219,4 +256,5 @@ assert.equal(browserFailures.length, 0, `Home identity violations (${browserFail
 
 console.log('PASS unified identity state, local analytics, and deterministic mock routes');
 console.log('PASS home renders guest, member, and invitee privacy states');
+console.log('PASS guest and invitee me pages hide every member-private node and route while retaining public services');
 console.log('PASS prototype identity query writes through the demo store without resetting normal navigation');

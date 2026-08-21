@@ -15,6 +15,16 @@ const fallbackModules = [
   'privacy',
   'agreement',
 ];
+const memberPrivateModules = [
+  'products',
+  'appointments',
+  'hearing-record',
+  'benefits',
+  'mall',
+  'points',
+  'coupons',
+  'profile',
+];
 
 function countMatches(source, pattern) {
   return Array.from(source.matchAll(pattern)).length;
@@ -61,6 +71,19 @@ check(/data-hearing-entry\b[^>]*href="hearing-test\.html"/.test(meHtml), 'hearin
 check(/data-display-salutation/.test(meHtml), 'member summary should render the display salutation from state');
 check(/data-tier-label/.test(meHtml), 'member summary should render the tier label from state');
 check(/data-demo-balance/.test(meHtml), 'member summary should render the points balance from state');
+check(
+  /<div\b[^>]*class="[^"]*\bsection-title\b[^"]*"[^>]*data-member-private="orders"[^>]*>/.test(meHtml),
+  'order heading should be member-private',
+);
+check(
+  /<section\b[^>]*class="[^"]*\border-card\b[^"]*"[^>]*data-member-private="orders"[^>]*>/.test(meHtml),
+  'order content should be member-private',
+);
+
+for (const moduleName of memberPrivateModules) {
+  const segment = moduleSegments.find((candidate) => candidate.includes(`data-personal-module="${moduleName}"`));
+  check(segment?.includes('data-member-private'), `${moduleName} should be member-private`);
+}
 
 for (const phrase of namedInternalNotes) {
   check(!meHtml.includes(phrase), `me page should remove internal helper copy: ${phrase}`);
@@ -81,3 +104,4 @@ console.log('PASS me page removes module secondary captions');
 console.log('PASS me page removes named internal helper copy');
 console.log('PASS me page annotates six fallback-only modules');
 console.log('PASS me page keeps stable business entries and state-driven member fields');
+console.log('PASS me page gates order content and eight private modules without removing DOM contracts');

@@ -24,7 +24,7 @@
   ];
 
   var STORE_FIXTURES = {
-    'STORE-XH-001': { name: '演示：徐汇门店', address: '上海市徐汇区演示路 1 号', hours: '09:00–18:00' },
+    'STORE-XUHUI-001': { name: '演示：徐汇门店', address: '上海市徐汇区演示路 1 号', hours: '09:00–18:00' },
     'STORE-JA-002': { name: '演示：静安门店', address: '上海市静安区演示路 1376 号', hours: '10:00–19:00' },
     'STORE-SZ-003': { name: '演示：苏州工业园门店', address: '苏州市工业园区演示路 8 号', hours: '09:30–18:30' }
   };
@@ -53,6 +53,11 @@
 
     function renderQuestion() {
       var question = HEARING_QUESTIONS[index];
+      panel.querySelectorAll('[data-hearing-answer]').forEach(function (answer) {
+        answer.classList.remove('on');
+        answer.setAttribute('aria-pressed', 'false');
+        answer.dataset.answerPending = 'false';
+      });
       panel.dataset.hearingQuestionId = question.id;
       copy.textContent = question.text;
       step.textContent = '第 ' + (index + 1) + ' / ' + HEARING_QUESTIONS.length + ' 题';
@@ -74,31 +79,40 @@
     document.querySelector('[data-hearing-start]').addEventListener('click', start);
     document.querySelector('[data-hearing-restart]').addEventListener('click', start);
     panel.querySelectorAll('[data-hearing-answer]').forEach(function (button) {
+      button.setAttribute('aria-pressed', 'false');
       button.addEventListener('click', function (event) {
         event.stopPropagation();
-        score += Number(button.dataset.hearingAnswer);
-        index += 1;
-        if (index < HEARING_QUESTIONS.length) {
-          renderQuestion();
-          return;
-        }
-
-        panel.hidden = true;
-        result.hidden = false;
-        result.dataset.hearingResult = score >= 3 ? 'follow-up' : 'observe';
-        document.querySelector('[data-hearing-score]').textContent = score + ' / 6';
-        document.querySelector('[data-hearing-result-title]').textContent = score >= 3
-          ? '建议进一步关注听力'
-          : '建议持续关注听力变化';
-        document.querySelector('[data-hearing-result-copy]').textContent = score >= 3
-          ? '您的回答显示部分生活场景可能存在听力困扰，可查找门店或咨询 400 客服。'
-          : '当前回答未显示明显困扰；如持续听不清，仍可查找门店或咨询 400 客服。';
-        trackLocal('hearing_test_complete', {
-          score: score,
-          questionCount: HEARING_QUESTIONS.length,
-          localOnly: true,
-          result: result.dataset.hearingResult
+        if (button.dataset.answerPending === 'true') return;
+        panel.querySelectorAll('[data-hearing-answer]').forEach(function (answer) {
+          answer.classList.toggle('on', answer === button);
+          answer.setAttribute('aria-pressed', answer === button ? 'true' : 'false');
+          answer.dataset.answerPending = 'true';
         });
+        globalThis.setTimeout(function () {
+          score += Number(button.dataset.hearingAnswer);
+          index += 1;
+          if (index < HEARING_QUESTIONS.length) {
+            renderQuestion();
+            return;
+          }
+
+          panel.hidden = true;
+          result.hidden = false;
+          result.dataset.hearingResult = score >= 3 ? 'follow-up' : 'observe';
+          document.querySelector('[data-hearing-score]').textContent = score + ' / 6';
+          document.querySelector('[data-hearing-result-title]').textContent = score >= 3
+            ? '建议进一步关注听力'
+            : '建议持续关注听力变化';
+          document.querySelector('[data-hearing-result-copy]').textContent = score >= 3
+            ? '您的回答显示部分生活场景可能存在听力困扰，可查找门店或咨询 400 客服。'
+            : '当前回答未显示明显困扰；如持续听不清，仍可查找门店或咨询 400 客服。';
+          trackLocal('hearing_test_complete', {
+            score: score,
+            questionCount: HEARING_QUESTIONS.length,
+            localOnly: true,
+            result: result.dataset.hearingResult
+          });
+        }, 80);
       });
     });
   }
@@ -147,7 +161,7 @@
     if (!root) return;
     var requestedId = new URLSearchParams(location.search).get('store');
     var storeId = STORE_FIXTURES[requestedId] ? requestedId : root.dataset.storeId;
-    var fixture = STORE_FIXTURES[storeId] || STORE_FIXTURES['STORE-XH-001'];
+    var fixture = STORE_FIXTURES[storeId] || STORE_FIXTURES['STORE-XUHUI-001'];
     root.dataset.storeId = storeId;
     document.querySelector('[data-store-name]').textContent = fixture.name;
     document.querySelector('[data-store-address]').textContent = fixture.address;
@@ -194,6 +208,9 @@
     if (!storeId) return;
     var message = storeFeedback(action, storeId);
     if (action === 'select') {
+      if (window.AmplifonDemoStore && typeof window.AmplifonDemoStore.selectServiceStore === 'function') {
+        window.AmplifonDemoStore.selectServiceStore(storeId);
+      }
       document.querySelectorAll('[data-store-action="select"]').forEach(function (button) {
         button.classList.toggle('on', button === actionNode);
       });
@@ -269,15 +286,7 @@
       return;
     }
 
-    /* 4) 测听答题 */
-    var ans = t.closest && t.closest('[data-hearing-answer]');
-    if (ans) {
-      ans.parentElement.querySelectorAll('[data-hearing-answer]').forEach(function (s) { s.classList.remove('on'); });
-      ans.classList.add('on');
-      return;
-    }
-
-    /* 5) data-nav 显式跳转 */
+    /* 4) data-nav 显式跳转 */
     var nav = t.closest && t.closest('[data-nav]');
     if (nav) {
       var to = nav.getAttribute('data-nav');
@@ -285,7 +294,7 @@
       return;
     }
 
-    /* 6) prototype-only identity verification */
+    /* 5) prototype-only identity verification */
     var verify = t.closest && t.closest('[data-verify-member],[data-guest-verify]');
     if (verify && window.AmplifonFigmaState) {
       e.preventDefault();

@@ -18,14 +18,14 @@
     <main class="app-scroll">
       <header><h1>寻找门店</h1></header>
       <div class="store-page" data-store-list>
-        <div class="filters"><div class="city-switch" aria-label="选择演示城市"><button class="on" type="button" data-city-option="shanghai">上海</button><button type="button" data-city-option="suzhou">苏州</button></div><button class="sort" type="button" data-distance-sort aria-pressed="true">距离近优先</button></div>
+        <div class="filters"><div class="city-switch" aria-label="选择演示城市"><button class="on" type="button" data-city-option="shanghai">上海</button><button type="button" data-city-option="suzhou">苏州</button></div><button class="sort" type="button" data-distance-sort aria-pressed="false">距离近优先</button></div>
         <div class="map"><img src="../assets/figma-section1/store-map.svg" alt="演示门店地图"><i class="road one" aria-hidden="true"></i><i class="road two" aria-hidden="true"></i><i class="road three" aria-hidden="true"></i><i class="map-pin" aria-hidden="true">店</i><p class="map-note">地图、城市与距离均为演示数据</p></div>
         <div class="section-head"><h2>附近门店</h2><span data-visible-store-count>上海 · 2 家</span></div>
-        <article class="store-card" data-store-card data-store-id="STORE-XH-001" data-city="shanghai" data-distance="1.8">
-          <div class="store-head"><h3><a href="store-detail.html?store=STORE-XH-001">演示：徐汇门店 ›</a></h3><strong>1.8 km</strong></div>
+        <article class="store-card" data-store-card data-store-id="STORE-XUHUI-001" data-city="shanghai" data-distance="1.8">
+          <div class="store-head"><h3><a href="store-detail.html?store=STORE-XUHUI-001">演示：徐汇门店 ›</a></h3><strong>1.8 km</strong></div>
           <div class="store-meta"><span class="open">营业中</span><span>09:00–18:00 · 今日营业</span></div>
           <p>上海市徐汇区演示路 1 号；地址与营业时间待正式门店接口确认。</p>
-          <div class="store-actions acts"><button type="button" data-store-action="phone" data-store-id="STORE-XH-001">联系门店</button><button type="button" data-store-action="navigation" data-store-id="STORE-XH-001">查看位置</button><button class="primary" type="button" data-store-action="select" data-store-id="STORE-XH-001">设为服务门店</button></div>
+          <div class="store-actions acts"><button type="button" data-store-action="phone" data-store-id="STORE-XUHUI-001">联系门店</button><button type="button" data-store-action="navigation" data-store-id="STORE-XUHUI-001">查看位置</button><button class="primary" type="button" data-store-action="select" data-store-id="STORE-XUHUI-001">设为服务门店</button></div>
         </article>
         <article class="store-card" data-store-card data-store-id="STORE-JA-002" data-city="shanghai" data-distance="3.2">
           <div class="store-head"><h3><a href="store-detail.html?store=STORE-JA-002">演示：静安门店 ›</a></h3><strong>3.2 km</strong></div>
@@ -45,6 +45,7 @@
     <div class="app-footer"></div>
   </div>
   <script src="../shared/demo-store.js"></script>
+  <script src="../shared/figma-state.js"></script>
   <script src="../shared/analytics-demo.js"></script>
   <script src="../shared/contracts.js"></script>
   <script src="../shared/mock-api.js"></script>

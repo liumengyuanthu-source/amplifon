@@ -41,7 +41,7 @@ const primaryContracts = {
   'r1.html': '.cta .btn-primary[data-nav="r2.html"]',
   'r2.html': '.share .btn-primary[data-action="share"]',
   'r3.html': '.bind .btn-primary',
-  'r4.html': '[data-remind-friend]',
+  'r4.html': '[data-referral-advance]',
 };
 const failures = [];
 const svgTextBaselines = new Map();
@@ -56,6 +56,11 @@ function label(file, viewport, fontScale) {
 
 async function inspect(cdp, file, viewport, fontScale, kind) {
   await cdp.navigate(file, viewport, { fontScale });
+  if (kind === 'mobile-native' || kind === 'mobile-stage') {
+    const identity = file === 'products.html' || file === 'product-detail.html' ? 'MEMBER' : 'GUEST';
+    await cdp.evaluate(`window.AmplifonDemoStore.setIdentity(${JSON.stringify(identity)})`);
+    await cdp.stabilize({ resetScroll: true });
+  }
   const origin = await cdp.evaluate(`(() => {
     const scrolls = Array.from(document.querySelectorAll('.app-scroll'));
     const scroll = scrolls[0];

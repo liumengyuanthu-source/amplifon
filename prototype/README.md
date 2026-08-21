@@ -36,9 +36,9 @@ python3 -m http.server 8020 --directory prototype --bind 127.0.0.1
 
 ### 2. 转介绍链
 
-入口：[复聪大使 R1](screens/r1.html)
+入口：[会员推荐首页 · 王阿姨](screens/r1.html?identity=member)（显式 MEMBER fixture；普通站内导航仍保留当前 localStorage 身份）
 
-推荐顺序：[R1 活动首页](screens/r1.html) → [R2 邀请海报](screens/r2.html) → [R3 好友进度](screens/r3.html) → [R4 奖励记录](screens/r4.html)。
+推荐顺序：[R1 会员推荐首页](screens/r1.html?identity=member) → [R2 邀请海报](screens/r2.html) → [R3 受邀好友打开](screens/r3.html?invitee=1) → [R4 我的邀请进度](screens/r4.html)。R1 的“查看本地演示进度”直接进入 R4；R2 的受邀链接以 `?invitee=1` 初始化受邀 VIEWED 状态。
 
 ### 3. 积分商城链
 
@@ -66,7 +66,7 @@ python3 -m http.server 8020 --directory prototype --bind 127.0.0.1
 
 ## 验证材料
 
-最新本地浏览器验证覆盖正文/模块字号、移动三档视口、125% 字体、商城 `1,260 → 60`、四种转介绍分享、HQ 逐级下钻与门店授权范围。完整命令、每个 validator 的状态、截图口径和 Gate G 待办见验证报告。
+最新本地浏览器验证覆盖正文/模块字号、移动三档视口、125% 字体、产品列表/详情访客与会员双态、商城 `1,260 → 60`、R1 会员入口、R3 受邀绑定、R4 动态进度、HQ 逐级下钻与门店授权范围。完整命令、每个 validator 的状态、截图口径和 Gate G 待办见验证报告。
 
 - [验证 transcript](artifacts/validation-output.txt)
 - [当前验证报告](artifacts/verification-report.md)

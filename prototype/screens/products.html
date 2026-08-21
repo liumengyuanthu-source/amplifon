@@ -5,28 +5,30 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>我的产品</title>
   <style>
-    *{box-sizing:border-box}html,body{margin:0;background:#fff;color:#1c1b1b;font-family:"PingFang SC","Noto Sans SC",sans-serif}header{min-height:56px;display:grid;place-items:center;padding:0 64px;background:#fff}header h1{margin:0;font-size:17px}.products-page{padding:4px 20px 28px}.tabs{display:grid;grid-template-columns:1fr 1fr;min-height:44px;margin:0 0 18px;padding:0;border-radius:9999px;background:#fff1f2;overflow:hidden}.tabs button{min-height:44px;border:0;border-radius:9999px;background:transparent;color:#746b6d;font:700 14px/1 inherit}.tabs button.on{background:#d32f2f;color:#fff;box-shadow:0 5px 12px #c8192e26}.product-card{display:block;padding:16px;border:1px solid #eae9e8;border-radius:18px;background:#fff;color:inherit;text-decoration:none;box-shadow:0 8px 22px #25161a0a}.product-top{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center}.product-image{width:104px;height:116px;display:block;border-radius:16px;object-fit:cover;background:#f7f4f2}.badge{display:inline-flex;min-height:26px;align-items:center;padding:0 9px;border-radius:999px;background:#eaf6f0;color:#1e855c;font-size:12px;font-weight:800}.product-card h2{margin:9px 0 6px;font-size:17px;line-height:1.4}.product-card p{margin:0;color:#746b6d;font-size:14px!important;line-height:1.55}.field{display:flex;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #f1eded;font-size:14px}.field span{color:#746b6d}.field b{color:#1c1b1b}.empty{min-height:180px;display:grid;place-items:center;text-align:center;border:1px dashed #e5dcdd;border-radius:18px;color:#746b6d}.empty[hidden]{display:none}.source-note{margin:16px 0 0;padding:12px;border-radius:12px;background:#fff8ee;color:#7a5a20;font-size:14px!important;line-height:1.55}
+    *{box-sizing:border-box}html,body{margin:0;background:#fff;color:#1c1b1b;font-family:"PingFang SC","Noto Sans SC",sans-serif}header{min-height:56px;display:grid;place-items:center;padding:0 64px;background:#fff}header h1{margin:0;font-size:17px}.products-page{padding:4px 20px 28px}.tabs{display:grid;grid-template-columns:1fr 1fr;min-height:44px;margin:0 0 18px;padding:0;border-radius:9999px;background:#fff1f2;overflow:hidden}.tabs button{min-height:44px;border:0;border-radius:9999px;background:transparent;color:#746b6d;font:700 14px/1 inherit}.tabs button.on{background:#d32f2f;color:#fff;box-shadow:0 5px 12px #c8192e26}.product-card{display:block;padding:16px;border:1px solid #eae9e8;border-radius:18px;background:#fff;color:inherit;text-decoration:none;box-shadow:0 8px 22px #25161a0a}.product-top{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center}.product-image{width:104px;height:116px;display:block;border-radius:16px;object-fit:cover;background:#f7f4f2}.badge{display:inline-flex;min-height:26px;align-items:center;padding:0 9px;border-radius:999px;background:#eaf6f0;color:#1e855c;font-size:12px;font-weight:800}.product-card h2{margin:9px 0 6px;font-size:17px;line-height:1.4}.product-card p{margin:0;color:#746b6d;font-size:14px!important;line-height:1.55}.field{display:flex;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #f1eded;font-size:14px}.field span{color:#746b6d}.field b{color:#1c1b1b}.empty{min-height:180px;display:grid;place-items:center;text-align:center;border:1px dashed #e5dcdd;border-radius:18px;color:#746b6d}.empty[hidden]{display:none}.source-note{margin:16px 0 0;padding:12px;border-radius:12px;background:#fff8ee;color:#7a5a20;font-size:14px!important;line-height:1.55}.product-access{margin:8px 20px;padding:22px;border:1px solid #eae9e8;border-radius:18px;background:#fff;text-align:center}.product-access h2{margin:0;font-size:20px}.product-access p{margin:9px 0 16px;color:#746b6d;font-size:14px;line-height:1.6}.product-access__actions{display:grid;gap:10px}.product-access button,.product-access a{min-height:46px;display:grid;place-items:center;border:1px solid #d32f2f;border-radius:9999px;background:#d32f2f;color:#fff;text-decoration:none;font:800 14px/1.2 inherit}.product-access a{background:#fff;color:#c8192e}
   </style>
   <link rel="stylesheet" href="../shared/delivery.css">
   <link rel="stylesheet" href="../shared/mobile-fix.css">
   <link rel="stylesheet" href="../shared/figma-section1.css">
   <link rel="stylesheet" href="../shared/prototype-shell.css">
 </head>
-<body data-screen-id="MP-PRODUCTS-01" data-page-title="商品管理" data-back-target="me.html">
+<body data-screen-id="MP-PRODUCTS-01" data-page-title="我的产品" data-back-target="me.html">
   <div class="app-shell" data-app-shell>
     <div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div>
     <main class="app-scroll">
       <header><h1>我的产品</h1></header>
-      <div class="products-page">
+      <div class="products-page" data-member-private="products">
         <div class="tabs"><button class="on" type="button" data-product-tab="current">在保产品 1</button><button type="button" data-product-tab="expired">已过保 0</button></div>
         <a class="product-card" href="product-detail.html" data-product-card data-product-id="PRODUCT-DEMO-001"><div class="product-top"><img class="product-image" src="../assets/figma-section1/product-card.png" alt="演示助听设备"><div><span class="badge">在保</span><h2>演示：助听设备 ›</h2><p>产品信息从本地演示记录读取，不连接生产系统。</p></div></div><div class="field"><span>保修至</span><b data-product-field="warranty">待 IT 接口确认</b></div></a>
         <div class="empty" data-product-empty hidden>当前没有已过保产品（演示）</div>
         <p class="source-note">型号、序列号、保修和验配门店等未知字段统一显示“待 IT 接口确认”。</p>
       </div>
+      <section class="product-access" data-product-access data-nonmember-only hidden><h2>请先验证会员身份</h2><p>产品、保修与服务门店属于会员私有信息，验证后方可查看。</p><div class="product-access__actions"><button type="button" data-verify-member>验证会员身份（演示）</button><a href="me.html">返回我的</a></div></section>
     </main>
     <div class="app-footer"></div>
   </div>
   <script src="../shared/demo-store.js"></script>
+  <script src="../shared/figma-state.js"></script>
   <script src="../shared/analytics-demo.js"></script>
   <script src="../shared/contracts.js"></script>
   <script src="../shared/mock-api.js"></script>

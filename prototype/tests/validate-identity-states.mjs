@@ -59,6 +59,28 @@ assert.deepEqual(plain(migrated.mall.orders), [{ orderId: 'DEMO-LEGACY-01' }]);
 assert.deepEqual(plain(migrated.referral.stages), [{ stage: 'TESTED' }]);
 assert.deepEqual(plain(migrated.shareEvents), [], 'v1 migration excludes legacy display-only share events');
 
+const storeIdMigrationHarness = createContext();
+storeIdMigrationHarness.storage.set('amplifon-demo-state-v2', JSON.stringify({
+  schemaVersion: 2,
+  member: { homeStoreId: 'STORE-XH-001' },
+  store: { selectedStoreId: 'STORE-XH-001' },
+  referral: { storeId: 'STORE-XH-001', orgScope: 'STORE-XH-001', stages: [] },
+  points: { transactions: [{ type: 'earn', points: 20, storeId: 'STORE-XH-001', orgScope: 'STORE-XH-001' }] },
+  analytics: { events: [{ eventName: 'legacy_store', storeId: 'STORE-XH-001', orgScope: 'STORE-XH-001' }] },
+  shareEvents: [{ channel: 'WECHAT_FRIEND', storeId: 'STORE-XH-001', orgScope: 'STORE-XH-001' }]
+}));
+load(storeIdMigrationHarness.context, 'shared/demo-store.js');
+const storeIdMigrated = plain(storeIdMigrationHarness.context.AmplifonDemoStore.getState());
+assert.equal(storeIdMigrated.store.selectedStoreId, 'STORE-XUHUI-001');
+assert.equal(storeIdMigrated.member.homeStoreId, 'STORE-XUHUI-001');
+assert.equal(storeIdMigrated.referral.storeId, 'STORE-XUHUI-001');
+assert.equal(storeIdMigrated.referral.orgScope, 'STORE-XUHUI-001');
+assert.equal(storeIdMigrated.points.transactions[0].storeId, 'STORE-XUHUI-001');
+assert.equal(storeIdMigrated.analytics.events[0].orgScope, 'STORE-XUHUI-001');
+assert.equal(storeIdMigrated.shareEvents[0].storeId, 'STORE-XUHUI-001');
+const persistedStoreIdMigration = JSON.parse(storeIdMigrationHarness.storage.get('amplifon-demo-state-v2'));
+assert.equal(persistedStoreIdMigration.store.selectedStoreId, 'STORE-XUHUI-001', 'legacy store-ID crosswalk persists immediately');
+
 const { context, storage } = createContext();
 load(context, 'shared/contracts.js');
 load(context, 'shared/demo-store.js');

@@ -2,15 +2,10 @@
 (function attachOpsRuntime(global) {
   'use strict';
 
-  var ORG = Object.freeze({
-    CN: Object.freeze({ level: 'HQ', label: '全国', children: Object.freeze(['EAST', 'SOUTH']) }),
-    EAST: Object.freeze({ level: 'REGION_GROUP', label: '华东大区', children: Object.freeze(['EAST-1']) }),
-    'EAST-1': Object.freeze({ level: 'REGION', label: '上海区域', children: Object.freeze(['SHANGHAI']) }),
-    SHANGHAI: Object.freeze({ level: 'CITY', label: '上海市', children: Object.freeze(['STORE-XUHUI-001']) }),
-    'STORE-XUHUI-001': Object.freeze({ level: 'STORE', label: '徐汇门店', children: Object.freeze([]) }),
-    SOUTH: Object.freeze({ level: 'REGION_GROUP', label: '华南大区（空范围夹具）', children: Object.freeze([]) }),
-  });
-  var ROOTS = Object.freeze({ hq: 'CN', store: 'STORE-XUHUI-001' });
+  var hierarchy = global.AmplifonOrganizationHierarchy;
+  if (!hierarchy) throw new Error('ORGANIZATION_HIERARCHY_REQUIRED');
+  var ORG = hierarchy.nodes;
+  var ROOTS = hierarchy.roots;
   var STAGES = Object.freeze(['CREATED', 'SHARED', 'VIEWED', 'AUTHORIZED', 'BOUND', 'ARRIVED', 'TESTED', 'PURCHASED']);
 
   function error(code) { return { ok: false, code: code }; }
@@ -169,7 +164,8 @@
     global.addEventListener('amplifon-demo-change', render); render();
   }
   global.AmplifonOps = Object.assign(global.AmplifonOps || {}, {
-    ORG: ORG, setDashboardView: setDashboardView, drillTo: drillTo, getAllowedChildren: getAllowedChildren,
+    ORG: ORG, hierarchyLevels: hierarchy.levels, hierarchyContractId: hierarchy.contractId,
+    setDashboardView: setDashboardView, drillTo: drillTo, getAllowedChildren: getAllowedChildren,
   });
   if (global.document) {
     if (global.document.readyState === 'loading') global.document.addEventListener('DOMContentLoaded', attach);

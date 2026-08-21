@@ -344,7 +344,8 @@
         node.setAttribute('tabindex', '0');
       }
       node.classList.toggle('on', tab.file === current);
-      node.toggleAttribute('aria-current', tab.file === current);
+      if (tab.file === current) node.setAttribute('aria-current', 'page');
+      else node.removeAttribute('aria-current');
       if (node.dataset.shellTabBound) return;
       node.dataset.shellTabBound = 'true';
       const navigate = (event) => {

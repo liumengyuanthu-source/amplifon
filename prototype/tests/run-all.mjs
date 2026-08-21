@@ -24,6 +24,7 @@ const validators = [
   'validate-dashboard-drilldown.mjs',
   'validate-business-runtime.mjs',
   'validate-delivery-docs.mjs',
+  'validate-final-cross-task.mjs',
 ];
 const transcript = [];
 let failed = false;

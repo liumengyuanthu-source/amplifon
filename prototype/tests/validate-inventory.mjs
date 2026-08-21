@@ -8,8 +8,9 @@ import { scanOutboundReferences } from './outbound-scanner.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MOBILE = ['home', 'service', 'code', 'benefits', 'me', 'points', 'hearing-test', 'stores', 'store-detail', 'mall', 'mall-product', 'mall-confirm', 'mall-address', 'products', 'product-detail', 'r1', 'r2', 'r3', 'r4'];
 const PC = ['dashboard', 'dashboard_store', 'analytics', 'members', 'ambassadors', 'rewards', 'rules', 'reports', 'exceptions', 'store-workbench'];
+const INDEX_KEY_LABELS = { r1: 'MEMBER · 王阿姨', r3: 'INVITEE · 李伯伯' };
 const LOCAL_REF_PATTERN = /\b(?:href|src)\s*=\s*(["'])([^"']+)\1/g;
-const INDEX_CARD_PATTERN = /<a class="card" href="screens\/([^".]+)\.html"><span class="tag ([mp])">([^<]+)<\/span><b>([^<]+)<\/b><span>([^<]+)<\/span><\/a>/g;
+const INDEX_CARD_PATTERN = /<a\b(?=[^>]*\bclass="card")(?=[^>]*\bhref="screens\/([^"?.]+)\.html(?:\?[^"#]*)?")[^>]*><span class="tag ([mp])">([^<]+)<\/span><b>([^<]+)<\/b><span>([^<]+)<\/span><\/a>/g;
 const BODY_TAG_PATTERN = /<body\b[^>]*>/i;
 const externalUrls = [];
 
@@ -100,7 +101,7 @@ function assertIndexGroups() {
     assert.ok(card, `index card for ${file}`);
     assert.equal(card.tagClass, 'm', `${file} should stay in mobile group`);
     assert.equal(card.tagText, '移动', `${file} mobile tag text`);
-    assert.equal(card.key, name, `${file} key label`);
+    assert.equal(card.key, INDEX_KEY_LABELS[name] || name, `${file} key/fixture label`);
   }
 
   for (const name of PC) {

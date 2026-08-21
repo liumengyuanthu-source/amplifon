@@ -19,9 +19,9 @@
 | TC-13 | LOCAL PASS | member，低余额 fixture | 确认兑换 | 显示积分不足，不写订单/流水 | local | `validate-commerce-runtime.mjs` |
 | TC-14 | LOCAL PASS | member，确认页 | 快速连续点击确认 | 只创建一笔本地订单和一次扣分 | local | `validate-commerce-runtime.mjs` |
 | TC-15 | LOCAL PASS | 任何身份 | 检查地址/手机号/序列号 UI | 只使用掩码展示；无外部资源 | local | `validate-commerce-runtime.mjs` |
-| TC-16 | LOCAL PASS | 服务/门店页 | 点击电话、导航、选店动作 | 只给本地意图/反馈，不创建预约、电话或地图调用 | local | `validate-business-runtime.mjs` |
+| TC-16 | LOCAL PASS | 服务/门店页 | 点击电话、导航、选择徐汇门店 | 只给本地意图/反馈，不创建预约、电话或地图调用；移动选择、member home store、referral scope 与 PC 均为 `STORE-XUHUI-001` | local | `validate-business-runtime.mjs` / `validate-final-cross-task.mjs` |
 | TC-17 | OUT OF SCOPE | 首页/服务/我的 | 搜索预约相关 UI 与状态 | 无下次预约/同步成功；预约不在本期且不可同步 | scope | `validate-business-runtime.mjs` |
-| TC-18 | LOCAL PASS | HQ dashboard | GLOBAL 逐级点击至 STORE，再点面包屑 | 只显示直接子级，禁止跳级 | local | `validate-dashboard-drilldown.mjs` |
+| TC-18 | LOCAL PASS | HQ dashboard | 按 HQ → REGION_GROUP → REGION → CITY → STORE 逐级点击，再点面包屑 | 只显示 machine-readable contract 的直接子级，禁止跳级 | local | `validate-dashboard-drilldown.mjs` / `validate-final-cross-task.mjs` |
 | TC-19 | LOCAL PASS | Store dashboard | 尝试进入 HQ/换门店 | 无总部入口、无跨店数据；范围锁定 | local | `validate-dashboard-drilldown.mjs` |
 | TC-20 | LOCAL PASS | 手机 R4 后打开 HQ/Store | 对比 referral/奖励 | PC 与移动端消费同一 DemoStore，范围过滤正确 | local | `validate-dashboard-drilldown.mjs` |
 | TC-21 | LOCAL PASS | 375/390/430 与 1440 | 运行布局检查 | shell、触控、桌面布局与点击链稳定 | local | `validate-responsive.mjs` + screenshot artifacts |

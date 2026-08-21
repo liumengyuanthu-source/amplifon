@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -25,6 +26,11 @@ const testCases = content['test-cases.md'];
 const brd = content['brd-phase1.md'];
 const traceability = content['figma-traceability.md'];
 const sourceMap = JSON.parse(readFileSync(path.join(root, 'assets', 'figma-section1', 'source-map.json'), 'utf8'));
+const hierarchyContext = vm.createContext({ window: {} });
+vm.runInContext(readFileSync(path.join(root, 'shared', 'organization-hierarchy.js'), 'utf8'), hierarchyContext, { filename: 'organization-hierarchy.js' });
+const organizationHierarchy = JSON.parse(JSON.stringify(hierarchyContext.window.AmplifonOrganizationHierarchy));
+const hierarchyPath = organizationHierarchy.levels.join(' → ');
+const verificationReport = readFileSync(path.join(root, 'artifacts', 'verification-report.md'), 'utf8');
 
 function markdownTable(source, requiredHeaders, label) {
   const lines = source.split('\n');
@@ -67,9 +73,23 @@ for (const row of fieldRows) {
 for (const marker of ['群脉客户直签', '预约不在本期', '不可同步', '家庭协同', '定期推送']) {
   assert.ok(brd.includes(marker), `BRD carries Phase 1 boundary: ${marker}`);
 }
-for (const marker of ['GET / POST', 'PENDING_INTEGRATION', 'Idempotency-Key', 'GLOBAL → REGION → AREA → CITY → STORE', 'IT 确认 Owner']) {
+for (const marker of ['GET / POST', 'PENDING_INTEGRATION', 'Idempotency-Key', 'IT 确认 Owner']) {
   assert.ok(contract.includes(marker), `contract retains ${marker}`);
 }
+assert.deepEqual(organizationHierarchy.levels, ['HQ', 'REGION_GROUP', 'REGION', 'CITY', 'STORE'], 'machine-readable hierarchy uses the runtime five-level model');
+for (const [label, source] of [
+  ['BRD', brd], ['front/back contract', contract], ['field mapping', fieldMap],
+  ['test cases', testCases], ['verification report', verificationReport],
+]) {
+  assert.ok(source.includes(hierarchyPath), `${label} matches machine-readable hierarchy ${hierarchyPath}`);
+  assert.doesNotMatch(source, /GLOBAL\s*(?:→|->)\s*REGION\s*(?:→|->)\s*AREA/, `${label} excludes obsolete GLOBAL/AREA hierarchy`);
+}
+const hierarchyRow = fieldRows.find((row) => row['Canonical field'] === '`hierarchy_level`');
+assert.ok(hierarchyRow, 'field mapping declares hierarchy_level');
+for (const level of organizationHierarchy.levels) assert.ok(hierarchyRow['Enum / format'].includes(level), `hierarchy_level enum includes runtime level ${level}`);
+const opsRuntime = readFileSync(path.join(root, 'shared', 'ops-runtime.js'), 'utf8');
+assert.match(opsRuntime, /global\.AmplifonOrganizationHierarchy/, 'dashboard runtime consumes the machine-readable hierarchy source');
+assert.match(fieldMap, /canonical `STORE-XUHUI-001`/, 'field mapping declares the canonical Xuhui store ID');
 const operationRows = markdownTable(contract, ['Client operation / endpoint direction', 'Normalized request example', 'Normalized response example', 'Auth / idempotency', 'Error map', 'Source-system status / owner'], 'operation contract');
 for (const row of operationRows) {
   for (const column of ['Client operation / endpoint direction', 'Normalized request example', 'Normalized response example', 'Auth / idempotency', 'Error map', 'Source-system status / owner']) {

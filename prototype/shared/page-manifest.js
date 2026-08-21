@@ -13,7 +13,7 @@
     { file: 'mall-product.html', kind: 'mobile', title: '商品详情', backTarget: 'mall.html', screenId: 'MP-MALL-PRODUCT-01', figmaNode: '2829:2523', sourceLevel: 'node-context' },
     { file: 'mall-confirm.html', kind: 'mobile', title: '兑换确认', backTarget: 'mall-product.html', screenId: 'MP-MALL-CONFIRM-01', figmaNode: '2831:3375', sourceLevel: 'node-context' },
     { file: 'mall-address.html', kind: 'mobile', title: '收货地址', backTarget: 'mall-confirm.html', screenId: 'MP-MALL-ADDRESS-01', figmaNode: '2831:3704', sourceLevel: 'section-overview' },
-    { file: 'products.html', kind: 'mobile', title: '商品管理', backTarget: 'me.html', screenId: 'MP-PRODUCTS-01', figmaNode: '2835:4070', sourceLevel: 'node-context' },
+    { file: 'products.html', kind: 'mobile', title: '我的产品', backTarget: 'me.html', screenId: 'MP-PRODUCTS-01', figmaNode: '2835:4070', sourceLevel: 'node-context' },
     { file: 'product-detail.html', kind: 'mobile', title: '产品详情', backTarget: 'products.html', screenId: 'MP-PRODUCT-DETAIL-01', figmaNode: '2835:4633', sourceLevel: 'node-context' },
     { file: 'r1.html', kind: 'mobile', title: 'R1 推荐首页', backTarget: 'home.html', screenId: 'MP-REFERRAL-01', figmaNode: '2835:4904', sourceLevel: 'node-context' },
     { file: 'r2.html', kind: 'mobile', title: 'R2 邀请海报', backTarget: 'r1.html', screenId: 'MP-REFERRAL-02', figmaNode: '2838:5624', sourceLevel: 'section-overview' },

@@ -8,7 +8,8 @@
 
   var STORAGE_KEY = 'amplifon-demo-state-v2';
   var LEGACY_STORAGE_KEY = 'amplifon-demo-state-v1';
-  var DEMO_REFERRAL_STORE_ID = 'STORE-XUHUI-001';
+  var CANONICAL_XUHUI_STORE_ID = 'STORE-XUHUI-001';
+  var LEGACY_STORE_IDS = { 'STORE-XH-001': CANONICAL_XUHUI_STORE_ID };
   var CATALOG = {
     'SKU-DRYBOX-001': {
       name: '助听器电子干燥盒', price: 1200, image: 'mall-drybox.png', stockStatus: 'DEMO_AVAILABLE'
@@ -34,6 +35,7 @@
         referralInviterId: null
       },
       member: { memberId: null, tierCode: null, tierLabel: null, homeStoreId: null },
+      store: { selectedStoreId: CANONICAL_XUHUI_STORE_ID },
       points: { availableBalance: 1260, pendingAmount: 7500, transactions: [] },
       mall: {
         selectedSku: 'SKU-DRYBOX-001', orders: [], addressId: 'ADDR-DEMO-01',
@@ -42,7 +44,8 @@
       referral: {
         referralId: 'REF-DEMO-001', inviterMemberId: 'MEM-WANG-001', inviteeLeadId: null,
         currentStage: 'CREATED', stages: [], rewardStatus: 'NOT_ELIGIBLE',
-        storeId: DEMO_REFERRAL_STORE_ID, orgScope: DEMO_REFERRAL_STORE_ID
+        inviteeDisplaySalutation: '李伯伯', inviteeWechatNickname: '上善若水', rewardPoints: 500,
+        storeId: CANONICAL_XUHUI_STORE_ID, orgScope: CANONICAL_XUHUI_STORE_ID
       },
       analytics: { events: [] },
       shareEvents: []
@@ -80,7 +83,7 @@
   function applyV2(saved) {
     var state = defaultState();
     if (!saved || saved.schemaVersion !== 2) return state;
-    ['identity', 'member', 'points', 'mall', 'referral', 'analytics'].forEach(function (key) {
+    ['identity', 'member', 'store', 'points', 'mall', 'referral', 'analytics'].forEach(function (key) {
       if (saved[key] && typeof saved[key] === 'object') Object.assign(state[key], saved[key]);
     });
     if (Array.isArray(saved.shareEvents)) state.shareEvents = saved.shareEvents;
@@ -111,9 +114,40 @@
   function normalizeReferralScope(state) {
     var referral = state.referral || {};
     var changed = false;
-    if (!referral.storeId) { referral.storeId = DEMO_REFERRAL_STORE_ID; changed = true; }
+    if (!referral.storeId) { referral.storeId = CANONICAL_XUHUI_STORE_ID; changed = true; }
     if (!referral.orgScope) { referral.orgScope = referral.storeId; changed = true; }
     state.referral = referral;
+    return changed;
+  }
+
+  function canonicalStoreId(storeId) {
+    return LEGACY_STORE_IDS[storeId] || storeId;
+  }
+
+  function normalizeStoreIds(state) {
+    var changed = false;
+    var fields = [
+      [state.store, 'selectedStoreId'],
+      [state.member, 'homeStoreId'],
+      [state.referral, 'storeId'],
+      [state.referral, 'orgScope']
+    ];
+    fields.forEach(function (entry) {
+      var owner = entry[0]; var key = entry[1];
+      if (!owner || !owner[key]) return;
+      var canonical = canonicalStoreId(owner[key]);
+      if (canonical !== owner[key]) { owner[key] = canonical; changed = true; }
+    });
+    [state.shareEvents, state.analytics && state.analytics.events, state.points && state.points.transactions].forEach(function (entries) {
+      if (!Array.isArray(entries)) return;
+      entries.forEach(function (entry) {
+        if (!entry || typeof entry !== 'object') return;
+        ['storeId', 'orgScope'].forEach(function (key) {
+          var canonical = canonicalStoreId(entry[key]);
+          if (canonical && canonical !== entry[key]) { entry[key] = canonical; changed = true; }
+        });
+      });
+    });
     return changed;
   }
 
@@ -135,7 +169,10 @@
       var saved = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
       if (saved) {
         var applied = applyV2(JSON.parse(saved));
-        if (normalizeReferralRewards(applied) || normalizeReferralScope(applied)) persistLoadedState(applied);
+        var normalizedRewards = normalizeReferralRewards(applied);
+        var normalizedScope = normalizeReferralScope(applied);
+        var normalizedStores = normalizeStoreIds(applied);
+        if (normalizedRewards || normalizedScope || normalizedStores) persistLoadedState(applied);
         return applied;
       }
       var legacy = global.localStorage && global.localStorage.getItem(LEGACY_STORAGE_KEY);
@@ -143,6 +180,7 @@
         var migrated = migrateV1(JSON.parse(legacy));
         normalizeReferralRewards(migrated);
         normalizeReferralScope(migrated);
+        normalizeStoreIds(migrated);
         persistLoadedState(migrated);
         return migrated;
       }
@@ -216,6 +254,8 @@
     state.identity.bindingStatus = 'BOUND';
     state.identity.referralInviterId = state.referral.inviterMemberId;
     state.member = { memberId: null, tierCode: null, tierLabel: null, homeStoreId: null };
+    state.referral.inviteeDisplaySalutation = state.identity.displaySalutation;
+    state.referral.inviteeWechatNickname = state.identity.wechatNickname;
     emit();
     return state;
   }
@@ -229,7 +269,8 @@
       state.referral.rewardStatus = 'ISSUED';
       return emit();
     }
-    var points = Number(amount || 500);
+    var points = Number(amount || state.referral.rewardPoints || 500);
+    state.referral.rewardPoints = points;
     state.points.availableBalance += points;
     state.points.transactions.unshift({
       transactionId: 'POINTS-DEMO-' + String(state.points.transactions.length + 1).padStart(3, '0'),
@@ -258,6 +299,16 @@
     return event;
   }
 
+  function selectServiceStore(storeId) {
+    var canonical = canonicalStoreId(storeId);
+    if (!canonical) throw new Error('STORE_ID_REQUIRED');
+    state.store.selectedStoreId = canonical;
+    if (state.identity.mode === 'MEMBER') state.member.homeStoreId = canonical;
+    state.referral.storeId = canonical;
+    state.referral.orgScope = canonical;
+    return emit();
+  }
+
   function track(eventName, payload) {
     var event = Object.assign({}, payload || {}, {
       eventId: 'AN-DEMO-' + String(state.analytics.events.length + 1).padStart(4, '0'),
@@ -284,6 +335,7 @@
     verifyMember: verifyMember,
     track: track,
     recordShare: recordShare,
+    selectServiceStore: selectServiceStore,
     selectSku: function (sku) {
       if (!state.mall.catalog[sku]) throw new Error('SKU_NOT_FOUND');
       state.mall.selectedSku = sku;

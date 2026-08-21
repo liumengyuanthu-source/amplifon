@@ -142,18 +142,15 @@ try {
   check((await bodyText(cdp)).includes('演示分享'), 'share sheet should disclose demo-only behavior');
 
   await cdp.navigate('r1.html', MOBILE_390);
-  await cdp.clickAndWaitForFile('[data-nav="r3.html"]', 'r3.html');
+  await cdp.clickAndWaitForFile('[data-nav="r4.html"]', 'r4.html');
+  check(/积分|到账|奖励/.test(await bodyText(cdp)), 'R1 progress should open R4 mock reward progress/results');
+  await cdp.navigate('r2.html', MOBILE_390);
+  await cdp.clickAndWaitForFile('[data-invitee-demo-link]', 'r3.html');
   const r3Text = await bodyText(cdp);
   check(r3Text.includes('王阿姨'), 'R3 should show 王阿姨 mock referral context');
-  check(/积分|奖励进度/.test(r3Text), 'R3 should show points or reward-progress mock copy');
+  check(/手机号|听力检查/.test(r3Text), 'R3 should show invitee verification and hearing-service copy');
   await cdp.clickAndWaitForFile('[data-nav="r4.html"]', 'r4.html');
   check(/积分|到账|奖励/.test(await bodyText(cdp)), 'R4 should show mock reward progress/results');
-  await cdp.click('[data-remind-friend]');
-  await cdp.waitFor(
-    "document.querySelector('[data-remind-friend]')?.dataset.demoReminded === 'true'",
-    'R4 reminder demo feedback',
-  );
-  check((await bodyText(cdp)).includes('已记录提醒（演示）'), 'R4 reminder should show explicit demo feedback');
 
   await cdp.navigate('stores.html', MOBILE_390);
   const storesText = await bodyText(cdp);
@@ -166,10 +163,10 @@ try {
   const sortedStoreIds = await cdp.evaluate("Array.from(document.querySelectorAll('[data-store-card]:not([hidden])')).map(node => node.dataset.storeId)");
   check(sortedStoreIds[0] === 'STORE-JA-002', `distance sorting should alter the display to far-first (got ${JSON.stringify(sortedStoreIds)})`);
   await beginStoreIntentCapture(cdp);
-  await exerciseStoreActions(cdp, '[data-store-card][data-store-id="STORE-XH-001"]', 'STORE-XH-001', 'stores.html');
+  await exerciseStoreActions(cdp, '[data-store-card][data-store-id="STORE-XUHUI-001"]', 'STORE-XUHUI-001', 'stores.html');
   await checkNoNewContextRequests(cdp, 'stores.html');
   await checkLocalIntegrationSurface(cdp, 'stores.html');
-  await cdp.clickAndWaitForFile('a[href="store-detail.html?store=STORE-XH-001"]', 'store-detail.html');
+  await cdp.clickAndWaitForFile('a[href="store-detail.html?store=STORE-XUHUI-001"]', 'store-detail.html');
   check((await bodyText(cdp)).includes('演示：徐汇门店'), 'stores -> detail should preserve selected store mock context');
   check((await bodyText(cdp)).includes('本期不新增预约；如需安排服务，请直接联系门店'), 'store detail should show the exact no-appointment boundary');
   const appointmentControls = await cdp.evaluate(`Array.from(document.querySelectorAll('a,button,input,select,textarea,[role="button"]'))
@@ -177,11 +174,11 @@ try {
     .filter((control) => /预约|appointment|(?:^|[-_.])(create|confirm|sync)(?:$|[-_.])/i.test(control.text + ' ' + control.action + ' ' + control.href))`);
   check(appointmentControls.length === 0, `store detail should expose no appointment create/confirm/sync control (got ${JSON.stringify(appointmentControls)})`);
   await beginStoreIntentCapture(cdp);
-  await exerciseStoreActions(cdp, '[data-store-detail]', 'STORE-XH-001', 'store-detail.html');
+  await exerciseStoreActions(cdp, '[data-store-detail]', 'STORE-XUHUI-001', 'store-detail.html');
   await checkNoNewContextRequests(cdp, 'store-detail.html');
   await checkLocalIntegrationSurface(cdp, 'store-detail.html');
 
-  await cdp.navigate('mall.html', MOBILE_390);
+  await navigateWithIdentity(cdp, 'mall.html', 'member');
   await cdp.clickAndWaitForFile('a.item[href="mall-product.html"]', 'mall-product.html');
   await cdp.clickAndWaitForFile('a.primary[href="mall-confirm.html"]', 'mall-confirm.html');
   await cdp.clickAndWaitForFile('a[href="mall-address.html"]', 'mall-address.html');
@@ -292,7 +289,7 @@ try {
 
 assert.equal(failures.length, 0, `Business runtime violations (${failures.length}):\n${failures.map((item) => `- ${item}`).join('\n')}`);
 console.log('PASS runtime store-led home -> me and R1 -> R2 share sheet');
-console.log('PASS runtime R1 -> R3 -> R4 with 王阿姨, points/reward, and reminder demo feedback');
+console.log('PASS runtime R1 -> R4 progress and R2 -> R3 invitee -> R4 routes');
 console.log('PASS runtime stores -> detail and mall -> product -> confirm -> address -> redemption result');
 console.log('PASS runtime customer-service fallback remains demo-only (no tel:/backend integration)');
 console.log('PASS runtime stable service, QR, tier, and balance selectors');

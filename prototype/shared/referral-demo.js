@@ -67,14 +67,20 @@
         stage('AUTHORIZED'); store().bindInviteeLead(bound.leadId); stage('BOUND'); analytics('referral_phone_verified', { phoneLast4: phoneLast4 }); analytics('referral_bound', { leadId: bound.leadId });
         if (feedback) feedback.textContent = '验证并绑定成功（本地演示）；可继续体验听力测试与到店服务。'; renderInvitee(); return bound;
       });
+    }).catch(function (error) {
+      if (feedback) feedback.textContent = '本地演示未能完成验证，请重试或联系门店。';
+      analytics('referral_phone_verify_failed', { reason: error && error.message || 'UNKNOWN' });
+      return { ok: false, error: { code: error && error.message || 'LOCAL_DEMO_ERROR' } };
     });
   }
   function renderProgress() {
     var root = document.querySelector('[data-referral-progress]'); if (!root) return;
-    var referral = store().getState().referral; var labels = { BOUND: '已绑定', ARRIVED: '已到店', TESTED: '已测听', PURCHASED: '已成交' }; var next = NEXT_STAGE[referral.currentStage]; var order = ['BOUND', 'ARRIVED', 'TESTED', 'PURCHASED'];
-    root.innerHTML = '<div class="referral-live-card"><p>受邀人：李伯伯（微信昵称：上善若水）</p><h3>当前进度：' + (labels[referral.currentStage] || '等待受邀人验证') + '</h3><p>关系 ID：' + referral.referralId + ' · 介绍人：' + referral.inviterMemberId + '</p><ol class="referral-stage-list">'
+    var currentState = store().getState(); var referral = currentState.referral; var labels = { BOUND: '已绑定', ARRIVED: '已到店', TESTED: '已测听', PURCHASED: '已成交' }; var next = NEXT_STAGE[referral.currentStage]; var order = ['BOUND', 'ARRIVED', 'TESTED', 'PURCHASED'];
+    var reward = currentState.points.transactions.find(function (entry) { return entry.referralId === referral.referralId && entry.reason === 'referral_reward'; });
+    var rewardPoints = reward ? reward.points : referral.rewardPoints;
+    root.innerHTML = '<div class="referral-live-card" data-referral-record data-referral-id="' + referral.referralId + '" data-store-id="' + referral.storeId + '"><p>受邀人：' + referral.inviteeDisplaySalutation + '（微信昵称：' + referral.inviteeWechatNickname + '）</p><h3>当前进度：' + (labels[referral.currentStage] || '等待受邀人验证') + '</h3><p>关系 ID：' + referral.referralId + ' · 介绍人：' + referral.inviterMemberId + '</p><ol class="referral-stage-list">'
       + order.map(function (item) { return '<li class="' + (order.indexOf(item) <= order.indexOf(referral.currentStage) ? 'is-done' : '') + '">' + labels[item] + '</li>'; }).join('')
-      + '</ol><p data-referral-reward>' + (referral.rewardStatus === 'ISSUED' ? '奖励已发放：+500 积分，已写入同一积分流水。' : '完成成交后将发放 +500 演示积分。') + '</p>'
+      + '</ol><p data-referral-reward>' + (referral.rewardStatus === 'ISSUED' ? '奖励已发放：+' + rewardPoints + ' 积分，已写入同一积分流水。' : '完成成交后将发放 +' + rewardPoints + ' 演示积分。') + '</p>'
       + (next ? '<button type="button" class="remind" data-referral-advance>推进演示阶段：' + labels[next] + '</button>' : '<button type="button" class="remind" data-referral-advance disabled>演示阶段已完成</button>') + '</div>';
   }
   function advanceProgress() { var next = NEXT_STAGE[store().getState().referral.currentStage]; if (!next) return store().getState(); stage(next); analytics('referral_stage_advanced', { referralStage: next }); if (next === 'PURCHASED') store().issueReferralReward(500); renderProgress(); return store().getState(); }

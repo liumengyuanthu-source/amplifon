@@ -21,7 +21,7 @@ const keySelectors = {
   'hearing-test.html': '[data-hearing-intro]', 'stores.html': '[data-store-list]', 'store-detail.html': '[data-store-detail]',
   'mall.html': '[data-commerce-access],a.item[href="mall-product.html"]', 'mall-product.html': '[data-commerce-access],[data-redeem-entry]',
   'mall-confirm.html': '[data-commerce-access],[data-confirm]', 'mall-address.html': '[data-commerce-access],[data-save-address]',
-  'products.html': '[data-product-card]', 'product-detail.html': '[data-product-field]', 'r1.html': '.hero',
+  'products.html': '[data-product-card],[data-product-access]', 'product-detail.html': '[data-product-field],[data-product-access]', 'r1.html': '.hero',
   'r2.html': '[data-referral-poster]', 'r3.html': '[data-invitee-landing]', 'r4.html': '[data-referral-progress]',
 };
 const failures = [];
@@ -176,7 +176,11 @@ try {
       await inspectOrigin(cdp, file, MOBILE_430, fontScale, 'native');
       await inspectOrigin(cdp, file, DESKTOP_1440, fontScale, 'stage');
       await cdp.navigate(file, MOBILE_390, { fontScale });
-      if (fontScale === 1) await capture(cdp, `figma-${file.replace('.html', '')}-390x844-default.png`, MOBILE_390);
+      if (file === 'products.html' || file === 'product-detail.html') continue;
+      if (file === 'r1.html' && fontScale === 1) {
+        await navigateWithQuery(cdp, file, MOBILE_390, '?identity=member');
+        await capture(cdp, 'figma-r1-member-390x844.png', MOBILE_390);
+      } else if (fontScale === 1) await capture(cdp, `figma-${file.replace('.html', '')}-390x844-default.png`, MOBILE_390);
       else await capture(cdp, `figma-${file.replace('.html', '')}-390x844-font-125.png`, MOBILE_390);
     }
   }
@@ -190,6 +194,10 @@ try {
 
   // Required state captures are independently reloaded so fixture state cannot leak into another image.
   for (const identity of ['guest', 'member', 'invitee']) { await navigateWithQuery(cdp, 'home.html', MOBILE_390, `?identity=${identity}`); await capture(cdp, `figma-home-${identity}-390x844.png`, MOBILE_390); }
+  for (const file of ['products.html', 'product-detail.html']) for (const identity of ['guest', 'member']) {
+    await navigateWithQuery(cdp, file, MOBILE_390, `?identity=${identity}`);
+    await capture(cdp, `figma-${file.replace('.html', '')}-${identity}-390x844.png`, MOBILE_390);
+  }
   await navigateWithQuery(cdp, 'r2.html', MOBILE_390); await cdp.click('[data-action="share"]');
   check(await cdp.evaluate("!document.querySelector('.referral-share-sheet')?.hidden"), 'R2 share modal must be visible'); await capture(cdp, 'figma-r2-share-modal-390x844.png', MOBILE_390);
   await navigateWithQuery(cdp, 'r3.html', MOBILE_390, '?invitee=1&identity=invitee');
@@ -214,4 +222,4 @@ try {
 assert.equal(failures.length, 0, `Figma responsive visual violations (${failures.length}):\n${failures.map((item) => `- ${item}`).join('\n')}`);
 console.log('PASS 19 mobile pages at 390x844, 430x932, desktop 390x844 stage, and 125% font scale');
 console.log('PASS 375x812 primary-route acceptance, origin-only one-scroll validation, fixed shell, visible return, and non-obscuring 400 control');
-console.log('PASS formal screenshots: all mobile baseline/font125 plus identity, referral, commerce, store-action, HQ, and store-dashboard states');
+console.log('PASS formal screenshots: mobile baseline/font125 plus explicit product identity, referral, commerce, store-action, HQ, and store-dashboard states');

@@ -39,7 +39,7 @@ For every write, client policy requires an `Idempotency-Key`; whether a given pr
 | redemption | local order and balance update | atomic inventory, points, address and order transaction |
 | HQ/store scope | direct-child local drilldown; store lock | backend RBAC, scope and audited query |
 
-The fixed hierarchy is `GLOBAL → REGION → AREA → CITY → STORE`. The client requires only permitted direct children; a STORE scope is locked. Actual production authorization behavior remains PENDING_INTEGRATION.
+The canonical runtime hierarchy is `HQ → REGION_GROUP → REGION → CITY → STORE`, sourced from `shared/organization-hierarchy.js`. The client requires only permitted direct children; a STORE scope is locked. The canonical Xuhui node/store identifier is `STORE-XUHUI-001` across mobile intent, member home store, referral scope and PC authorization; persisted legacy `STORE-XH-001` is accepted only through the documented local migration crosswalk. Actual production authorization behavior remains PENDING_INTEGRATION.
 
 ## Mandatory integration gates
 

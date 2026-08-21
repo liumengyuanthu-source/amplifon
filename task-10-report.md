@@ -47,3 +47,12 @@ Every generated image was reviewed for header/back, origin content, clipping, im
 
 - All business data remains local `DemoStore` evidence. CRM/SCRM, real reward ledger, phone, address, inventory, and map integrations remain outside Phase 1 and are labeled in the UI.
 - At 125%, some below-fold content naturally begins outside the origin screenshot; it is neither clipped nor covered and remains reachable through the sole `.app-scroll` region.
+
+## Fix Round 1 — R2 benefit strip
+
+Review I-1/I-2 found that the third R2 benefit label crossed the poster’s light diagonal area. The original translucent white chip (`alpha=0.1`) left the text geometrically present but visually indistinct.
+
+- RED: the strengthened R2-specific gate failed all four acceptance variants (375, 390, 430 default and 390/125). It verified three exact strings (`约 30 分钟`、`无需设备`、`专属邀请`), bounds, size, and overflow; each chip had alpha `0.1`, contrast `1.00`, and a CDP screenshot pixel probe inconsistent with an opaque chip surface.
+- Fix: the existing strip location and poster composition are retained. The three chips now use a three-column grid with opaque `#8E0D24` surfaces, white text, gold outline, and compact two-line-safe layout under enlarged type.
+- GREEN: every acceptance variant now asserts three exact chips, all content inside the poster, no strip/chip overflow, 12px+ type, one or two readable lines, opaque background, contrast >=4.5, and an internal screenshot pixel matching the chip background.
+- Manual review: the regenerated 375, 390, 430, 390/125 images and R2 share-modal all show the complete third label above the QR area with stable contrast. At 125%, `约 30 分钟` uses two lines; all three labels remain complete and distinguishable.

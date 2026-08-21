@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
+import { inflateSync } from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DESKTOP_1440, MOBILE_390, MOBILE_430, launchBrowser } from './browser-harness.mjs';
@@ -102,6 +103,69 @@ async function inspectDashboard125(cdp, file) {
   }
 }
 
+function decodeRgbaPng(buffer) {
+  const signature = '89504e470d0a1a0a';
+  if (buffer.subarray(0, 8).toString('hex') !== signature) throw new Error('R2 pixel probe expected PNG');
+  let offset = 8; let width; let height; let bytesPerPixel; const idat = [];
+  while (offset < buffer.length) {
+    const length = buffer.readUInt32BE(offset); const type = buffer.subarray(offset + 4, offset + 8).toString('ascii');
+    const data = buffer.subarray(offset + 8, offset + 8 + length); offset += 12 + length;
+    if (type === 'IHDR') { width = data.readUInt32BE(0); height = data.readUInt32BE(4); bytesPerPixel = data[9] === 6 ? 4 : data[9] === 2 ? 3 : 0; if (data[8] !== 8 || !bytesPerPixel || data[12] !== 0) throw new Error(`R2 pixel probe requires 8-bit RGB/RGBA PNG (type=${data[9]})`); }
+    if (type === 'IDAT') idat.push(data);
+    if (type === 'IEND') break;
+  }
+  const raw = inflateSync(Buffer.concat(idat)); const stride = width * bytesPerPixel; const pixels = Buffer.alloc(stride * height); let source = 0;
+  for (let y = 0; y < height; y += 1) {
+    const filter = raw[source++]; const row = pixels.subarray(y * stride, (y + 1) * stride); const previous = y ? pixels.subarray((y - 1) * stride, y * stride) : null;
+    for (let x = 0; x < stride; x += 1) {
+      const value = raw[source++]; const left = x >= bytesPerPixel ? row[x - bytesPerPixel] : 0; const up = previous ? previous[x] : 0; const upLeft = previous && x >= bytesPerPixel ? previous[x - bytesPerPixel] : 0;
+      if (filter === 0) row[x] = value;
+      else if (filter === 1) row[x] = (value + left) & 255;
+      else if (filter === 2) row[x] = (value + up) & 255;
+      else if (filter === 3) row[x] = (value + Math.floor((left + up) / 2)) & 255;
+      else if (filter === 4) { const p = left + up - upLeft; const pa = Math.abs(p - left); const pb = Math.abs(p - up); const pc = Math.abs(p - upLeft); row[x] = (value + (pa <= pb && pa <= pc ? left : pb <= pc ? up : upLeft)) & 255; }
+      else throw new Error(`R2 pixel probe unsupported PNG filter ${filter}`);
+    }
+  }
+  return { width, height, bytesPerPixel, pixels };
+}
+
+function relativeLuminance([red, green, blue]) {
+  const channel = (value) => { const normalized = value / 255; return normalized <= .03928 ? normalized / 12.92 : ((normalized + .055) / 1.055) ** 2.4; };
+  return .2126 * channel(red) + .7152 * channel(green) + .0722 * channel(blue);
+}
+
+async function inspectR2BenefitStrip(cdp, viewport, fontScale) {
+  await cdp.navigate('r2.html', viewport, { fontScale });
+  const probe = await cdp.evaluate(`(() => {
+    const poster = document.querySelector('[data-referral-poster]'); const strip = poster?.querySelector('.benefit-strip');
+    const rect = (node) => { const value = node.getBoundingClientRect(); return { left:value.left, top:value.top, right:value.right, bottom:value.bottom, width:value.width, height:value.height }; };
+    const parse = (value) => { const match = value.match(/rgba?\\(([^)]+)\\)/); if (!match) return null; const parts = match[1].split(',').map(Number); return { rgb:parts.slice(0,3), alpha:parts.length === 4 ? parts[3] : 1 }; };
+    const chips = Array.from(strip?.querySelectorAll('span') ?? []).map((chip) => { const style = getComputedStyle(chip); const bounds = rect(chip); const range = document.createRange(); range.selectNodeContents(chip); return { text:chip.textContent.trim(), bounds, scrollWidth:chip.scrollWidth, clientWidth:chip.clientWidth, lines:range.getClientRects().length, fontSize:Number.parseFloat(style.fontSize), color:parse(style.color), background:parse(style.backgroundColor) }; });
+    return { poster: poster ? rect(poster) : null, strip: strip ? { ...rect(strip), scrollWidth:strip.scrollWidth, clientWidth:strip.clientWidth } : null, chips };
+  })()`);
+  const context = `R2 benefit strip @ ${viewport.width}x${viewport.height} font=${fontScale * 100}%`;
+  const expected = ['约 30 分钟', '无需设备', '专属邀请'];
+  check(probe.chips.length === 3, `${context}: requires three poster benefit chips, got ${probe.chips.length}`);
+  check(JSON.stringify(probe.chips.map((chip) => chip.text)) === JSON.stringify(expected), `${context}: benefit copy must be exact ${JSON.stringify(expected)}, got ${JSON.stringify(probe.chips.map((chip) => chip.text))}`);
+  check(probe.strip?.scrollWidth <= probe.strip?.clientWidth + 1, `${context}: benefit strip must not horizontally overflow (${probe.strip?.scrollWidth}/${probe.strip?.clientWidth})`);
+  for (const chip of probe.chips) {
+    check(chip.bounds.width > 0 && chip.bounds.height > 0 && chip.bounds.left >= probe.poster.left && chip.bounds.right <= probe.poster.right && chip.bounds.top >= probe.poster.top && chip.bounds.bottom <= probe.poster.bottom, `${context}: ${chip.text} must remain entirely within the poster`);
+    check(chip.scrollWidth <= chip.clientWidth + 1 && chip.lines >= 1 && chip.lines <= 2 && chip.fontSize >= 12, `${context}: ${chip.text} must fit in at most two readable lines without overflow at >=12px (${chip.lines} lines)`);
+    const contrast = chip.color && chip.background ? (Math.max(relativeLuminance(chip.color.rgb), relativeLuminance(chip.background.rgb)) + .05) / (Math.min(relativeLuminance(chip.color.rgb), relativeLuminance(chip.background.rgb)) + .05) : 0;
+    check(chip.background?.alpha === 1 && contrast >= 4.5, `${context}: ${chip.text} needs opaque background and >=4.5 contrast (alpha=${chip.background?.alpha}, contrast=${contrast.toFixed(2)})`);
+  }
+  const image = decodeRgbaPng(Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true })).data, 'base64'));
+  for (const chip of probe.chips) {
+    const background = chip.background?.rgb || [0, 0, 0]; let nearest = { distance: Infinity, sample: [] };
+    for (let x = Math.ceil(chip.bounds.left + 5); x <= Math.floor(chip.bounds.right - 5); x += 3) for (let y = Math.ceil(chip.bounds.top + 5); y <= Math.floor(chip.bounds.bottom - 5); y += 3) {
+      const pixel = (y * image.width + x) * image.bytesPerPixel; const sample = [image.pixels[pixel], image.pixels[pixel + 1], image.pixels[pixel + 2]]; const distance = Math.hypot(sample[0] - background[0], sample[1] - background[1], sample[2] - background[2]);
+      if (distance < nearest.distance) nearest = { distance, sample };
+    }
+    check(nearest.distance <= 24, `${context}: screenshot pixel probe for ${chip.text} does not contain its opaque chip background (${nearest.sample.join(',')} vs ${background.join(',')})`);
+  }
+}
+
 const cdp = await launchBrowser(root);
 try {
   console.log('INFO Chrome system Chrome');
@@ -122,6 +186,7 @@ try {
     await cdp.navigate(file, MOBILE_430);
     await capture(cdp, `figma-${file.replace('.html', '')}-430x932-default.png`, MOBILE_430);
   }
+  for (const [viewport, fontScale] of [[MOBILE_375, 1], [MOBILE_390, 1], [MOBILE_430, 1], [MOBILE_390, 1.25]]) await inspectR2BenefitStrip(cdp, viewport, fontScale);
 
   // Required state captures are independently reloaded so fixture state cannot leak into another image.
   for (const identity of ['guest', 'member', 'invitee']) { await navigateWithQuery(cdp, 'home.html', MOBILE_390, `?identity=${identity}`); await capture(cdp, `figma-home-${identity}-390x844.png`, MOBILE_390); }

@@ -185,7 +185,7 @@
   function issueReferralReward(amount) {
     if (state.referral.currentStage !== 'PURCHASED') throw new Error('REFERRAL_REWARD_NOT_ELIGIBLE');
     var existing = state.points.transactions.find(function (entry) {
-      return entry.referralId === state.referral.referralId && entry.reason === 'referral_reward';
+      return entry.referralId === state.referral.referralId && (entry.type === 'referral_reward' || entry.reason === 'referral_reward');
     });
     if (existing) {
       state.referral.rewardStatus = 'ISSUED';
@@ -195,12 +195,27 @@
     state.points.availableBalance += points;
     state.points.transactions.unshift({
       transactionId: 'POINTS-DEMO-' + String(state.points.transactions.length + 1).padStart(3, '0'),
-      type: 'earn', points: points, reason: 'referral_reward', referralId: state.referral.referralId,
-      inviterMemberId: state.referral.inviterMemberId, inviteeLeadId: state.referral.inviteeLeadId, at: Date.now()
+      type: 'referral_reward', points: points, reason: 'referral_reward', rewardId: 'REWARD-DEMO-001',
+      referralId: state.referral.referralId, inviterMemberId: state.referral.inviterMemberId,
+      inviteeLeadId: state.referral.inviteeLeadId, orderId: null, at: Date.now()
     });
     state.referral.rewardStatus = 'ISSUED';
     track('referral_reward_issued', { points: points, localOnly: true });
     return state;
+  }
+
+  function recordShare(channel) {
+    var channels = ['WECHAT_FRIEND', 'MOMENTS_POSTER', 'SAVE_POSTER', 'COPY_CODE'];
+    if (channels.indexOf(channel) === -1) throw new Error('UNKNOWN_SHARE_CHANNEL');
+    var event = {
+      shareEventId: 'SHARE-DEMO-' + String(state.shareEvents.length + 1).padStart(3, '0'),
+      occurredAt: now(), channel: channel, source: 'LOCAL_DEMO',
+      referralId: state.referral.referralId, inviterMemberId: state.referral.inviterMemberId,
+      inviteeLeadId: state.referral.inviteeLeadId
+    };
+    state.shareEvents.push(event);
+    emit();
+    return event;
   }
 
   function track(eventName, payload) {
@@ -228,6 +243,7 @@
     setIdentity: setIdentity,
     verifyMember: verifyMember,
     track: track,
+    recordShare: recordShare,
     selectSku: function (sku) {
       if (!state.mall.catalog[sku]) throw new Error('SKU_NOT_FOUND');
       state.mall.selectedSku = sku;

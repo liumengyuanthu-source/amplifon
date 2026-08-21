@@ -28,3 +28,11 @@
 ## Production boundary
 
 This is a local prototype only. CRM/SCRM binding, real sharing, reward settlement, identity verification, purchase confirmation, points ledger posting, and dashboard integration remain interface-integration work, not production capability.
+
+## Fix Round 1
+
+- **RED → GREEN consumer evidence:** strengthened `validate-referral-runtime.mjs` first failed with the duplicate R3 CTA and missing referral ledger rendering; after the fix it passes the mobile flow plus Points, PC Rewards, and PC Analytics consumer checks.
+- **One reward record:** the idempotent local `referral_reward` transaction is now `POINTS-DEMO-001` / `REF-DEMO-001` / `REWARD-DEMO-001`, renders as `推荐有礼奖励 +500` in Points, and is read unchanged by the PC rewards record. A missing record renders an explicit pending/empty state.
+- **One share schema:** the four local actions write canonical `shareEvents` with only `WECHAT_FRIEND`, `MOMENTS_POSTER`, `SAVE_POSTER`, and `COPY_CODE`; the PC analytics view consumes those same records, so four actions yield the share KPI of 4 and one count per channel. `SAVE_ALBUM` is not used.
+- **Privacy and CTA:** R3 has one real verification button on the shared verification path. Copy consistently says local-only and that no CRM member profile is created; invitees still cannot view inviter points.
+- **Validation/visuals:** focused referral, business, click-chain, shell, and responsive validators completed with exit 0. Reviewed refreshed R2 share modal, R3 invitee-bound, and R4 rewarded screenshots; responsive wrote its screenshot artifact set. Final persistent-PTY `node prototype/tests/run-all.mjs` session `87062` completed with explicit exit code 0 and refreshed `prototype/artifacts/validation-output.txt`.

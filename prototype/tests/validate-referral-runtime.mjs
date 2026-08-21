@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { MOBILE_390, launchBrowser } from './browser-harness.mjs';
+import { DESKTOP_1440, MOBILE_390, launchBrowser } from './browser-harness.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
@@ -47,6 +47,14 @@ try {
   );
   await cdp.evaluate('new Promise((resolve) => setTimeout(resolve, 2600))');
   await cdp.screenshot(path.join(root, 'artifacts', 'screenshots', 'r2-share-modal-390x844.png'));
+  for (let index = 0; index < 4; index += 1) {
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  }
+  check(await cdp.evaluate(`document.activeElement?.matches('[data-share-close]')`), 'Tab must reach the final dialog action');
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  check(await cdp.evaluate(`document.activeElement?.dataset.shareChannel === 'WECHAT_FRIEND'`), 'Tab from final dialog action must wrap to first action');
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
+  check(await cdp.evaluate(`document.activeElement?.matches('[data-share-close]')`), 'Shift+Tab from first dialog action must wrap to final action');
   await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await cdp.waitFor(`document.querySelector('[data-share-sheet]')?.hidden === true`, 'Escape dialog close');
   check(await cdp.evaluate(`document.activeElement === document.querySelector('[data-action="share"]')`), 'Escape close must restore focus to the share trigger');
@@ -67,6 +75,7 @@ try {
   check((await state(cdp)).identity.mode === 'INVITEE', 'invitee landing must keep the recipient out of member-private mode');
   check(await text(cdp, '[data-invitee-name]') === '李伯伯', 'invitee landing must identify the recipient as 李伯伯');
   check(await text(cdp, '[data-invitee-nickname]') === '上善若水', 'invitee landing must retain the WeChat nickname 上善若水');
+  check(await cdp.evaluate(`document.querySelectorAll('[data-referral-verify]').length === 1 && !Array.from(document.querySelectorAll('div')).some((node) => node.textContent.trim() === '手机号一键授权 · 接受邀请')`), 'R3 must expose one non-duplicated, real verification CTA');
   await cdp.click('[data-referral-verify]');
   check((await text(cdp, '[data-referral-feedback]')).includes('联系门店'), 'invalid phone verification should remain local and offer store contact');
   await cdp.evaluate(`document.querySelector('[data-referral-phone]').value = '8826';`);
@@ -95,6 +104,22 @@ try {
   const repeated = await state(cdp);
   check(repeated.points.availableBalance === balanceAfterReward, 'repeated progression must not issue reward twice');
   check(repeated.referral.referralId === 'REF-DEMO-001' && repeated.referral.inviterMemberId === 'MEM-WANG-001', 'R4 must retain canonical referral relationship IDs');
+  await cdp.navigate('points.html', MOBILE_390);
+  check((await cdp.evaluate('document.body.innerText')).includes('请先验证会员身份'), 'invitee points route must remain private before member switch');
+  check(!(await cdp.evaluate('document.body.innerText')).includes('REF-DEMO-001'), 'invitee points route must not disclose inviter reward relationship details');
+  await cdp.evaluate(`window.AmplifonDemoStore.setIdentity('MEMBER');`);
+  await cdp.waitFor(`document.body.innerText.includes('REF-DEMO-001')`, 'member points referral ledger rendering');
+  const memberPointsText = await cdp.evaluate('document.body.innerText');
+  check(memberPointsText.includes('推荐有礼奖励') && memberPointsText.includes('+500') && memberPointsText.includes('REWARD-DEMO-001') && !memberPointsText.includes('兑换助听器电子干燥盒'), 'member ledger must render the referral reward type, amount, reward ID, and not a dry-box redemption');
+  await cdp.navigate('rewards.html', DESKTOP_1440);
+  await cdp.waitFor(`document.body.innerText.includes('REF-DEMO-001')`, 'PC rewards referral record');
+  const rewardsText = await cdp.evaluate('document.body.innerText');
+  check(rewardsText.includes('+500') && rewardsText.includes('REF-DEMO-001') && rewardsText.includes('REWARD-DEMO-001') && rewardsText.includes('POINTS-DEMO-001'), 'PC rewards must consume the same reward, transaction, and relationship IDs');
+  await cdp.navigate('analytics.html', DESKTOP_1440);
+  await cdp.waitFor(`document.body.innerText.includes('SAVE_POSTER')`, 'PC analytics canonical channel labels');
+  const analyticsText = await cdp.evaluate('document.body.innerText');
+  for (const channel of channels) check(analyticsText.includes(channel) && analyticsText.includes('1'), `PC analytics must count ${channel}`);
+  check(/分享\s*4/.test(analyticsText), 'PC analytics share KPI must count all four share actions');
   await cdp.navigate('r4.html', MOBILE_390);
   const refreshed = await state(cdp);
   check(refreshed.points.availableBalance === balanceAfterReward, 'refresh must retain the single reward without replaying it');

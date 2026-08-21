@@ -32,6 +32,7 @@
   function shareReferral(channel) {
     if (!CHANNELS[channel]) throw new Error('UNKNOWN_SHARE_CHANNEL');
     if (store().getState().referral.currentStage === 'CREATED') stage('SHARED');
+    store().recordShare(channel);
     analytics('share_click', { channel: channel, inviteCode: 'AMP8826' });
     var feedback = document.querySelector('[data-share-feedback]'); if (feedback) feedback.textContent = CHANNELS[channel] + '意图已记录（本地演示）';
     global.AmplifonToast && global.AmplifonToast('已记录' + CHANNELS[channel] + '意图（演示）'); return store().getState();

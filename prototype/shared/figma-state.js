@@ -150,7 +150,13 @@
           var row = global.document.createElement('article');
           row.className = 'points-ledger__row';
           row.dataset.orderId = transaction.orderId || '';
-          row.innerHTML = '<div><b>兑换助听器电子干燥盒</b><small>本地演示订单 ' + (transaction.orderId || '') + '</small></div><strong>' + formatPoints(transaction.points) + '</strong>';
+          if (transaction.type === 'referral_reward') {
+            row.dataset.referralId = transaction.referralId || '';
+            row.dataset.rewardId = transaction.rewardId || '';
+            row.innerHTML = '<div><b>推荐有礼奖励</b><small>关系 ' + (transaction.referralId || '待确认') + ' · 介绍人 ' + (transaction.inviterMemberId || '待确认') + ' · 受邀线索 ' + (transaction.inviteeLeadId || '待确认') + ' · 奖励 ' + (transaction.rewardId || '待确认') + '</small></div><strong>+' + formatPoints(transaction.points) + '</strong>';
+          } else {
+            row.innerHTML = '<div><b>兑换助听器电子干燥盒</b><small>本地演示订单 ' + (transaction.orderId || '') + '</small></div><strong>' + formatPoints(transaction.points) + '</strong>';
+          }
           ledger.appendChild(row);
         });
       }

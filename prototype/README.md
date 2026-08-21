@@ -1,7 +1,19 @@
 # Amplifon Phase 1 · Figma Section 1 Integrated Prototype
 
-版本：`figma-section1-v2026.08.21`
+版本：`figma-section1-v2026.08.22`
 交付范围：19 个会员小程序页面、10 个总部/门店 PC 运营页面、本地 mock runtime、五份 Phase 1 handoff 文档、73 张 Figma Section 1 验收截图与可重跑验证 transcript。
+
+## 线上验收（2026-08-22）
+
+- 公开目录：[GitHub Pages / prototype/](https://liumengyuanthu-source.github.io/amplifon/prototype/)
+- 手机入口：[常规首页](https://liumengyuanthu-source.github.io/amplifon/prototype/screens/home.html)
+- PC 入口：[总部驾驶舱](https://liumengyuanthu-source.github.io/amplifon/prototype/screens/dashboard.html) · [门店驾驶舱](https://liumengyuanthu-source.github.io/amplifon/prototype/screens/dashboard_store.html)
+- 线上功能验收来源提交：`6b3bae6745f857a0e4ddac4e89300cf7d60bffa5`
+- 验收时间：`2026-08-22 06:42 CST (+0800)`
+- GitHub Pages：首次功能发布 marker 为 `figma-section1-v2026.08.21`；根入口、`prototype/`、三身份首页、R2、R3、R4、总部与门店驾驶舱共 10 个 URL 均为 HTTP `200`。本证据提交将公开目录 marker 提升为 `figma-section1-v2026.08.22`，并在第二次 push 后执行最终复核。
+- 线上 Chrome smoke：三身份隐私、固定 Header/Footer、滚动与返回、会员码、400 弹层、门店/详情、三题听测、产品访客/会员双态、商城 `1,260 → 60`、四种本地分享、受邀人绑定、R4 `+500` 奖励、HQ 五级下钻与门店权限锁均通过。
+
+当前状态为 `ONLINE_PAGES_PASS / IOS_ANDROID_DEVICE_PENDING / PRODUCTION_INTEGRATION_PENDING`。iOS 与 Android 物理设备不可用，两个设备行继续标记“待真机验收”，因此 Gate G 整体仍为 `PENDING`，不能表述为生产验收完成。
 
 ## 本地预览（无需安装项目依赖）
 
@@ -54,7 +66,7 @@ python3 -m http.server 8020 --directory prototype --bind 127.0.0.1
 
 ## 设备与运行说明
 
-移动设计基准为 375px；已在 375 x 812、390 x 844、430 x 932 及 125% 字体缩放下验证。iOS / Android 真机记录属于 Gate G，尚待接口发布后的实机验收，不能用本地浏览器 PASS 替代。
+移动设计基准为 375px；已在 375 x 812、390 x 844、430 x 932 及 125% 字体缩放下验证。GitHub Pages 线上 Chrome smoke 已完成；iOS / Android 真机记录仍属于 Gate G 待办，不能用桌面线上浏览器 PASS 替代。
 
 ## Phase 1 边界
 

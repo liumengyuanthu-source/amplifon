@@ -46,14 +46,17 @@ const migrationHarness = createContext();
 migrationHarness.storage.set('amplifon-demo-state-v1', JSON.stringify({
   points: { availableBalance: 60, transactions: [{ type: 'redeem', points: -1200 }] },
   mall: { orders: [{ orderId: 'DEMO-LEGACY-01' }] },
-  referral: { stages: [{ stage: 'TESTED' }] }
+  referral: { stages: [{ stage: 'TESTED' }] },
+  shareEvents: [{ channel: 'WECHAT_FRIEND', at: '2026-08-01' }]
 }));
 load(migrationHarness.context, 'shared/demo-store.js');
 const migrated = migrationHarness.context.AmplifonDemoStore.getState();
+assert.ok(migrationHarness.storage.has('amplifon-demo-state-v2'), 'v1 migration persists the v2 state immediately');
 assert.equal(migrated.points.availableBalance, 1260, 'v1 migration preserves the fresh demo balance');
 assert.deepEqual(plain(migrated.points.transactions), [{ type: 'redeem', points: -1200 }]);
 assert.deepEqual(plain(migrated.mall.orders), [{ orderId: 'DEMO-LEGACY-01' }]);
 assert.deepEqual(plain(migrated.referral.stages), [{ stage: 'TESTED' }]);
+assert.deepEqual(plain(migrated.shareEvents), [], 'v1 migration excludes legacy display-only share events');
 
 const { context, storage } = createContext();
 load(context, 'shared/contracts.js');

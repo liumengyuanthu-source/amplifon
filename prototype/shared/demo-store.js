@@ -83,7 +83,6 @@
     if (saved.points && Array.isArray(saved.points.transactions)) state.points.transactions = saved.points.transactions;
     if (saved.mall && Array.isArray(saved.mall.orders)) state.mall.orders = saved.mall.orders;
     if (saved.referral && Array.isArray(saved.referral.stages)) state.referral.stages = saved.referral.stages;
-    if (Array.isArray(saved.shareEvents)) state.shareEvents = saved.shareEvents;
     return state;
   }
 
@@ -92,7 +91,11 @@
       var saved = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
       if (saved) return applyV2(JSON.parse(saved));
       var legacy = global.localStorage && global.localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (legacy) return migrateV1(JSON.parse(legacy));
+      if (legacy) {
+        var migrated = migrateV1(JSON.parse(legacy));
+        try { global.localStorage && global.localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated)); } catch (error) {}
+        return migrated;
+      }
     } catch (error) {}
     return defaultState();
   }

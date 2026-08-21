@@ -60,8 +60,8 @@
     if (mode === 'INVITEE') {
       return {
         identity: {
-          mode: 'INVITEE', wechatNickname: '李叔叔', crmCustomerName: null,
-          displaySalutation: '李叔叔', bindingStatus: 'PENDING_VERIFICATION', referralInviterId: 'MEM-WANG-001'
+          mode: 'INVITEE', wechatNickname: '上善若水', crmCustomerName: null,
+          displaySalutation: '李伯伯', bindingStatus: 'PENDING_VERIFICATION', referralInviterId: 'MEM-WANG-001'
         },
         member: { memberId: null, tierCode: null, tierLabel: null, homeStoreId: null }
       };
@@ -149,6 +149,60 @@
     return emit();
   }
 
+  var REFERRAL_STAGES = ['CREATED', 'SHARED', 'VIEWED', 'AUTHORIZED', 'BOUND', 'ARRIVED', 'TESTED', 'PURCHASED'];
+
+  function advanceReferral(stage) {
+    var requestedIndex = REFERRAL_STAGES.indexOf(stage);
+    if (requestedIndex === -1) throw new Error('UNKNOWN_REFERRAL_STAGE');
+    var currentIndex = REFERRAL_STAGES.indexOf(state.referral.currentStage);
+    if (requestedIndex <= currentIndex) return state;
+    if (requestedIndex !== currentIndex + 1) throw new Error('REFERRAL_STAGE_OUT_OF_ORDER');
+    state.referral.currentStage = stage;
+    state.referral.stages.push({
+      stage: stage, occurredAt: new Date().toISOString().slice(0, 19),
+      sourceSystem: 'DEMO', sourceEventId: 'EV-' + String(Date.now()).slice(-4),
+      referralId: state.referral.referralId,
+      inviterMemberId: state.referral.inviterMemberId,
+      inviteeLeadId: state.referral.inviteeLeadId
+    });
+    emit();
+    return state;
+  }
+
+  function bindInviteeLead(leadId) {
+    state.referral.inviteeLeadId = leadId;
+    state.identity.mode = 'INVITEE';
+    state.identity.wechatNickname = '上善若水';
+    state.identity.displaySalutation = '李伯伯';
+    state.identity.crmCustomerName = null;
+    state.identity.bindingStatus = 'BOUND';
+    state.identity.referralInviterId = state.referral.inviterMemberId;
+    state.member = { memberId: null, tierCode: null, tierLabel: null, homeStoreId: null };
+    emit();
+    return state;
+  }
+
+  function issueReferralReward(amount) {
+    if (state.referral.currentStage !== 'PURCHASED') throw new Error('REFERRAL_REWARD_NOT_ELIGIBLE');
+    var existing = state.points.transactions.find(function (entry) {
+      return entry.referralId === state.referral.referralId && entry.reason === 'referral_reward';
+    });
+    if (existing) {
+      state.referral.rewardStatus = 'ISSUED';
+      return emit();
+    }
+    var points = Number(amount || 500);
+    state.points.availableBalance += points;
+    state.points.transactions.unshift({
+      transactionId: 'POINTS-DEMO-' + String(state.points.transactions.length + 1).padStart(3, '0'),
+      type: 'earn', points: points, reason: 'referral_reward', referralId: state.referral.referralId,
+      inviterMemberId: state.referral.inviterMemberId, inviteeLeadId: state.referral.inviteeLeadId, at: Date.now()
+    });
+    state.referral.rewardStatus = 'ISSUED';
+    track('referral_reward_issued', { points: points, localOnly: true });
+    return state;
+  }
+
   function track(eventName, payload) {
     var event = Object.assign({}, payload || {}, {
       eventId: 'AN-DEMO-' + String(state.analytics.events.length + 1).padStart(4, '0'),
@@ -223,19 +277,19 @@
     },
     addPoints: function (amount, reason) {
       state.points.availableBalance += amount;
-      state.points.transactions.unshift({ type: 'earn', points: amount, reason: reason || '', at: Date.now() });
-      emit();
-      return state;
-    },
-    advance: function (stage) {
-      state.referral.currentStage = stage;
-      state.referral.stages.push({
-        stage: stage, occurredAt: new Date().toISOString().slice(0, 19),
-        sourceSystem: 'DEMO', sourceEventId: 'EV-' + String(Date.now()).slice(-4)
+      state.points.transactions.unshift({
+        transactionId: 'POINTS-DEMO-' + String(state.points.transactions.length + 1).padStart(3, '0'),
+        type: 'earn', points: amount, reason: reason || '', at: Date.now()
       });
       emit();
       return state;
     },
+    advance: function (stage) {
+      return advanceReferral(stage);
+    },
+    advanceReferral: advanceReferral,
+    bindInviteeLead: bindInviteeLead,
+    issueReferralReward: issueReferralReward,
     reset: function () { state = defaultState(); return emit(); }
   };
 

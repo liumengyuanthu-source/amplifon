@@ -237,7 +237,8 @@ try {
 
   const storedIdentity = await cdp.evaluate(`JSON.parse(localStorage.getItem('amplifon-demo-state-v2')).identity`);
   if (storedIdentity.mode !== 'INVITEE' || storedIdentity.crmCustomerName !== null
-      || storedIdentity.displaySalutation !== '李叔叔' || storedIdentity.referralInviterId !== 'MEM-WANG-001') {
+      || storedIdentity.wechatNickname !== '上善若水' || storedIdentity.displaySalutation !== '李伯伯'
+      || storedIdentity.referralInviterId !== 'MEM-WANG-001') {
     browserFailures.push(`query fixture writes separated invitee fields through the demo store (got ${JSON.stringify(storedIdentity)})`);
   }
 

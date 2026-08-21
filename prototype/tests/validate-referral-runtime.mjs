@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { MOBILE_390, launchBrowser } from './browser-harness.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const failures = [];
+const channels = ['WECHAT_FRIEND', 'MOMENTS_POSTER', 'SAVE_POSTER', 'COPY_CODE'];
+
+function check(condition, message) {
+  if (!condition) failures.push(message);
+}
+
+async function state(cdp) {
+  return cdp.evaluate('JSON.parse(JSON.stringify(window.AmplifonDemoStore.getState()))');
+}
+
+async function visible(cdp, selector) {
+  return cdp.evaluate(`(() => {
+    const node = document.querySelector(${JSON.stringify(selector)});
+    if (!node) return false;
+    const rect = node.getBoundingClientRect();
+    const style = getComputedStyle(node);
+    return !node.hidden && style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+  })()`);
+}
+
+async function text(cdp, selector) {
+  return cdp.evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent.trim() || ''`);
+}
+
+const cdp = await launchBrowser(root);
+try {
+  console.log('INFO Chrome system Chrome');
+  await cdp.navigate('r2.html', MOBILE_390);
+  await cdp.evaluate(`window.AmplifonDemoStore.reset(); window.AmplifonDemoStore.setIdentity('MEMBER');`);
+  await cdp.waitFor(`Boolean(window.AmplifonReferralDemo?.shareReferral)`, 'referral share runtime');
+  check(await text(cdp, '[data-poster-name]') === '王阿姨', 'poster must use the inviter display salutation 王阿姨');
+  check(
+    (await state(cdp)).identity.crmCustomerName !== '王阿姨',
+    'poster display salutation must not overwrite CRM customerName',
+  );
+  await cdp.click('[data-action="share"]');
+  check(
+    await cdp.evaluate(`document.activeElement?.dataset.shareChannel === 'WECHAT_FRIEND'`),
+    'share dialog must move focus to its first share action',
+  );
+  await cdp.evaluate('new Promise((resolve) => setTimeout(resolve, 2600))');
+  await cdp.screenshot(path.join(root, 'artifacts', 'screenshots', 'r2-share-modal-390x844.png'));
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await cdp.waitFor(`document.querySelector('[data-share-sheet]')?.hidden === true`, 'Escape dialog close');
+  check(await cdp.evaluate(`document.activeElement === document.querySelector('[data-action="share"]')`), 'Escape close must restore focus to the share trigger');
+
+  for (const channel of channels) {
+    await cdp.click('[data-action="share"]');
+    check(await visible(cdp, '[data-share-sheet]'), `${channel} should be available from the local share dialog`);
+    await cdp.click(`[data-share-channel="${channel}"]`);
+    await cdp.waitFor(`window.AmplifonAnalytics.getEvents().some((event) => event.eventName === 'share_click' && event.channel === ${JSON.stringify(channel)})`, `${channel} share event`);
+  }
+  const shared = await state(cdp);
+  check(shared.referral.referralId === 'REF-DEMO-001', 'sharing must preserve the canonical referral ID');
+  check(shared.referral.currentStage === 'SHARED', 'any share should advance the referral to SHARED');
+
+  await cdp.send('Page.navigate', { url: pathToFileURL(path.join(root, 'screens', 'r3.html')).href + '?invitee=1' });
+  await cdp.waitFor(`location.pathname.endsWith('/r3.html') && location.search === '?invitee=1'`, 'invitee referral landing route');
+  await cdp.waitFor(`window.AmplifonDemoStore?.getState().identity.mode === 'INVITEE'`, 'invitee identity state');
+  check((await state(cdp)).identity.mode === 'INVITEE', 'invitee landing must keep the recipient out of member-private mode');
+  check(await text(cdp, '[data-invitee-name]') === '李伯伯', 'invitee landing must identify the recipient as 李伯伯');
+  check(await text(cdp, '[data-invitee-nickname]') === '上善若水', 'invitee landing must retain the WeChat nickname 上善若水');
+  await cdp.click('[data-referral-verify]');
+  check((await text(cdp, '[data-referral-feedback]')).includes('联系门店'), 'invalid phone verification should remain local and offer store contact');
+  await cdp.evaluate(`document.querySelector('[data-referral-phone]').value = '8826';`);
+  await cdp.click('[data-referral-verify]');
+  await cdp.waitFor(`window.AmplifonDemoStore.getState().referral.currentStage === 'BOUND'`, 'local invitee bind');
+  const bound = await state(cdp);
+  check(bound.identity.mode === 'INVITEE' && bound.identity.bindingStatus === 'BOUND', 'binding must not expose inviter member data to invitee');
+  check(bound.referral.inviteeLeadId === 'LEAD-DEMO-001', 'bind must use the canonical invitee lead ID');
+  check(bound.referral.stages.map((entry) => entry.stage).join(',') === 'SHARED,VIEWED,AUTHORIZED,BOUND', 'invitee stages must be ordered and retained');
+  await cdp.screenshot(path.join(root, 'artifacts', 'screenshots', 'r3-invitee-bound-390x844.png'));
+
+  await cdp.clickAndWaitForFile('[data-nav="r4.html"]', 'r4.html');
+  check(await visible(cdp, '[data-referral-progress]'), 'R4 must render the current referral progress');
+  await cdp.click('[data-referral-advance]');
+  await cdp.waitFor(`window.AmplifonDemoStore.getState().referral.currentStage === 'ARRIVED'`, 'arrival progression');
+  await cdp.click('[data-referral-advance]');
+  await cdp.waitFor(`window.AmplifonDemoStore.getState().referral.currentStage === 'TESTED'`, 'hearing progression');
+  await cdp.click('[data-referral-advance]');
+  await cdp.waitFor(`window.AmplifonDemoStore.getState().referral.currentStage === 'PURCHASED'`, 'purchase progression');
+  const rewarded = await state(cdp);
+  check(rewarded.referral.rewardStatus === 'ISSUED', 'purchase must issue the local reward');
+  check(rewarded.points.transactions.filter((entry) => entry.referralId === 'REF-DEMO-001' && entry.reason === 'referral_reward').length === 1, 'reward must enter the shared points ledger exactly once');
+  await cdp.screenshot(path.join(root, 'artifacts', 'screenshots', 'r4-rewarded-390x844.png'));
+  const balanceAfterReward = rewarded.points.availableBalance;
+  await cdp.click('[data-referral-advance]');
+  const repeated = await state(cdp);
+  check(repeated.points.availableBalance === balanceAfterReward, 'repeated progression must not issue reward twice');
+  check(repeated.referral.referralId === 'REF-DEMO-001' && repeated.referral.inviterMemberId === 'MEM-WANG-001', 'R4 must retain canonical referral relationship IDs');
+  await cdp.navigate('r4.html', MOBILE_390);
+  const refreshed = await state(cdp);
+  check(refreshed.points.availableBalance === balanceAfterReward, 'refresh must retain the single reward without replaying it');
+  check(refreshed.points.transactions.filter((entry) => entry.referralId === 'REF-DEMO-001' && entry.reason === 'referral_reward').length === 1, 'refresh must retain exactly one referral reward transaction');
+  const externalSurface = await cdp.evaluate(`({
+    hrefs: Array.from(document.querySelectorAll('a[href]')).map((node) => node.getAttribute('href')).filter((href) => /^(?:https?:|tel:|geo:)/i.test(href || '')),
+    resources: performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => /^https?:/i.test(name)),
+  })`);
+  check(externalSurface.hrefs.length === 0 && externalSurface.resources.length === 0, `referral flow must remain local-only (got ${JSON.stringify(externalSurface)})`);
+} catch (error) {
+  failures.push(`browser runtime: ${error.stack || error.message}`);
+} finally {
+  await cdp.close();
+}
+
+assert.equal(failures.length, 0, `Referral runtime violations (${failures.length}):\n${failures.map((item) => `- ${item}`).join('\n')}`);
+console.log('PASS four local-only share channels, poster identity boundary, and dialog flow');
+console.log('PASS invitee landing → authorization/binding → arrival/test/purchase → one shared-ledger reward');

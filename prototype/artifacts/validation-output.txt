@@ -7,12 +7,26 @@ $ node prototype/tests/validate-outbound-scanner.mjs
 PASS outbound scanner: single/double quote HTML, JS network APIs, and CSS outbound patterns
 [exit 0] validate-outbound-scanner.mjs
 
+$ node prototype/tests/validate-figma-source.mjs
+PASS 9 semantic assets
+PASS 8 design tokens
+PASS 15 full-context mobile frames
+PASS stale appointment frame excluded
+[exit 0] validate-figma-source.mjs
+
+$ node prototype/tests/validate-identity-states.mjs
+PASS unified identity state, local analytics, and deterministic mock routes
+PASS home renders guest, member, and invitee privacy states
+PASS guest and invitee me pages hide every member-private node and route while retaining public services
+PASS prototype identity query writes through the demo store without resetting normal navigation
+[exit 0] validate-identity-states.mjs
+
 $ node prototype/tests/validate-inventory.mjs
 PASS 19 mobile pages
 PASS 10 PC pages
 PASS index mobile/pc grouping
 PASS local QR
-PASS no missing local href/src (272 refs checked)
+PASS no missing local href/src (341 refs checked)
 PASS broken local links 0
 PASS external URLs 0
 [exit 0] validate-inventory.mjs
@@ -29,11 +43,13 @@ PASS me page preserves 17 as-is icons
 PASS me page removes module secondary captions
 PASS me page removes named internal helper copy
 PASS me page annotates six fallback-only modules
+PASS me page keeps stable business entries and state-driven member fields
+PASS me page gates order content and eight private modules without removing DOM contracts
 [exit 0] validate-me-experience.mjs
 
 $ node prototype/tests/validate-click-chains.mjs
-PASS click-chain graph (13 required edges)
-PASS QR fallback contract for code.html and r2.html
+PASS click-chain graph (19 required edges)
+PASS QR fallback and local-only referral R1–R4 contracts
 [exit 0] validate-click-chains.mjs
 
 $ node prototype/tests/validate-shell-runtime.mjs
@@ -50,13 +66,31 @@ PASS responsive: 19 mobile pages at 390x844, 430x932, and desktop 390x844 stage
 PASS responsive: 10 PC pages retain desktop layout at 1440x900
 PASS responsive: default computed typography floors (core/module >=14px, compact/order/Tab >=12px, essential under-12 audit 0)
 PASS responsive: default and 125% font geometry; viewport overflow 0; fixed overlap 0; visible primary CTA >=44px
+PASS focused city-switch and product-tab controls each render at >=44px
 PASS screenshots 16 written to prototype/artifacts/screenshots
 [exit 0] validate-responsive.mjs
 
+$ node prototype/tests/validate-commerce-runtime.mjs
+INFO Chrome system Chrome
+PASS commerce protects every direct guest/invitee route while preserving a public catalog
+PASS member redemption creates one linked order/transaction during rapid duplicate submission and remains replay-safe
+PASS controlled low-balance UI blocks redemption without contaminating the normal fixture
+[exit 0] validate-commerce-runtime.mjs
+
+$ node prototype/tests/validate-referral-runtime.mjs
+INFO Chrome system Chrome
+PASS four local-only share channels, poster identity boundary, and dialog flow
+PASS invitee landing → authorization/binding → arrival/test/purchase → one shared-ledger reward
+[exit 0] validate-referral-runtime.mjs
+
 $ node prototype/tests/validate-business-runtime.mjs
 INFO Chrome system Chrome
-PASS runtime home -> me and R1 -> R2 share sheet
+PASS runtime store-led home -> me and R1 -> R2 share sheet
 PASS runtime R1 -> R3 -> R4 with 王阿姨, points/reward, and reminder demo feedback
 PASS runtime stores -> detail and mall -> product -> confirm -> address -> redemption result
 PASS runtime customer-service fallback remains demo-only (no tel:/backend integration)
+PASS runtime stable service, QR, tier, and balance selectors
+PASS runtime member can use private products, points, and order entries
+PASS runtime hearing completion analytics, store.intent actions, and maintenance -> store journey
+PASS runtime store actions make zero new-context calls and request zero external targets
 [exit 0] validate-business-runtime.mjs

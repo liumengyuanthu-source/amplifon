@@ -40,6 +40,7 @@ const requiredEdges = [
   ['me.html', 'hearing-test.html'],
   ['r1.html', 'r2.html'],
   ['r1.html', 'r3.html'],
+  ['r2.html', 'r3.html'],
   ['r3.html', 'r4.html'],
   ['mall.html', 'mall-product.html'],
   ['mall-product.html', 'mall-confirm.html'],
@@ -115,6 +116,9 @@ function qrFallbackFailures(file) {
 const graph = buildGraph();
 const storeDetail = readFileSync(join(screensRoot, 'store-detail.html'), 'utf8');
 const productDetail = readFileSync(join(screensRoot, 'product-detail.html'), 'utf8');
+const referralRuntime = readFileSync(join(root, 'shared', 'referral-demo.js'), 'utf8');
+const referralPages = ['r1.html', 'r2.html', 'r3.html', 'r4.html']
+  .map((file) => [file, readFileSync(join(screensRoot, file), 'utf8')]);
 const failures = [
   ...requiredEdgeFailures(graph),
   ...['code.html', 'r2.html'].flatMap((file) => qrFallbackFailures(file)),
@@ -132,6 +136,17 @@ if (!productDetail.includes('建议本月做一次清洁保养')) {
 if (!/href="store-detail\.html"/.test(productDetail)) {
   failures.push('product-detail.html maintenance action should link to store-detail.html');
 }
+for (const channel of ['WECHAT_FRIEND', 'MOMENTS_POSTER', 'SAVE_POSTER', 'COPY_CODE']) {
+  if (!referralRuntime.includes(channel)) failures.push(`referral share runtime should expose ${channel}`);
+}
+if (!referralRuntime.includes('eventName, Object.assign({ localOnly: true }')) failures.push('referral actions should mark analytics as local-only');
+if (/(?:navigator\.share|navigator\.clipboard|\.download\s*=|WeixinJSBridge|XMLHttpRequest|\bfetch\s*\()/i.test(referralRuntime)) failures.push('referral runtime must not invoke external share, download, clipboard, or network APIs');
+for (const [file, html] of referralPages) {
+  if (!html.includes('../shared/referral-demo.js')) failures.push(`${file} should load the shared referral runtime`);
+}
+if (!readFileSync(join(screensRoot, 'r2.html'), 'utf8').includes('data-poster-name')) failures.push('r2.html should expose the poster display-name boundary');
+if (!readFileSync(join(screensRoot, 'r3.html'), 'utf8').includes('data-referral-phone')) failures.push('r3.html should expose invitee phone-last-four verification');
+if (!readFileSync(join(screensRoot, 'r4.html'), 'utf8').includes('data-referral-progress')) failures.push('r4.html should expose store-driven invitation progress');
 
 assert.equal(
   failures.length,
@@ -140,4 +155,4 @@ assert.equal(
 );
 
 console.log(`PASS click-chain graph (${requiredEdges.length} required edges)`);
-console.log('PASS QR fallback contract for code.html and r2.html');
+console.log('PASS QR fallback and local-only referral R1–R4 contracts');

@@ -78,7 +78,7 @@
 - Copy into: `prototype/assets/figma-section1/`
 
 **Interfaces:**
-- Consumes: Figma file `0wftIrol23XE2l6vcpYQok`, Section `2813:4527`, archived files under `/Users/christinaliu/Documents/Amplifon/outputs/figma-section1-20260821/raw-assets/`.
+- Consumes: Figma file `0wftIrol23XE2l6vcpYQok`, Section `2813:4527`, archived files under `outputs/figma-section1-20260821/raw-assets/`.
 - Produces: CSS variables under `:root`; `window.AMPLIFON_PAGE_MANIFEST[*].figmaNode`; local semantic assets; JSON records `{file, page, nodeId, sourceUuid, sha256}`.
 
 - [ ] **Step 1: Write the failing source validator**

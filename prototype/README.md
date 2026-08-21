@@ -34,11 +34,11 @@ python3 -m http.server 8020 --directory prototype --bind 127.0.0.1
 
 推荐顺序：首页 → [服务](screens/service.html) → [寻找门店](screens/stores.html) → [门店详情](screens/store-detail.html) → [会员码](screens/code.html) → [我的](screens/me.html) → [我的产品](screens/products.html) → [产品详情](screens/product-detail.html)。
 
-### 2. 转介绍链
+### 2. 转介绍双路径
 
-入口：[会员推荐首页 · 王阿姨](screens/r1.html?identity=member)（显式 MEMBER fixture；普通站内导航仍保留当前 localStorage 身份）
+邀请人路径（MEMBER · 王阿姨）：[R1 会员推荐首页](screens/r1.html?identity=member) → [R2 会员邀请海报](screens/r2.html?identity=member)；R1 的“查看本地演示进度”进入 [R4 会员邀请进度](screens/r4.html?identity=member)。三个公开直达入口均使用显式 MEMBER fixture；普通站内导航仍保留当前 localStorage 身份。
 
-推荐顺序：[R1 会员推荐首页](screens/r1.html?identity=member) → [R2 邀请海报](screens/r2.html) → [R3 受邀好友打开](screens/r3.html?invitee=1) → [R4 我的邀请进度](screens/r4.html)。R1 的“查看本地演示进度”直接进入 R4；R2 的受邀链接以 `?invitee=1` 初始化受邀 VIEWED 状态。
+受邀人路径（INVITEE · 李伯伯）：从 R2 的“预览受邀人落地页”进入 [R3 受邀好友打开](screens/r3.html?invitee=1)，以 `?invitee=1` 初始化 VIEWED 状态；验证绑定后仍保持 INVITEE，仅可继续本地听力测试，不进入或查看邀请人的 R4 进度。
 
 ### 3. 积分商城链
 

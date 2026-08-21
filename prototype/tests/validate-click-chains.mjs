@@ -41,7 +41,7 @@ const requiredEdges = [
   ['r1.html', 'r2.html'],
   ['r1.html', 'r4.html'],
   ['r2.html', 'r3.html'],
-  ['r3.html', 'r4.html'],
+  ['r3.html', 'hearing-test.html'],
   ['mall.html', 'mall-product.html'],
   ['mall-product.html', 'mall-confirm.html'],
   ['mall-confirm.html', 'mall-address.html'],
@@ -146,6 +146,8 @@ for (const [file, html] of referralPages) {
 }
 if (!readFileSync(join(screensRoot, 'r2.html'), 'utf8').includes('data-poster-name')) failures.push('r2.html should expose the poster display-name boundary');
 if (!readFileSync(join(screensRoot, 'r3.html'), 'utf8').includes('data-referral-phone')) failures.push('r3.html should expose invitee phone-last-four verification');
+if (!readFileSync(join(screensRoot, 'r3.html'), 'utf8').includes('data-invitee-completion')) failures.push('r3.html should expose a local invitee completion route');
+if (graph['r3.html'].has('r4.html')) failures.push('r3.html must not route an INVITEE into member-owned R4 progress');
 if (!readFileSync(join(screensRoot, 'r4.html'), 'utf8').includes('data-referral-progress')) failures.push('r4.html should expose store-driven invitation progress');
 
 assert.equal(

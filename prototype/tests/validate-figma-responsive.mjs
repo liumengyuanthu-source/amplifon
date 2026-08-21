@@ -22,7 +22,7 @@ const keySelectors = {
   'mall.html': '[data-commerce-access],a.item[href="mall-product.html"]', 'mall-product.html': '[data-commerce-access],[data-redeem-entry]',
   'mall-confirm.html': '[data-commerce-access],[data-confirm]', 'mall-address.html': '[data-commerce-access],[data-save-address]',
   'products.html': '[data-product-card],[data-product-access]', 'product-detail.html': '[data-product-field],[data-product-access]', 'r1.html': '.hero',
-  'r2.html': '[data-referral-poster]', 'r3.html': '[data-invitee-landing]', 'r4.html': '[data-referral-progress]',
+  'r2.html': '[data-referral-poster]', 'r3.html': '[data-invitee-landing]', 'r4.html': '[data-referral-progress],[data-referral-access]',
 };
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
@@ -38,8 +38,23 @@ async function navigateWithQuery(cdp, file, viewport, query = '', fontScale = 1)
   await cdp.waitFor("document.readyState === 'complete'", `${file}${query} load`);
   await cdp.stabilize({ resetScroll: true });
   if (fontScale !== 1) {
-    await cdp.evaluate(`(() => { for (const node of document.querySelectorAll('body,body *')) { if (node.tagName === 'SCRIPT' || node.tagName === 'STYLE') continue; const size = Number.parseFloat(getComputedStyle(node).fontSize); if (Number.isFinite(size) && size > 0) node.style.setProperty('font-size', (size * ${fontScale}) + 'px', 'important'); } })()`);
+    await cdp.evaluate(`(() => {
+      const nodes = Array.from(document.querySelectorAll('body,body *'))
+        .filter((node) => node.tagName !== 'SCRIPT' && node.tagName !== 'STYLE' && (!(node instanceof SVGElement) || node.matches('text,tspan')))
+        .map((node) => ({ node, size: Number.parseFloat(getComputedStyle(node).fontSize) }));
+      for (const { node, size } of nodes) if (Number.isFinite(size) && size > 0) node.style.setProperty('font-size', (size * ${fontScale}) + 'px', 'important');
+    })()`);
     await cdp.stabilize({ resetScroll: true });
+  }
+}
+
+async function navigateForFormalCapture(cdp, file, viewport, fontScale = 1) {
+  if (file === 'r2.html' || file === 'r4.html') {
+    await navigateWithQuery(cdp, file, viewport, '?identity=member', fontScale);
+  } else if (file === 'r3.html') {
+    await navigateWithQuery(cdp, file, viewport, '?invitee=1&identity=invitee', fontScale);
+  } else {
+    await cdp.navigate(file, viewport, { fontScale });
   }
 }
 
@@ -136,7 +151,7 @@ function relativeLuminance([red, green, blue]) {
 }
 
 async function inspectR2BenefitStrip(cdp, viewport, fontScale) {
-  await cdp.navigate('r2.html', viewport, { fontScale });
+  await navigateWithQuery(cdp, 'r2.html', viewport, '?identity=member', fontScale);
   const probe = await cdp.evaluate(`(() => {
     const poster = document.querySelector('[data-referral-poster]'); const strip = poster?.querySelector('.benefit-strip');
     const rect = (node) => { const value = node.getBoundingClientRect(); return { left:value.left, top:value.top, right:value.right, bottom:value.bottom, width:value.width, height:value.height }; };
@@ -175,7 +190,7 @@ try {
       await inspectOrigin(cdp, file, MOBILE_390, fontScale, 'native');
       await inspectOrigin(cdp, file, MOBILE_430, fontScale, 'native');
       await inspectOrigin(cdp, file, DESKTOP_1440, fontScale, 'stage');
-      await cdp.navigate(file, MOBILE_390, { fontScale });
+      await navigateForFormalCapture(cdp, file, MOBILE_390, fontScale);
       if (file === 'products.html' || file === 'product-detail.html') continue;
       if (file === 'r1.html' && fontScale === 1) {
         await navigateWithQuery(cdp, file, MOBILE_390, '?identity=member');
@@ -186,8 +201,9 @@ try {
   }
   for (const file of mobilePages.filter((item) => primaryPages.has(item))) {
     await inspectOrigin(cdp, file, MOBILE_375, 1, 'native');
+    await navigateForFormalCapture(cdp, file, MOBILE_375);
     await capture(cdp, `figma-${file.replace('.html', '')}-375x812-default.png`, MOBILE_375);
-    await cdp.navigate(file, MOBILE_430);
+    await navigateForFormalCapture(cdp, file, MOBILE_430);
     await capture(cdp, `figma-${file.replace('.html', '')}-430x932-default.png`, MOBILE_430);
   }
   for (const [viewport, fontScale] of [[MOBILE_375, 1], [MOBILE_390, 1], [MOBILE_430, 1], [MOBILE_390, 1.25]]) await inspectR2BenefitStrip(cdp, viewport, fontScale);
@@ -198,11 +214,13 @@ try {
     await navigateWithQuery(cdp, file, MOBILE_390, `?identity=${identity}`);
     await capture(cdp, `figma-${file.replace('.html', '')}-${identity}-390x844.png`, MOBILE_390);
   }
-  await navigateWithQuery(cdp, 'r2.html', MOBILE_390); await cdp.click('[data-action="share"]');
+  await navigateWithQuery(cdp, 'r2.html', MOBILE_390, '?identity=member'); await cdp.click('[data-action="share"]');
   check(await cdp.evaluate("!document.querySelector('.referral-share-sheet')?.hidden"), 'R2 share modal must be visible'); await capture(cdp, 'figma-r2-share-modal-390x844.png', MOBILE_390);
   await navigateWithQuery(cdp, 'r3.html', MOBILE_390, '?invitee=1&identity=invitee');
-  check(await cdp.evaluate("!!document.querySelector('[data-invitee-landing]')"), 'R3 invitee landing state must render'); await capture(cdp, 'figma-r3-invitee-390x844.png', MOBILE_390);
-  await navigateWithQuery(cdp, 'r4.html', MOBILE_390); await cdp.evaluate("window.AmplifonDemoStore.reset(); ['SHARED','VIEWED','AUTHORIZED','BOUND','ARRIVED','TESTED','PURCHASED'].forEach(window.AmplifonDemoStore.advance); window.AmplifonDemoStore.issueReferralReward(500);"); await cdp.stabilize({ resetScroll: true });
+  await cdp.evaluate("document.querySelector('[data-referral-phone]').value = '8826'"); await cdp.click('[data-referral-verify]');
+  await cdp.waitFor("window.AmplifonDemoStore.getState().identity.mode === 'INVITEE' && window.AmplifonDemoStore.getState().referral.currentStage === 'BOUND'", 'R3 bound invitee state');
+  check(await cdp.evaluate("!document.querySelector('[data-invitee-completion]')?.hidden"), 'R3 bound invitee completion must render'); await capture(cdp, 'figma-r3-invitee-390x844.png', MOBILE_390);
+  await navigateWithQuery(cdp, 'r4.html', MOBILE_390, '?identity=member'); await cdp.evaluate("window.AmplifonDemoStore.reset(); window.AmplifonDemoStore.setIdentity('MEMBER'); ['SHARED','VIEWED','AUTHORIZED','BOUND','ARRIVED','TESTED','PURCHASED'].forEach(window.AmplifonDemoStore.advance); window.AmplifonDemoStore.issueReferralReward(500);"); await cdp.stabilize({ resetScroll: true });
   check(await cdp.evaluate("window.AmplifonDemoStore.getState().referral.rewardStatus === 'ISSUED'"), 'R4 reward state must persist'); await capture(cdp, 'figma-r4-rewarded-390x844.png', MOBILE_390);
   for (const [state, query] of [['guest', '?identity=guest'], ['member', '?identity=member'], ['low-balance', '?identity=member&fixture=low-balance']]) {
     await navigateWithQuery(cdp, 'mall-confirm.html', MOBILE_390, query); await capture(cdp, `figma-commerce-${state}-390x844.png`, MOBILE_390);

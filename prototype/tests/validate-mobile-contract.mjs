@@ -25,7 +25,7 @@ const BACK_TARGETS = {
   'r1.html': 'home.html',
   'r2.html': 'r1.html',
   'r3.html': 'r1.html',
-  'r4.html': 'r3.html',
+  'r4.html': 'r1.html',
 };
 
 function countMatches(source, pattern) {

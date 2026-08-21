@@ -57,7 +57,7 @@ function label(file, viewport, fontScale) {
 async function inspect(cdp, file, viewport, fontScale, kind) {
   await cdp.navigate(file, viewport, { fontScale });
   if (kind === 'mobile-native' || kind === 'mobile-stage') {
-    const identity = file === 'products.html' || file === 'product-detail.html' ? 'MEMBER' : 'GUEST';
+    const identity = ['products.html', 'product-detail.html', 'r4.html'].includes(file) ? 'MEMBER' : 'GUEST';
     await cdp.evaluate(`window.AmplifonDemoStore.setIdentity(${JSON.stringify(identity)})`);
     await cdp.stabilize({ resetScroll: true });
   }

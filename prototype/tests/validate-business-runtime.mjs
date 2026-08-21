@@ -149,8 +149,11 @@ try {
   const r3Text = await bodyText(cdp);
   check(r3Text.includes('王阿姨'), 'R3 should show 王阿姨 mock referral context');
   check(/手机号|听力检查/.test(r3Text), 'R3 should show invitee verification and hearing-service copy');
-  await cdp.clickAndWaitForFile('[data-nav="r4.html"]', 'r4.html');
-  check(/积分|到账|奖励/.test(await bodyText(cdp)), 'R4 should show mock reward progress/results');
+  await cdp.evaluate(`document.querySelector('[data-referral-phone]').value = '8826'`);
+  await cdp.click('[data-referral-verify]');
+  await cdp.waitFor(`AmplifonDemoStore.getState().identity.mode === 'INVITEE' && AmplifonDemoStore.getState().identity.bindingStatus === 'BOUND'`, 'invitee remains bound outside member mode');
+  await cdp.clickAndWaitForFile('[data-invitee-completion] a[href="hearing-test.html"]', 'hearing-test.html');
+  check((await cdp.evaluate(`AmplifonDemoStore.getState().identity.mode`)) === 'INVITEE', 'R3 completion should keep the recipient in INVITEE mode');
 
   await cdp.navigate('stores.html', MOBILE_390);
   const storesText = await bodyText(cdp);
@@ -289,7 +292,7 @@ try {
 
 assert.equal(failures.length, 0, `Business runtime violations (${failures.length}):\n${failures.map((item) => `- ${item}`).join('\n')}`);
 console.log('PASS runtime store-led home -> me and R1 -> R2 share sheet');
-console.log('PASS runtime R1 -> R4 progress and R2 -> R3 invitee -> R4 routes');
+console.log('PASS runtime member R1 -> R4 progress and invitee R2 -> R3 -> hearing routes stay separated');
 console.log('PASS runtime stores -> detail and mall -> product -> confirm -> address -> redemption result');
 console.log('PASS runtime customer-service fallback remains demo-only (no tel:/backend integration)');
 console.log('PASS runtime stable service, QR, tier, and balance selectors');

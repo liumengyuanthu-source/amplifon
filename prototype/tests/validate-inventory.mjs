@@ -8,7 +8,7 @@ import { scanOutboundReferences } from './outbound-scanner.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MOBILE = ['home', 'service', 'code', 'benefits', 'me', 'points', 'hearing-test', 'stores', 'store-detail', 'mall', 'mall-product', 'mall-confirm', 'mall-address', 'products', 'product-detail', 'r1', 'r2', 'r3', 'r4'];
 const PC = ['dashboard', 'dashboard_store', 'analytics', 'members', 'ambassadors', 'rewards', 'rules', 'reports', 'exceptions', 'store-workbench'];
-const INDEX_KEY_LABELS = { r1: 'MEMBER · 王阿姨', r3: 'INVITEE · 李伯伯' };
+const INDEX_KEY_LABELS = { r1: 'MEMBER · 王阿姨', r2: 'MEMBER · 王阿姨', r3: 'INVITEE · 李伯伯', r4: 'MEMBER · 王阿姨' };
 const LOCAL_REF_PATTERN = /\b(?:href|src)\s*=\s*(["'])([^"']+)\1/g;
 const INDEX_CARD_PATTERN = /<a\b(?=[^>]*\bclass="card")(?=[^>]*\bhref="screens\/([^"?.]+)\.html(?:\?[^"#]*)?")[^>]*><span class="tag ([mp])">([^<]+)<\/span><b>([^<]+)<\/b><span>([^<]+)<\/span><\/a>/g;
 const BODY_TAG_PATTERN = /<body\b[^>]*>/i;

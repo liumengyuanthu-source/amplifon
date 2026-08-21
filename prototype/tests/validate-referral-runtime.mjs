@@ -122,8 +122,15 @@ try {
   check(bound.referral.inviteeLeadId === 'LEAD-DEMO-001', 'bind must use the canonical invitee lead ID');
   check(bound.referral.stages.map((entry) => entry.stage).join(',') === 'SHARED,VIEWED,AUTHORIZED,BOUND', 'invitee stages must be ordered and retained');
   await cdp.screenshot(path.join(root, 'artifacts', 'screenshots', 'r3-invitee-bound-390x844.png'));
+  check(!(await cdp.evaluate(`Array.from(document.querySelectorAll('a[href],[data-nav]')).some((node) => (node.getAttribute('href') || node.dataset.nav || '').split('?')[0].endsWith('r4.html'))`)), 'bound invitee must have no route to member-owned R4');
+  await cdp.clickAndWaitForFile('[data-invitee-completion] a[href="hearing-test.html"]', 'hearing-test.html');
+  check((await state(cdp)).identity.mode === 'INVITEE', 'local invitee completion must retain INVITEE mode');
+  await cdp.navigate('points.html', MOBILE_390);
+  check((await cdp.evaluate('document.body.innerText')).includes('请先验证会员身份'), 'invitee points route must remain private before member switch');
+  check(!(await cdp.evaluate('document.body.innerText')).includes('REF-DEMO-001'), 'invitee points route must not disclose inviter reward relationship details');
 
-  await cdp.clickAndWaitForFile('[data-nav="r4.html"]', 'r4.html');
+  await cdp.send('Page.navigate', { url: pathToFileURL(path.join(root, 'screens', 'r4.html')).href + '?identity=member' });
+  await cdp.waitFor(`document.body?.dataset.identityMode === 'member'`, 'explicit member R4 route');
   check(await visible(cdp, '[data-referral-progress]'), 'R4 must render the current referral progress');
   await cdp.click('[data-referral-advance]');
   await cdp.waitFor(`window.AmplifonDemoStore.getState().referral.currentStage === 'ARRIVED'`, 'arrival progression');
@@ -141,9 +148,6 @@ try {
   check(repeated.points.availableBalance === balanceAfterReward, 'repeated progression must not issue reward twice');
   check(repeated.referral.referralId === 'REF-DEMO-001' && repeated.referral.inviterMemberId === 'MEM-WANG-001', 'R4 must retain canonical referral relationship IDs');
   await cdp.navigate('points.html', MOBILE_390);
-  check((await cdp.evaluate('document.body.innerText')).includes('请先验证会员身份'), 'invitee points route must remain private before member switch');
-  check(!(await cdp.evaluate('document.body.innerText')).includes('REF-DEMO-001'), 'invitee points route must not disclose inviter reward relationship details');
-  await cdp.evaluate(`window.AmplifonDemoStore.setIdentity('MEMBER');`);
   await cdp.waitFor(`document.body.innerText.includes('REF-DEMO-001')`, 'member points referral ledger rendering');
   const memberPointsText = await cdp.evaluate('document.body.innerText');
   check(memberPointsText.includes('推荐有礼奖励') && memberPointsText.includes('+500') && memberPointsText.includes('REWARD-DEMO-001') && !memberPointsText.includes('兑换助听器电子干燥盒'), 'member ledger must render the referral reward type, amount, reward ID, and not a dry-box redemption');
@@ -173,4 +177,4 @@ try {
 
 assert.equal(failures.length, 0, `Referral runtime violations (${failures.length}):\n${failures.map((item) => `- ${item}`).join('\n')}`);
 console.log('PASS four local-only share channels, poster identity boundary, and dialog flow');
-console.log('PASS invitee landing → authorization/binding → arrival/test/purchase → one shared-ledger reward');
+console.log('PASS invitee binding remains isolated; explicit member progress issues one shared-ledger reward');

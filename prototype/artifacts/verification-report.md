@@ -11,11 +11,11 @@
 
 | Gate | 本地覆盖与 validators | 状态 | 证据 / 口径 |
 | --- | --- | --- | --- |
-| Gate A · 发布安全与范围 | `validate-publication-safety.mjs`、`validate-outbound-scanner.mjs`、`validate-figma-source.mjs`、`validate-inventory.mjs` | LOCAL PASS | 无公开绝对路径、无外部网络资源；9 个语义资产、8 个 tokens、19 移动页、10 PC 页、349 本地引用、broken links 0、external URLs 0。 |
+| Gate A · 发布安全与范围 | `validate-publication-safety.mjs`、`validate-outbound-scanner.mjs`、`validate-figma-source.mjs`、`validate-inventory.mjs` | LOCAL PASS | 无公开绝对路径、无外部网络资源；9 个语义资产、8 个 tokens、19 移动页、10 PC 页、351 本地引用、broken links 0、external URLs 0。 |
 | Gate B · 身份、结构与可读性 | `validate-identity-states.mjs`、`validate-mobile-contract.mjs`、`validate-me-experience.mjs` | LOCAL PASS | GUEST / MEMBER / INVITEE；首页、隐私路由和 19 页移动壳；“我的”12 个模块和 private data gate。 |
 | Gate C · 可操作性与点击链 | `validate-click-chains.mjs`、`validate-shell-runtime.mjs`、`validate-business-runtime.mjs` | LOCAL PASS | 19 条必需移动 click edges；PC 390 x 844 手机框、中部拖动、键盘/滚轮、400 焦点闭环；门店、听测、商城和客服 fallback 的本地运行链。 |
-| Gate D · 响应式、商城与转介绍 | `validate-responsive.mjs`、`validate-figma-responsive.mjs`、`validate-commerce-runtime.mjs`、`validate-referral-runtime.mjs` | LOCAL PASS | 375 / 390 / 430、125% 字体、1440 x 900；商城 `1,260 -> 60`、防重放与余额不足；四种本地分享和受邀者至奖励闭环。 |
-| Gate E · PC 数据范围与交付文档 | `validate-dashboard-drilldown.mjs`、`validate-delivery-docs.mjs`、`validate-final-cross-task.mjs` | LOCAL PASS | HQ 仅逐级 HQ → REGION_GROUP → REGION → CITY → STORE；门店无 HQ 提权；canonical 徐汇 ID `STORE-XUHUI-001` 在移动、会员、推荐与 PC 一致；5 份 handoff 文档与 machine-readable hierarchy 一致。 |
+| Gate D · 响应式、商城与转介绍 | `validate-responsive.mjs`、`validate-figma-responsive.mjs`、`validate-commerce-runtime.mjs`、`validate-referral-runtime.mjs` | LOCAL PASS | 375 / 390 / 430、125% 字体、1440 x 900；商城 `1,260 -> 60`、防重放与余额不足；四种本地分享、受邀人绑定后继续听测，以及显式会员进度/奖励链相互隔离。 |
+| Gate E · PC 数据范围与交付文档 | `validate-dashboard-drilldown.mjs`、`validate-delivery-docs.mjs`、`validate-final-cross-task.mjs` | LOCAL PASS | fresh public index 分别点击邀请人和受邀人路径；R2/R4 直达使用 MEMBER fixture，R4 对 GUEST/INVITEE 整页 gate；HQ 仅逐级 HQ → REGION_GROUP → REGION → CITY → STORE；canonical 徐汇 ID `STORE-XUHUI-001` 在移动、会员、推荐与 PC 一致。 |
 | Gate F · 本地可交付入口 | `python3 -m http.server 8020 --directory prototype --bind 127.0.0.1` + HTTP / click smoke | 本次验证 | 根入口、三种身份首页、HQ/门店 PC 等关键本地 URL 返回 200；使用相对路径，适用于 file、local server 和 GitHub Pages。 |
 | Gate G · 发布与真机 | GitHub Pages HTTP、线上 browser smoke、iOS 与 Android 记录 | 接口联调后验收 / PENDING | 不以历史线上结果替代当前版本；Task 12 需在发布后完成，未取得真机证据前不得标为 PASS。 |
 
@@ -27,7 +27,7 @@
 | `validate-outbound-scanner.mjs` | PASS | HTML、JS、CSS 无出站资源和网络 API。 |
 | `validate-figma-source.mjs` | PASS | 9 个本地语义资产、8 个 tokens、15 个 full-context frames、排除 stale appointment frame。 |
 | `validate-identity-states.mjs` | PASS | identity v2、local-only analytics、三个 fixture、隐私状态与旧徐汇 ID 持久化 crosswalk。 |
-| `validate-inventory.mjs` | PASS | 19 个移动页、10 个 PC 页、349 个本地引用、链接错误 0。 |
+| `validate-inventory.mjs` | PASS | 19 个移动页、10 个 PC 页、351 个本地引用、链接错误 0。 |
 | `validate-mobile-contract.mjs` | PASS | 19 页移动 shell、固定 back target、单一 runtime 引用。 |
 | `validate-me-experience.mjs` | PASS | 模块可读性、会员字段和私有入口 gate。 |
 | `validate-click-chains.mjs` | PASS | 19 条必需边、QR fallback、R1–R4 local-only 契约。 |
@@ -35,11 +35,11 @@
 | `validate-responsive.mjs` | PASS | 字号下限、19 个移动页面、10 个 PC 页面、默认 / 125% 16 张基线截图。 |
 | `validate-figma-responsive.mjs` | PASS | Figma 主路线、375/390/430 与正式 73 张截图；明确覆盖产品双态及 R1/R3/R4。 |
 | `validate-commerce-runtime.mjs` | PASS | 访客 gate、会员兑换幂等、低余额错误。 |
-| `validate-referral-runtime.mjs` | PASS | 四种分享、绑定、到店/测试/购买和单次奖励。 |
+| `validate-referral-runtime.mjs` | PASS | 四种分享；受邀人绑定/本地听测与显式会员进度/单次奖励保持身份隔离。 |
 | `validate-dashboard-drilldown.mjs` | PASS | HQ/门店授权、直接子级下钻和共享状态证据。 |
 | `validate-business-runtime.mjs` | PASS | 首页到“我的”、门店、听测、商城、转介绍和本地 fallback。 |
 | `validate-delivery-docs.mjs` | PASS | BRD、前后端契约、字段映射、测试用例、Figma 追溯五份 handoff 文档。 |
-| `validate-final-cross-task.mjs` | PASS | 产品隐私、公开入口、动态 R4、层级源、canonical 门店 ID 与六项可访问性/文档修复的跨任务闭环。 |
+| `validate-final-cross-task.mjs` | PASS | fresh public index 的邀请人/受邀人双路径、R2/R4 deterministic direct route、R4 整页隐私、产品隐私、层级源、canonical 门店 ID 与六项可访问性/文档修复的跨任务闭环。 |
 
 ## 本地预览与烟测
 
@@ -59,7 +59,7 @@ python3 -m http.server 8020 --directory prototype --bind 127.0.0.1
 - `http://127.0.0.1:8020/screens/dashboard.html`
 - `http://127.0.0.1:8020/screens/dashboard_store.html`
 
-浏览器 click smoke 覆盖：首页 → 门店 → 门店详情；首页 → 商城 → 商品 → 兑换确认 → 地址 → 兑换结果；R1 → R2 / R3 / R4；HQ 逐级下钻及门店授权视角。所有页面和文档链接均使用相对路径。
+浏览器 click smoke 覆盖：首页 → 门店 → 门店详情；首页 → 商城 → 商品 → 兑换确认 → 地址 → 兑换结果；邀请人 index → R1 → R2 与 R1 → R4；受邀人 index → R2 → R3 → 本地听测；HQ 逐级下钻及门店授权视角。所有页面和文档链接均使用相对路径。
 
 ## 范围与集成待办
 

@@ -1,60 +1,53 @@
 # Phase 1 前后端、事件与状态对接契约
 
-## 1. 契约原则
+## Boundary and naming
 
-本文件不声明已存在的生产 URL 或已批准的群脉 API。下表的 **client operation** 是前端需要的能力名，`GET / POST` 是期望读/写方向；实际 path、host、鉴权、字段名称和 Owner 均为 `PENDING_INTEGRATION`，由 Amplifon IT 确认。群脉客户直签，供应商接口接入由客户与群脉协同确认。
+This document defines a **client-normalized contract**, not a production API envelope. Production host, route, authentication mechanism, field names, response wrapper, error-code vocabulary, source system and Owner are `PENDING_INTEGRATION` unless a row explicitly says `LOCAL_ONLY`. The client-normalized request/response examples below use snake_case only as integration candidates. Current local mocks retain their implemented camelCase names (for example `phoneLast4`, `memberId`, `leadId`, `orderId`, `pointsAmount`) and must be adapted rather than treated as production fields.
 
-统一响应至少应携带 `request_id`、`correlation_id`、`status`、`as_of`、`source`、`data`、`errors[]`；写入需 `Idempotency-Key`。客户端不根据昵称、姓名、页面点击或演示阶段决定会员、保护期、奖励或权限。
+For every write, client policy requires an `Idempotency-Key`; whether a given production endpoint accepts it is IT-confirmed/TBD per row. A normalized client error has `{ code, message, field? }`, but a production error envelope is not asserted here.
 
-## 2. 当前可运行本地契约与未来接口方向
+## Operation contract
 
-| Client operation / direction | Screen & selector | Request minimum | Response/state mapping | Local implementation | Production status / Owner |
-|---|---|---|---|---|---|
-| identity.verify · POST | R3 `[data-referral-verify]` | `phone_last4`（演示）；真实授权凭据待确认 | success→`binding_status=PENDING_VERIFICATION`；`MEMBER_NOT_FOUND`→联系门店 | `AmplifonMockApi.request('identity.verify')`; only `8826` succeeds | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
-| member.context · GET | home/me `[data-display-salutation]` | access token | `member_id`、昵称、展示称呼、等级、binding status | `AmplifonDemoStore.getDisplayIdentity()` | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
-| member.code read/refresh · GET / POST | code page | member context; refresh idempotency | code status/expiry/reason code | prototype only | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
-| service/product/hearing read · GET | service/products/hearing | member context, resource ID | retained-domain summary/detail | page-local demonstration state | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
-| stores read / intent · GET / POST | stores `[data-store-action]` | city/query/store_id; action type | store list/detail or `intent_id` | `store.intent` local mock | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
-| points ledger · GET | points `[data-points-ledger]` | member context, cursor | balances and transactions | `points` in DemoStore | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
-| mall catalog/address · GET / POST | mall/address selectors | SKU/address ID | catalog, masked address, validity | `mall.catalog`/`mall.addresses` in DemoStore | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
-| redemption · POST | confirm `[data-confirm]` | `sku_id`,`qty`,`address_id`,`Idempotency-Key` | order ID, ledger delta, stock/insufficient errors | `redeemPoints()`; legacy `createRedemption` mock | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
-| referral invitation/share · POST | R1/R2 `data-action="share"` | inviter ID, share channel, rule version | `referral_id`/share event; display-safe invitation | `recordShare()` and `shareEvents[]` | PENDING_INTEGRATION / Amplifon IT + 群脉确认 Owner |
-| referral eligibility/bind · POST | R3 verify control | invitation/relation ID, authorized recipient identity, `Idempotency-Key` | eligible/reason code; relationship IDs; `binding_status` | `identity.verify` then `referral.bind` local mocks | PENDING_INTEGRATION / Amplifon IT + 群脉确认 Owner |
-| referral progress/reward · GET / POST event | R4/points/rewards | `referral_id`, event source, occurrence time | stage, source event, reward status/transaction | `advanceReferral()`/`issueReferralReward()` only local | PENDING_INTEGRATION / Amplifon IT + 群脉确认 Owner |
-| analytics event · POST | all local events / PC analytics | event name, occurred_at, screen ID, relation IDs | acceptance/rejection + event ID | `AmplifonAnalytics.track()`→DemoStore only | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
-| organization context/KPI · GET | dashboard scope selectors | actor role, scope node ID | direct children, scope lock, metrics `as_of` | `ops-runtime.js` local fixture | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
-| PC action/audit/report · POST / GET | PC actions and report module | role, scope, reason, Idempotency-Key | result, audit ID, permitted export | visual demo only | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
+| Client operation / endpoint direction | Screen & selector | Normalized request example | Normalized response example | Local mock / state mapping | Auth / idempotency | Error map | Source-system status / owner |
+|---|---|---|---|---|---|---|---|
+| identity.verify · POST · production endpoint: TBD | R3 `[data-referral-verify]` | `{phone_last4:"8826",consent_ref:"TBD"}` | `{binding_status:"PENDING_VERIFICATION",member_id:"TBD"}` | `identity.verify({phoneLast4})`; returns `memberId` or `MEMBER_NOT_FOUND` | mock none; prod auth/consent TBD; Idempotency-Key TBD | local `MEMBER_NOT_FOUND`→联系门店; prod codes TBD | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
+| member.context · GET · production endpoint: TBD | home/me `[data-display-salutation]` | `{}` | `{member_id:"TBD",wechat_nickname:"TBD",tier_label:"TBD"}` | `AmplifonDemoStore.getDisplayIdentity()` | mock none; prod token/RBAC TBD; Idempotency-Key N/A | local private gate; prod 401/403 TBD | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
+| member.code.read · GET · production endpoint: TBD | `screens/code.html` | `{}` | `{member_code_status:"TBD",expires_at:"TBD"}` | prototype-only visual state | mock none; prod token TBD; Idempotency-Key N/A | local unavailable copy; prod expired/error TBD | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
+| member.code.refresh · POST · production endpoint: TBD | `screens/code.html` | `{member_id:"TBD"}` | `{member_code_status:"TBD",expires_at:"TBD"}` | prototype-only visual state | mock none; prod token TBD; Idempotency-Key TBD | local unavailable copy; prod codes TBD | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
+| retained.service.read · GET · production endpoint: TBD | service/hearing/products | `{resource_id:"TBD"}` | `{summary:"TBD",as_of:"TBD"}` | page-local demo state | mock none; prod member scope TBD; Idempotency-Key N/A | local contact-store fallback; prod empty/error TBD | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
+| stores.read · GET · production endpoint: TBD | stores `[data-store-action]` | `{city_code:"TBD",query:"TBD"}` | `{stores:[{store_id:"TBD"}]}` | static cards and `data-store-id` | mock none; prod public/member policy TBD; Idempotency-Key N/A | local no-store feedback; prod empty/error TBD | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
+| store.intent · POST · production endpoint: TBD | stores `[data-store-action]` | `{store_id:"TBD",intent_type:"TBD"}` | `{intent_id:"TBD",store_id:"TBD"}` | `store.intent({storeId})`→camelCase `intentId` | mock none; prod auth TBD; Idempotency-Key TBD | local route missing only; prod permission/error TBD | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
+| points.ledger.read · GET · production endpoint: TBD | points `[data-points-ledger]` | `{cursor:"TBD"}` | `{available_balance:"TBD",transactions:[]}` | `points.availableBalance`, `transactions[]` | mock none; prod member auth TBD; Idempotency-Key N/A | local private gate; prod stale/error TBD | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
+| mall.catalog.read · GET · production endpoint: TBD | mall/product `[data-sku]` | `{sku_id:"TBD"}` | `{sku_id:"TBD",stock_status:"TBD",points_price:"TBD"}` | `mall.catalog` | mock none; prod catalog policy TBD; Idempotency-Key N/A | local SKU unavailable; prod inventory/price TBD | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
+| address.read-upsert · GET / POST · production endpoint: TBD | address/confirm `[data-address-recipient]` | `{address_id:"TBD"}` | `{address_id:"TBD",phone_masked:"TBD"}` | `mall.addresses`, `mall.addressId` | mock none; prod member auth TBD; Idempotency-Key POST TBD | local member gate; prod validation/error TBD | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
+| redemption.create · POST · production endpoint: TBD | confirm `[data-confirm]` | `{sku_id:"TBD",qty:1,address_id:"TBD"}` | `{order_id:"TBD",redemption_status:"TBD"}` | `redeemPoints()`; `createRedemption` mock returns camelCase `orderId`,`pointsAmount` | mock member gate; prod auth TBD; Idempotency-Key required by client | local `INSUFFICIENT_POINTS`; prod stock/ledger codes TBD | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
+| referral.invitation-share · POST · production endpoint: TBD | R1/R2 `[data-action="share"]` | `{referral_id:"TBD",share_channel:"WECHAT_FRIEND"}` | `{share_event_id:"TBD",referral_stage:"SHARED"}` | `recordShare()` stores `shareEvents[]` | mock none; prod inviter auth TBD; Idempotency-Key TBD | local channel validation; prod delivery/expired TBD | PENDING_INTEGRATION / Amplifon IT + 群脉确认 Owner |
+| referral.eligibility-bind · POST · production endpoint: TBD | R3 `[data-referral-verify]` | `{referral_id:"TBD",invitee_identity:"TBD"}` | `{invitee_lead_id:"TBD",binding_status:"BOUND"}` | `referral.bind()` returns camelCase `leadId`; local state progresses | mock none; prod consent/auth TBD; Idempotency-Key required by client | local `MEMBER_NOT_FOUND`; prod duplicate/protection TBD | PENDING_INTEGRATION / Amplifon IT + 群脉确认 Owner |
+| referral.progress-reward · GET / POST · production endpoint: TBD | R4 `[data-referral-progress]` | `{referral_id:"TBD",source_event_id:"TBD"}` | `{referral_stage:"TBD",reward_status:"TBD"}` | `advanceReferral()` and `issueReferralReward()` local only | mock none; prod role/source auth TBD; Idempotency-Key event TBD | local out-of-order; prod source/rule/chargeback TBD | PENDING_INTEGRATION / Amplifon IT + 群脉确认 Owner |
+| analytics.ingest · POST · production endpoint: TBD | all screens and PC analytics | `{event_name:"TBD",screen_id:"TBD",occurred_at:"TBD"}` | `{event_id:"TBD"}` | `AmplifonAnalytics.track()`→DemoStore/localStorage | LOCAL_ONLY no network; prod auth/schema TBD; Idempotency-Key TBD | local no transport; prod reject/schema TBD | LOCAL_ONLY / PENDING_INTEGRATION / Amplifon IT 确认 Owner |
+| organization.context-kpi · GET · production endpoint: TBD | HQ `[data-org-children]`, Store scope | `{scope_node_id:"TBD"}` | `{hierarchy_level:"TBD",permitted_direct_children:[]}` | `ops-runtime.js` local fixture | mock none; prod role/RBAC TBD; Idempotency-Key N/A | local direct-child guard; prod 403 TBD | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
+| pc.action-audit-report · POST / GET · production endpoint: TBD | PC actions/report module | `{scope_node_id:"TBD",reason:"TBD"}` | `{request_id:"TBD",audit_id:"TBD"}` | visual demo only | mock none; prod role/scope TBD; Idempotency-Key required by client | local modal only; prod audit/export codes TBD | PENDING_INTEGRATION / Amplifon IT 确认 Owner |
 
-## 3. State and event mapping
+## State/event mapping
 
-| UI action | Current state transition | Local event/evidence | Integration truth required |
-|---|---|---|---|
-| `?identity=guest/member/invitee` | `setIdentity(GUEST/MEMBER/INVITEE)` | `identity.mode`; private modules toggle | Token-to-member mapping, consent, account switching |
-| verify member | guest/invitee→member via `verifyMember()` | `identity_verify_demo` | Identity verification response and privacy consent |
-| R2 share channel | CREATED→SHARED once | `shareEvents[]`, `share_click` | WeChat/share delivery; never infer delivery from a click |
-| R3 successful validation | SHARED→VIEWED→AUTHORIZED→BOUND | `referral_phone_verified`, `referral_bound`; `LEAD-DEMO-001` | Eligibility/duplicate/protection decision and real lead ID |
-| R4 progression | BOUND→ARRIVED→TESTED→PURCHASED | local stage records; one `referral_reward_issued` | CRM/store/群脉 source events, reward rule/ledger/chargeback |
-| mall confirm | balance decreases and a local order is inserted | `mall_redemption_confirm`; `ORDER-DEMO-*` | Atomic inventory + address + points + order transaction |
-| HQ drilldown/store view | `orgScope` changes only by direct child / store stays locked | scope/breadcrumb DOM and same referral evidence | Backend RBAC, permitted direct children, KPI source/as-of |
+| UI action | Local state/event evidence | Integration truth required |
+|---|---|---|
+| `?identity=guest/member/invitee` | `setIdentity()` and DOM private-module gate | token-to-member mapping, consent and account switching |
+| R2 share | CREATED→SHARED; `shareEvents[]` and `share_click` | share intent may be recorded; delivery must not be inferred from a click |
+| R3 verify/bind | VIEWED→AUTHORIZED→BOUND; local `LEAD-DEMO-001` | eligibility, duplicate/protection, consent and real lead ID |
+| R4 progress/reward | ARRIVED→TESTED→PURCHASED; one local +500 reward | CRM/store/群脉 fact event, rule/ledger/chargeback |
+| redemption | local order and balance update | atomic inventory, points, address and order transaction |
+| HQ/store scope | direct-child local drilldown; store lock | backend RBAC, scope and audited query |
 
-### Canonical local states
+The fixed hierarchy is `GLOBAL → REGION → AREA → CITY → STORE`. The client requires only permitted direct children; a STORE scope is locked. Actual production authorization behavior remains PENDING_INTEGRATION.
 
-- identity mode: `GUEST | MEMBER | INVITEE`; binding status: `UNBOUND | PENDING_VERIFICATION | BOUND`.
-- referral stage: `CREATED | SHARED | VIEWED | AUTHORIZED | BOUND | ARRIVED | TESTED | PURCHASED`. Production reward and clawback state names are IT-confirmed, not invented here.
-- commerce: `MEMBER_VERIFICATION_REQUIRED`、`INSUFFICIENT_POINTS`、`SKU_NOT_AVAILABLE`、`INVALID_QUANTITY`; UI retains input and does not claim a real order.
-- error mapping: `MEMBER_NOT_FOUND`→联系门店；duplicate/protection/permission/timeout must be exact backend codes and user messages supplied by IT.
-
-### Organization authorization rule
-
-The required hierarchy is `GLOBAL → REGION → AREA → CITY → STORE`. The organization response must return only permitted direct children for the selected node; a STORE response must be scope-locked with no children. A client-supplied cross-level or unauthorized scope must be rejected by the service and audited. `ops-runtime.js` demonstrates this rule locally but does not establish production authorization.
-
-## 4. Mandatory integration gates
+## Mandatory integration gates
 
 | Gate | Owner | Entry criteria | Evidence to close |
 |---|---|---|---|
-| I-01 Identity/privacy | Amplifon IT 确认 Owner | test account, consent and token model agreed | masked request/response, revoke/switch/403 screenshots and correlation IDs |
-| I-02 Existing retained domains | Amplifon IT 确认 Owner | product/store/hearing/points API field mapping signed | example/empty/error responses mapped to pages |
-| I-03 Redemption atomicity | Amplifon IT 确认 Owner | ledger, stock, address, order and idempotency design approved | same-key retry produces one order/one deduction; insufficient stock/balance evidence |
-| I-04 Referral facts | Amplifon IT + 群脉确认 Owner | relationship IDs, protection, consent, rules and source events agreed | eligibility/duplicate/withdrawal + ARRIVED/TESTED/PURCHASED/reward/chargeback evidence |
-| I-05 PC authorization/audit | Amplifon IT 确认 Owner | RBAC and five-level organization contract available | HQ direct-child, store lock, forged-scope 403 and audit record |
-| I-06 Reports/events | Amplifon IT 确认 Owner | event schema and report permission/retention approved | event acceptance/reject, on-demand report/export audit; no automatic push |
+| I-01 Identity/privacy | Amplifon IT 确认 Owner | test account, consent and token model | masked request/response, revoke/switch/403, correlation evidence |
+| I-02 Existing retained domains | Amplifon IT 确认 Owner | product/store/hearing/points map | example/empty/error responses matched to screens |
+| I-03 Redemption atomicity | Amplifon IT 确认 Owner | ledger, stock, address, order and idempotency design | same key → one order/one deduction and insufficient evidence |
+| I-04 Referral facts | Amplifon IT + 群脉确认 Owner | IDs, consent, protection, rules and source events | duplicate/withdraw/stage/reward/chargeback evidence |
+| I-05 PC authorization/audit | Amplifon IT 确认 Owner | RBAC/five-level organization contract | direct-child/store lock/forged-scope 403/audit |
+| I-06 Reports/events | Amplifon IT 确认 Owner | event schema/report retention | acceptance/reject and on-demand export audit; no push |

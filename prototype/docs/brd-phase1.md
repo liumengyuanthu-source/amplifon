@@ -16,17 +16,17 @@
 
 ## 2. 角色、场景与验收
 
-| ID | 角色/场景 | 触发与前置条件 | 正常路径 | 异常/业务规则 | 输出与验收 |
-|---|---|---|---|---|---|
-| BRD-01 | 访客「上善若水」浏览首页 | 打开 `MP-HOME-01`；`identity.mode=GUEST` | `?identity=guest` 渲染昵称；可去服务、听测、门店和商城浏览 | 会员私有模块由 `[data-member-private]` 隐藏；不可见积分/订单/地址 | 昵称展示、私有数据不泄露；本地用例 TC-01。|
-| BRD-02 | 已绑定会员「王阿姨」查看会员体验 | `mode=MEMBER`、`memberId=MEM-WANG-001` | 首页/我的渲染 `displaySalutation`、等级、积分；进入权益、会员码、积分、产品、门店、商城 | `wechatNickname` 与 CRM 名称不可混用；真实资料以后台授权结果为准 | 页面使用 `data-display-salutation`/`data-tier-label`；TC-02、TC-03。|
-| BRD-03 | 受邀新客「李伯伯」接受邀请 | R3 带 `?invitee=1`；尚未绑定 | 展示受邀称呼和昵称，输入手机号后四位；本地 `8826` 通过，推进 AUTHORIZED→BOUND | 非 `8826` 显示“联系门店”；真实资格、保护期、撤回、手机号授权由服务端判断 | 不创建 CRM 会员；本地状态只记录 `LEAD-DEMO-001`；TC-08、TC-09。|
-| BRD-04 | 会员发起推荐 | 会员进入 R1/R2 | R1→R2，`data-action="share"` 打开四渠道本地分享；同一 referral 记录推进到 SHARED | 分享、海报、相册、剪贴板均不调用外部能力；真实微信/海报服务为联调项 | 四渠道事件写入 `shareEvents`；TC-06、TC-07。|
-| BRD-05 | 推荐进度与奖励 | 已绑定的 referral；R4 | 手动推进 ARRIVED→TESTED→PURCHASED；一次性写入 +500 演示积分 | 到店、测听、购机、奖励、退机扣回必须由真实 CRM/门店/群脉事实事件驱动，前端不得推断 | `referralId` 与积分流水可在手机/PC 同读；TC-10、TC-11。|
-| BRD-06 | 积分兑换 | 已验证会员、SKU 可用、余额足够 | 地址→确认；`data-confirm` 调用本地 `redeemPoints`，1260→60，生成本地订单 | 非会员、余额不足、重复提交分别禁用/提示/幂等；真实库存、订单、积分账本和地址不写入 | 本地订单和流水一致；TC-12–TC-15。|
-| BRD-07 | 门店/服务诉求 | 任何身份进入服务、门店、听力测试 | 浏览现有产品/门店/听力测试入口；选店/电话/导航只记录本地意图或给出联系路径 | 不创建预约；预约不在本期且不可同步 | 无外部电话、地图或预约跳转；TC-16、TC-17。|
-| BRD-08 | 门店员工处理本店 | 打开 `PC-DASHBOARD-STORE` | 读取同一 referral 记录，按 `STORE-XUHUI-001` 范围渲染 | 无总部入口、无跨店切换；服务端是最终权限控制点 | 门店只能见授权范围，TC-19。|
-| BRD-09 | 总部运营分析 | 打开 `PC-DASHBOARD-HQ` | GLOBAL→REGION→AREA→CITY→STORE 仅直接子级下钻，面包屑返回上级 | 禁止跳级和前端拼接未授权节点；真实 KPI/组织树/审计未接入 | 逐级范围及移动端状态一致；TC-18、TC-20。|
+| ID | 角色/场景 | 触发与前置条件 | 正常路径 | 异常/业务规则 | Status / gate | Evidence |
+|---|---|---|---|---|---|---|
+| BRD-01 | 访客「上善若水」浏览首页 | 打开 `MP-HOME-01`；`identity.mode=GUEST` | `?identity=guest` 渲染昵称；可去服务、听测、门店和商城浏览 | 会员私有模块由 `[data-member-private]` 隐藏；不可见积分/订单/地址 | LOCAL PASS / I-01 | TC-01；`validate-identity-states.mjs` |
+| BRD-02 | 已绑定会员「王阿姨」查看会员体验 | `mode=MEMBER`、`memberId=MEM-WANG-001` | 首页/我的的 `[data-display-salutation]` textContent 为王阿姨，等级和私有模块可见 | `wechatNickname` 与 CRM 名称不可混用；真实资料以后台授权结果为准 | LOCAL PASS / I-01 | TC-02；`validate-identity-states.mjs` |
+| BRD-03 | 受邀新客「李伯伯」接受邀请 | R3 带 `?invitee=1`；尚未绑定 | 展示受邀称呼和昵称，输入手机号后四位；本地 `8826` 通过，推进 AUTHORIZED→BOUND | 非 `8826` 显示“联系门店”；真实资格、保护期、撤回、手机号授权由服务端判断 | INTEGRATION REQUIRED / I-04 | TC-08/TC-09/TC-25；`validate-referral-runtime.mjs` |
+| BRD-04 | 会员发起推荐 | 会员进入 R1/R2 | R1→R2，`data-action="share"` 打开四渠道本地分享；同一 referral 记录推进到 SHARED | 分享、海报、相册、剪贴板均不调用外部能力；真实微信/海报服务为联调项 | LOCAL PASS / I-04 | TC-06/TC-07；`validate-referral-runtime.mjs` |
+| BRD-05 | 推荐进度与奖励 | 已绑定的 referral；R4 | 手动推进 ARRIVED→TESTED→PURCHASED；一次性写入 +500 演示积分 | 到店、测听、购机、奖励、退机扣回必须由真实 CRM/门店/群脉事实事件驱动，前端不得推断 | INTEGRATION REQUIRED / I-04 | TC-10/TC-11/TC-26；`validate-referral-runtime.mjs` |
+| BRD-06 | 积分兑换 | 已验证会员、SKU 可用、余额足够 | 地址→确认；`data-confirm` 调用本地 `redeemPoints`，1260→60，生成本地订单 | 非会员、余额不足、重复提交分别禁用/提示/幂等；真实库存、订单、积分账本和地址不写入 | LOCAL PASS / I-03 | TC-12/TC-13/TC-14/TC-15；`validate-commerce-runtime.mjs` |
+| BRD-07 | 门店/服务诉求 | 任何身份进入服务、门店、听力测试 | 浏览现有产品/门店/听力测试入口；选店/电话/导航只记录本地意图或给出联系路径 | 不创建预约；预约不在本期且不可同步 | OUT OF SCOPE / scope | TC-16/TC-17；`validate-business-runtime.mjs` |
+| BRD-08 | 门店员工处理本店 | 打开 `PC-DASHBOARD-STORE` | 读取同一 referral 记录，按 `STORE-XUHUI-001` 范围渲染 | 无总部入口、无跨店切换；服务端是最终权限控制点 | LOCAL PASS / I-05 | TC-19/TC-20；`validate-dashboard-drilldown.mjs` |
+| BRD-09 | 总部运营分析 | 打开 `PC-DASHBOARD-HQ` | GLOBAL→REGION→AREA→CITY→STORE 仅直接子级下钻，面包屑返回上级 | 禁止跳级和前端拼接未授权节点；真实 KPI/组织树/审计未接入 | LOCAL PASS / I-05 | TC-18/TC-20/TC-27；`validate-dashboard-drilldown.mjs` |
 
 ## 3. 功能清单与可追溯要求
 

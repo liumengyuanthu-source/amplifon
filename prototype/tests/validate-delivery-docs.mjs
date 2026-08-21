@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,6 +24,29 @@ const contract = content['frontend-backend-contract.md'];
 const testCases = content['test-cases.md'];
 const brd = content['brd-phase1.md'];
 const traceability = content['figma-traceability.md'];
+const sourceMap = JSON.parse(readFileSync(path.join(root, 'assets', 'figma-section1', 'source-map.json'), 'utf8'));
+
+function markdownTable(source, requiredHeaders, label) {
+  const lines = source.split('\n');
+  const index = lines.findIndex((line) => requiredHeaders.every((header) => line.includes(header)) && line.trimStart().startsWith('|'));
+  assert.notEqual(index, -1, `${label} has required table header`);
+  const headers = lines[index].split('|').slice(1, -1).map((value) => value.trim());
+  const rows = [];
+  for (let cursor = index + 2; cursor < lines.length && lines[cursor].trimStart().startsWith('|'); cursor += 1) {
+    const values = lines[cursor].split('|').slice(1, -1).map((value) => value.trim());
+    if (values.length !== headers.length) continue;
+    rows.push(Object.fromEntries(headers.map((header, position) => [header, values[position]])));
+  }
+  assert.ok(rows.length > 0, `${label} has rows`);
+  return rows;
+}
+
+function sharedSource() {
+  const directory = path.join(root, 'shared');
+  return readdirSync(directory)
+    .filter((file) => file.endsWith('.js'))
+    .map((file) => ({ file, source: readFileSync(path.join(directory, file), 'utf8') }));
+}
 
 for (const field of ['wechat_nickname', 'crm_customer_name', 'display_salutation', 'binding_status', 'referral_inviter_id']) {
   assert.match(fieldMap, new RegExp('\\\\| `'+ field +'` \\|'), `field mapping retains ${field}`);
@@ -31,11 +54,29 @@ for (const field of ['wechat_nickname', 'crm_customer_name', 'display_salutation
 for (const column of ['Screen / use case', 'API direction', 'Availability', 'Current field', 'New field', 'PII / masking', 'Validation', 'Failure / fallback']) {
   assert.ok(fieldMap.includes(column), `field mapping has ${column} column`);
 }
+const fieldRows = markdownTable(fieldMap, ['Canonical field', 'Lifecycle', 'Data type', 'Enum / format', 'Nullable', 'Update trigger', 'Acceptance evidence'], 'field mapping');
+for (const row of fieldRows) {
+  for (const column of ['Canonical field', 'Lifecycle', 'Data type', 'Enum / format', 'Nullable', 'Update trigger', 'Acceptance evidence']) {
+    assert.ok(row[column] && !/^(?:-|n\/a)$/i.test(row[column]), `field ${row['Canonical field'] || 'row'} has ${column}`);
+  }
+  assert.match(row.Lifecycle, /^(EXISTING_RETAINED|NEW_PHASE1|DERIVED_LOCAL)$/, `field ${row['Canonical field']} has lifecycle`);
+  assert.match(row.Nullable, /^(YES|NO|CONDITIONAL)$/, `field ${row['Canonical field']} has nullable value`);
+  if (row.Lifecycle === 'NEW_PHASE1') assert.notEqual(row['New field'], 'none', `new field ${row['Canonical field']} has an integration candidate`);
+  else assert.equal(row['New field'], 'none', `non-new field ${row['Canonical field']} does not misuse New field`);
+}
 for (const marker of ['群脉客户直签', '预约不在本期', '不可同步', '家庭协同', '定期推送']) {
   assert.ok(brd.includes(marker), `BRD carries Phase 1 boundary: ${marker}`);
 }
 for (const marker of ['GET / POST', 'PENDING_INTEGRATION', 'Idempotency-Key', 'GLOBAL → REGION → AREA → CITY → STORE', 'IT 确认 Owner']) {
   assert.ok(contract.includes(marker), `contract retains ${marker}`);
+}
+const operationRows = markdownTable(contract, ['Client operation / endpoint direction', 'Normalized request example', 'Normalized response example', 'Auth / idempotency', 'Error map', 'Source-system status / owner'], 'operation contract');
+for (const row of operationRows) {
+  for (const column of ['Client operation / endpoint direction', 'Normalized request example', 'Normalized response example', 'Auth / idempotency', 'Error map', 'Source-system status / owner']) {
+    assert.ok(row[column] && !/^(?:-|n\/a)$/i.test(row[column]), `operation ${row['Client operation / endpoint direction'] || 'row'} has ${column}`);
+  }
+  assert.match(row['Client operation / endpoint direction'], /production endpoint: TBD/, `operation ${row['Client operation / endpoint direction']} marks production endpoint TBD`);
+  assert.match(row['Source-system status / owner'], /PENDING_INTEGRATION|LOCAL_ONLY/, `operation ${row['Client operation / endpoint direction']} has source status`);
 }
 assert.match(testCases, /LOCAL PASS/);
 assert.match(testCases, /INTEGRATION REQUIRED/);
@@ -46,7 +87,41 @@ assert.match(traceability, /MP-REFERRAL-01/);
 assert.match(traceability, /PC-DASHBOARD-HQ/);
 assert.match(traceability, /data-action="share"/);
 assert.match(traceability, /AmplifonDemoStore/);
-for (const marker of ['TO' + 'DO', 'TB' + 'D', 'PLACE' + 'HOLDER']) {
+const traceRows = markdownTable(traceability, ['Screen ID', 'Selector / provenance', 'Figma evidence', 'Test evidence'], 'traceability');
+const testIds = new Set([...testCases.matchAll(/\| (TC-\d+) \|/g)].map((match) => match[1]));
+for (const row of traceRows) {
+  assert.ok(row['Screen ID'] && row['Selector / provenance'] && row['Figma evidence'] && row['Test evidence'], `trace row has all required values`);
+  for (const testId of row['Test evidence'].match(/TC-\d+/g) || []) assert.ok(testIds.has(testId), `trace ${row['Screen ID']} references declared ${testId}`);
+  const selector = (row['Selector / provenance'].match(/(\[data-[^\]]+\])/g) || [])[0];
+  if (!selector) continue;
+  const attribute = selector.match(/^\[([^=\]]+)/)?.[1];
+  const literal = selector.match(/="([^"]+)"/)?.[1];
+  const screenFile = row['Selector / provenance'].match(/screens\/([\w-]+\.html)/)?.[1];
+  const runtimeFile = row['Selector / provenance'].match(/shared\/([\w-]+\.js)/)?.[1];
+  if (screenFile) {
+    const html = readFileSync(path.join(root, 'screens', screenFile), 'utf8');
+    assert.ok(html.includes(attribute) && (!literal || html.includes(`${attribute}="${literal}"`)), `trace ${row['Screen ID']} selector ${selector} exists in ${screenFile}`);
+  } else if (runtimeFile) {
+    const runtime = readFileSync(path.join(root, 'shared', runtimeFile), 'utf8');
+    assert.ok(runtime.includes(attribute) && (!literal || runtime.includes(`${attribute}="${literal}"`)), `trace ${row['Screen ID']} runtime selector ${selector} exists in ${runtimeFile}`);
+  } else {
+    assert.fail(`trace ${row['Screen ID']} declares selector provenance`);
+  }
+  if (row['Screen ID'].startsWith('PC-') && !/\d+:\d+/.test(row['Figma evidence'])) {
+    assert.match(row['Figma evidence'], /APPROVED_SOURCE_MAP_EXCLUSION.*reason:.*owner:.*evidence:/, `PC ${row['Screen ID']} has documented source-map exclusion`);
+    assert.ok(
+      (sourceMap.approvedExclusions || []).some((entry) => entry.screenId === row['Screen ID'] && entry.reason && entry.owner && entry.evidence),
+      `PC ${row['Screen ID']} exclusion is recorded in source-map`,
+    );
+  }
+}
+const brdRows = markdownTable(brd, ['ID', '角色/场景', 'Status / gate', 'Evidence'], 'BRD scenarios');
+for (const row of brdRows) {
+  assert.match(row['Status / gate'], /^(LOCAL PASS|INTEGRATION REQUIRED|OUT OF SCOPE)(?:\s*\/\s*(?:I-0[1-6]|scope))?$/, `${row.ID} has status/gate`);
+  for (const testId of row.Evidence.match(/TC-\d+/g) || []) assert.ok(testIds.has(testId), `${row.ID} references declared ${testId}`);
+}
+for (const testId of brd.match(/TC-\d+/g) || []) assert.ok(testIds.has(testId), `BRD references declared ${testId}`);
+for (const marker of ['TO' + 'DO', 'PLACE' + 'HOLDER']) {
   assert.ok(!allDocs.includes(marker), `undefined marker ${marker}`);
 }
 

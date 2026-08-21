@@ -5,7 +5,7 @@
 | ID | Classification | Persona / precondition | Steps | Expected UI & state/API | Gate / owner | Evidence |
 |---|---|---|---|---|---|---|
 | TC-01 | LOCAL PASS | 上善若水；home `identity=guest` | 打开首页/我的 | GUEST 昵称可见，`[data-member-private]` 不显示 | local | `validate-identity-states.mjs` |
-| TC-02 | LOCAL PASS | 王阿姨；member fixture | 打开首页、我的 | `data-display-salutation=王阿姨`、等级和私有模块可见；CRM 名不替代称呼 | local | `validate-identity-states.mjs` |
+| TC-02 | LOCAL PASS | 王阿姨；member fixture | 打开首页、我的 | `[data-display-salutation]` 的 rendered `textContent` 为“王阿姨”；等级和私有模块可见；CRM 名不替代称呼 | local | `validate-identity-states.mjs` |
 | TC-03 | LOCAL PASS | 李伯伯；`r3?invitee=1` | 打开受邀页/积分页 | INVITEE 保留昵称，不能见邀请人积分/订单 | local | `validate-referral-runtime.mjs` |
 | TC-04 | LOCAL PASS | 三身份 fixture | 访问商城/确认页 | 访客/受邀人只能浏览，不能见余额/地址或点击兑换 | local | `validate-commerce-runtime.mjs` |
 | TC-05 | LOCAL PASS | member fixture | 打开产品、门店、听测并返回 | 现有入口可达，页面不发生外部网络跳转 | local | `validate-business-runtime.mjs` |

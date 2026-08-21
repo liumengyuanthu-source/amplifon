@@ -23,3 +23,12 @@
 ## Integration status
 
 The prototype remains `LOCAL PASS` only. I-01 identity/privacy, I-02 retained domains, I-03 redemption atomicity, I-04 referral facts, I-05 PC authorization/audit and I-06 events/reports remain `INTEGRATION REQUIRED` until the named Amplifon IT / 群脉 Owner provides the required evidence. The documentation intentionally does not invent a production URL, field name, system Owner or API authorization model.
+
+## Fix Round 1 — review closure
+
+- Field mapping is now one canonical field per row and carries lifecycle, data type, enum/format, nullable, update trigger and acceptance evidence. `EXISTING_RETAINED`, `NEW_PHASE1` and `DERIVED_LOCAL` are explicit; only new rows contain an integration candidate in `New field`.
+- The operation table now identifies each client-normalized operation and production endpoint direction separately. It records normalized request/response examples, local camelCase mock/state behavior, auth/idempotency policy, error mapping, and source-system status/Owner. Production fields and envelope remain TBD-by-owner.
+- Traceability now gives real HTML selectors or a runtime owner, and source-map `approvedExclusions` supplies reason/owner/evidence for the eight PC pages without supplied Figma nodes.
+- BRD scenarios now have status/gate/evidence; TC-02 correctly tests `[data-display-salutation]` rendered `textContent` rather than a non-existent attribute value.
+- Validator mutation evidence: temporarily replacing the `binding_status` integration candidate with `none` made `validate-delivery-docs.mjs` fail with `new field binding_status has an integration candidate`; restoring it returned the focused validator to PASS.
+- Fresh focused verification: `node prototype/tests/validate-delivery-docs.mjs`, `node prototype/tests/validate-figma-source.mjs`, and `git diff --check` exited 0. Fresh persistent `node prototype/tests/run-all.mjs` exited 0; generated transcript/screenshots were restored before commit.

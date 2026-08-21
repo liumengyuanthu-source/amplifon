@@ -14,5 +14,15 @@
   ],
   "excludedFrames": [
     { "page": "首页-2", "nodeId": "2807:1892", "reason": "stale appointment frame conflicts with Phase 1 scope" }
+  ],
+  "approvedExclusions": [
+    { "screenId": "PC-STORE-01", "reason": "Section 2813:4527 contains no supplied node for this existing PC module", "owner": "Amplifon UX/Figma Owner", "evidence": "page-manifest sourceLevel existing-verified; Task 9 documented traceability exclusion" },
+    { "screenId": "PC-EXCEPTION-01", "reason": "Section 2813:4527 contains no supplied node for this existing PC module", "owner": "Amplifon UX/Figma Owner", "evidence": "page-manifest sourceLevel existing-verified; Task 9 documented traceability exclusion" },
+    { "screenId": "PC-ANALYTICS-01", "reason": "Section 2813:4527 contains no supplied node for this existing PC module", "owner": "Amplifon UX/Figma Owner", "evidence": "page-manifest sourceLevel existing-verified; Task 9 documented traceability exclusion" },
+    { "screenId": "PC-REWARDS-01", "reason": "Section 2813:4527 contains no supplied node for this existing PC module", "owner": "Amplifon UX/Figma Owner", "evidence": "page-manifest sourceLevel existing-verified; Task 9 documented traceability exclusion" },
+    { "screenId": "PC-MEMBERS-01", "reason": "Section 2813:4527 contains no supplied node for this existing PC module", "owner": "Amplifon UX/Figma Owner", "evidence": "page-manifest sourceLevel existing-verified; Task 9 documented traceability exclusion" },
+    { "screenId": "PC-AMBASSADORS-01", "reason": "Section 2813:4527 contains no supplied node for this existing PC module", "owner": "Amplifon UX/Figma Owner", "evidence": "page-manifest sourceLevel existing-verified; Task 9 documented traceability exclusion" },
+    { "screenId": "PC-REPORTS-01", "reason": "Section 2813:4527 contains no supplied node for this existing PC module", "owner": "Amplifon UX/Figma Owner", "evidence": "page-manifest sourceLevel existing-verified; Task 9 documented traceability exclusion" },
+    { "screenId": "PC-RULES-01", "reason": "Section 2813:4527 contains no supplied node for this existing PC module", "owner": "Amplifon UX/Figma Owner", "evidence": "page-manifest sourceLevel existing-verified; Task 9 documented traceability exclusion" }
   ]
 }

@@ -1,0 +1,43 @@
+# Phase 1 测试用例与验收矩阵
+
+`LOCAL PASS` 只说明当前 HTML、selector、DemoStore 和本地 mock 行为已被自动化验证；不代表生产接口成功。`INTEGRATION REQUIRED` 均为 **接口联调后验收**，未满足 gate 前不得关闭。`OUT OF SCOPE` 是范围回归，确认系统没有误做该能力。
+
+| ID | Classification | Persona / precondition | Steps | Expected UI & state/API | Gate / owner | Evidence |
+|---|---|---|---|---|---|---|
+| TC-01 | LOCAL PASS | 上善若水；home `identity=guest` | 打开首页/我的 | GUEST 昵称可见，`[data-member-private]` 不显示 | local | `validate-identity-states.mjs` |
+| TC-02 | LOCAL PASS | 王阿姨；member fixture | 打开首页、我的 | `data-display-salutation=王阿姨`、等级和私有模块可见；CRM 名不替代称呼 | local | `validate-identity-states.mjs` |
+| TC-03 | LOCAL PASS | 李伯伯；`r3?invitee=1` | 打开受邀页/积分页 | INVITEE 保留昵称，不能见邀请人积分/订单 | local | `validate-referral-runtime.mjs` |
+| TC-04 | LOCAL PASS | 三身份 fixture | 访问商城/确认页 | 访客/受邀人只能浏览，不能见余额/地址或点击兑换 | local | `validate-commerce-runtime.mjs` |
+| TC-05 | LOCAL PASS | member fixture | 打开产品、门店、听测并返回 | 现有入口可达，页面不发生外部网络跳转 | local | `validate-business-runtime.mjs` |
+| TC-06 | LOCAL PASS | 王阿姨在 R2 | 点击 `data-action="share"` | 焦点进入分享弹层，Escape/Tab 循环可用 | local | `validate-referral-runtime.mjs` |
+| TC-07 | LOCAL PASS | R2 分享弹层 | 依次选择四渠道 | `WECHAT_FRIEND/MOMENTS_POSTER/SAVE_POSTER/COPY_CODE` 各一条本地记录，阶段 SHARED | local | `validate-referral-runtime.mjs` |
+| TC-08 | LOCAL PASS | 李伯伯在 R3 | 输入非 `8826`，提交 | 显示联系门店，无绑定关系写入 | local | `validate-referral-runtime.mjs` |
+| TC-09 | LOCAL PASS | 李伯伯在 R3 | 输入 `8826`，提交 | SHARED→VIEWED→AUTHORIZED→BOUND；`LEAD-DEMO-001` 写入 | local | `validate-referral-runtime.mjs` |
+| TC-10 | LOCAL PASS | 已绑定 referral | R4 逐步推进 | ARRIVED、TESTED、PURCHASED 顺序推进，不能跳级 | local | `validate-referral-runtime.mjs` |
+| TC-11 | LOCAL PASS | referral 到 PURCHASED | 重复推进/刷新/打开 points & rewards | 仅一条 +500 演示奖励，在移动/PC 关联 ID 一致 | local | `validate-referral-runtime.mjs` |
+| TC-12 | LOCAL PASS | member，余额 1260 | 商城→商品→地址→确认 | SKU `SKU-DRYBOX-001` 可见，确认后 1260→60 | local | `validate-commerce-runtime.mjs` |
+| TC-13 | LOCAL PASS | member，低余额 fixture | 确认兑换 | 显示积分不足，不写订单/流水 | local | `validate-commerce-runtime.mjs` |
+| TC-14 | LOCAL PASS | member，确认页 | 快速连续点击确认 | 只创建一笔本地订单和一次扣分 | local | `validate-commerce-runtime.mjs` |
+| TC-15 | LOCAL PASS | 任何身份 | 检查地址/手机号/序列号 UI | 只使用掩码展示；无外部资源 | local | `validate-commerce-runtime.mjs` |
+| TC-16 | LOCAL PASS | 服务/门店页 | 点击电话、导航、选店动作 | 只给本地意图/反馈，不创建预约、电话或地图调用 | local | `validate-business-runtime.mjs` |
+| TC-17 | OUT OF SCOPE | 首页/服务/我的 | 搜索预约相关 UI 与状态 | 无下次预约/同步成功；预约不在本期且不可同步 | scope | `validate-business-runtime.mjs` |
+| TC-18 | LOCAL PASS | HQ dashboard | GLOBAL 逐级点击至 STORE，再点面包屑 | 只显示直接子级，禁止跳级 | local | `validate-dashboard-drilldown.mjs` |
+| TC-19 | LOCAL PASS | Store dashboard | 尝试进入 HQ/换门店 | 无总部入口、无跨店数据；范围锁定 | local | `validate-dashboard-drilldown.mjs` |
+| TC-20 | LOCAL PASS | 手机 R4 后打开 HQ/Store | 对比 referral/奖励 | PC 与移动端消费同一 DemoStore，范围过滤正确 | local | `validate-dashboard-drilldown.mjs` |
+| TC-21 | LOCAL PASS | 375/390/430 与 1440 | 运行布局检查 | shell、触控、桌面布局与点击链稳定 | local | `validate-responsive.mjs` + screenshot artifacts |
+| TC-22 | INTEGRATION REQUIRED | 测试账号、同意记录 | 登录/撤回/换绑/未授权访问 | 身份、昵称、CRM 姓名、display salutation 遵守同意和 RBAC | I-01 / Amplifon IT 确认 Owner | 脱敏请求/响应、403、correlation ID |
+| TC-23 | INTEGRATION REQUIRED | 现有产品/门店/听测账户 | 请求 list/detail/empty/error | existing retained 字段映射正确；无数据不显示演示成功 | I-02 / Amplifon IT 确认 Owner | API 样例、页面截图、错误码 |
+| TC-24 | INTEGRATION REQUIRED | 积分/库存/地址测试数据 | 正常兑换、库存不足、余额不足、超时重试 | 一个幂等键只能产生一个订单、一次扣分；数据以账本为准 | I-03 / Amplifon IT 确认 Owner | request ID、相同 key 双请求、账本/订单对账 |
+| TC-25 | INTEGRATION REQUIRED | 受邀手机号、规则版本 | 校验、授权、重复、保护期、撤回 | 服务端返回允许/拒绝和 reason code；前端不自行判定 | I-04 / IT + 群脉确认 Owner | 四类响应、审计和隐私同意证据 |
+| TC-26 | INTEGRATION REQUIRED | 真实到店/测听/购机/退机事件 | 事件入站、查询进度、发奖/扣回 | ARRIVED 与 TESTED 分离；奖励仅按服务端规则入账/扣回 | I-04 / IT + 群脉确认 Owner | source event、时序、积分账本对账 |
+| TC-27 | INTEGRATION REQUIRED | HQ、store、forged scope token | 逐级查询/直接传跨级 node | HQ 仅 direct children；store 锁定；伪造范围返回 403 并审计 | I-05 / Amplifon IT 确认 Owner | RBAC log、403、audit record |
+| TC-28 | INTEGRATION REQUIRED | PC 运营账号 | 审核、异常、按需报告/导出 | 需要 role/scope/reason/idempotency/audit；仅按需生成 | I-05/I-06 / Amplifon IT 确认 Owner | 前后值、导出访问日志、保留期策略 |
+| TC-29 | INTEGRATION REQUIRED | 事件 SDK/adapter | 发送允许和拒绝事件 | event ID、screen ID、关系 ID 受 schema 校验且可追溯 | I-06 / Amplifon IT 确认 Owner | ingestion response、dead-letter/错误证据 |
+| TC-30 | OUT OF SCOPE | 任意角色 | 验证家庭/自动触达/预约 | 不出现家庭协同、定期推送、订阅、自动报告或预约同步 | scope | 页面库存、静态/运行时扫描 |
+
+## 接口联调关闭规则
+
+1. 负责人先满足对应 I-01 至 I-06 的 entry criteria；否则用例状态保持 `INTEGRATION REQUIRED`。
+2. 每个联调用例必须同时附：脱敏请求/响应、request/correlation ID、成功和失败态截图、数据 Owner 确认、审计记录（写操作）以及复测日期。
+3. 出现 5xx/timeout 时，写操作必须用相同 `Idempotency-Key` 查询或重试；没有账本/审计证据不能标记 PASS。
+4. UAT 仅在 TC-22–TC-29 都完成证据审阅后启动；OUT OF SCOPE 用例持续作为范围回归。

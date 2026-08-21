@@ -22,6 +22,7 @@ const validators = [
   'validate-referral-runtime.mjs',
   'validate-dashboard-drilldown.mjs',
   'validate-business-runtime.mjs',
+  'validate-delivery-docs.mjs',
 ];
 const transcript = [];
 let failed = false;

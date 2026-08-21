@@ -91,6 +91,25 @@
     return state;
   }
 
+  function normalizeReferralRewards(state) {
+    var changed = false;
+    var referral = state.referral || {};
+    state.points.transactions.forEach(function (entry) {
+      if (!entry || entry.reason !== 'referral_reward' || entry.referralId !== referral.referralId) return;
+      if (entry.type !== 'referral_reward') { entry.type = 'referral_reward'; changed = true; }
+      if (!entry.rewardId) { entry.rewardId = 'REWARD-DEMO-001'; changed = true; }
+      if (entry.orderId !== null) { entry.orderId = null; changed = true; }
+      if (!entry.inviterMemberId) { entry.inviterMemberId = referral.inviterMemberId || null; changed = true; }
+      if (!entry.inviteeLeadId) { entry.inviteeLeadId = referral.inviteeLeadId || null; changed = true; }
+      if (!Number.isFinite(Number(entry.points))) { entry.points = 500; changed = true; }
+    });
+    return changed;
+  }
+
+  function persistLoadedState(loaded) {
+    try { global.localStorage && global.localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded)); } catch (error) {}
+  }
+
   function migrateV1(saved) {
     var state = defaultState();
     if (!saved || typeof saved !== 'object') return state;
@@ -103,11 +122,16 @@
   function load() {
     try {
       var saved = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
-      if (saved) return applyV2(JSON.parse(saved));
+      if (saved) {
+        var applied = applyV2(JSON.parse(saved));
+        if (normalizeReferralRewards(applied)) persistLoadedState(applied);
+        return applied;
+      }
       var legacy = global.localStorage && global.localStorage.getItem(LEGACY_STORAGE_KEY);
       if (legacy) {
         var migrated = migrateV1(JSON.parse(legacy));
-        try { global.localStorage && global.localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated)); } catch (error) {}
+        normalizeReferralRewards(migrated);
+        persistLoadedState(migrated);
         return migrated;
       }
     } catch (error) {}

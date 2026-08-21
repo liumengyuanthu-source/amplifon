@@ -32,6 +32,42 @@ async function text(cdp, selector) {
 const cdp = await launchBrowser(root);
 try {
   console.log('INFO Chrome system Chrome');
+  const preFixV2 = {
+    schemaVersion: 2,
+    identity: {
+      mode: 'MEMBER', wechatNickname: '爱听戏的王阿姨', crmCustomerName: '王秀兰',
+      displaySalutation: '王阿姨', bindingStatus: 'BOUND', referralInviterId: null,
+    },
+    member: { memberId: 'MEM-WANG-001', tierCode: 'GOLD', tierLabel: '金卡会员', homeStoreId: 'STORE-XUHUI-001' },
+    points: {
+      availableBalance: 1760, pendingAmount: 7500,
+      transactions: [{ transactionId: 'POINTS-DEMO-001', type: 'earn', points: 500, reason: 'referral_reward', referralId: 'REF-DEMO-001', at: 1724200000000 }],
+    },
+    referral: {
+      referralId: 'REF-DEMO-001', inviterMemberId: 'MEM-WANG-001', inviteeLeadId: 'LEAD-DEMO-001',
+      currentStage: 'PURCHASED', stages: [], rewardStatus: 'ISSUED',
+    },
+    analytics: { events: [] }, shareEvents: [],
+  };
+  await cdp.navigate('r4.html', MOBILE_390);
+  await cdp.evaluate(`localStorage.setItem('amplifon-demo-state-v2', ${JSON.stringify(JSON.stringify(preFixV2))})`);
+  await cdp.navigate('r4.html', MOBILE_390);
+  await cdp.waitFor(`window.AmplifonDemoStore.getState().points.transactions[0]?.type === 'referral_reward'`, 'legacy v2 referral reward normalization');
+  const normalizedLegacy = await state(cdp);
+  const normalizedTransaction = normalizedLegacy.points.transactions[0];
+  check(normalizedLegacy.points.availableBalance === 1760 && normalizedLegacy.points.transactions.length === 1, 'legacy v2 normalization must preserve balance and one existing reward transaction');
+  check(normalizedTransaction.rewardId === 'REWARD-DEMO-001' && normalizedTransaction.orderId === null && normalizedTransaction.inviterMemberId === 'MEM-WANG-001' && normalizedTransaction.inviteeLeadId === 'LEAD-DEMO-001' && normalizedTransaction.points === 500, 'legacy v2 normalization must complete the canonical reward fields');
+  check(await cdp.evaluate(`JSON.parse(localStorage.getItem('amplifon-demo-state-v2')).points.transactions[0].type === 'referral_reward'`), 'legacy v2 normalization must immediately persist the canonical transaction type');
+  await cdp.navigate('points.html', MOBILE_390);
+  await cdp.waitFor(`document.body.innerText.includes('REF-DEMO-001')`, 'legacy member points reward row');
+  check((await cdp.evaluate('document.body.innerText')).includes('推荐有礼奖励'), 'legacy v2 reward must render as a referral reward in Points');
+  await cdp.navigate('rewards.html', DESKTOP_1440);
+  await cdp.waitFor(`document.body.innerText.includes('REF-DEMO-001')`, 'legacy PC rewards record');
+  check((await cdp.evaluate('document.body.innerText')).includes('REWARD-DEMO-001'), 'legacy v2 reward must render as the same PC Rewards record');
+  await cdp.evaluate(`window.AmplifonDemoStore.issueReferralReward(500)`);
+  const repeatedLegacy = await state(cdp);
+  check(repeatedLegacy.points.availableBalance === 1760 && repeatedLegacy.points.transactions.length === 1, 'repeating a migrated legacy reward must not add points or a second transaction');
+
   await cdp.navigate('r2.html', MOBILE_390);
   await cdp.evaluate(`window.AmplifonDemoStore.reset(); window.AmplifonDemoStore.setIdentity('MEMBER');`);
   await cdp.waitFor(`Boolean(window.AmplifonReferralDemo?.shareReferral)`, 'referral share runtime');

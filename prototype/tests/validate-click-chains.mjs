@@ -33,6 +33,9 @@ const requiredEdges = [
   ['home.html', 'stores.html'],
   ['home.html', 'r1.html'],
   ['home.html', 'points.html'],
+  ['service.html', 'hearing-test.html'],
+  ['service.html', 'stores.html'],
+  ['service.html', 'products.html'],
   ['me.html', 'products.html'],
   ['me.html', 'hearing-test.html'],
   ['r1.html', 'r2.html'],
@@ -42,6 +45,8 @@ const requiredEdges = [
   ['mall-product.html', 'mall-confirm.html'],
   ['mall-confirm.html', 'mall-address.html'],
   ['stores.html', 'store-detail.html'],
+  ['products.html', 'product-detail.html'],
+  ['product-detail.html', 'store-detail.html'],
 ];
 
 function parseAttrs(tag) {
@@ -108,10 +113,25 @@ function qrFallbackFailures(file) {
 }
 
 const graph = buildGraph();
+const storeDetail = readFileSync(join(screensRoot, 'store-detail.html'), 'utf8');
+const productDetail = readFileSync(join(screensRoot, 'product-detail.html'), 'utf8');
 const failures = [
   ...requiredEdgeFailures(graph),
   ...['code.html', 'r2.html'].flatMap((file) => qrFallbackFailures(file)),
 ];
+
+if (/预约成功|立即预约|创建预约/.test(storeDetail)) {
+  failures.push('store-detail.html must not expose appointment creation or success language');
+}
+if (!storeDetail.includes('本期不新增预约；如需安排服务，请直接联系门店')) {
+  failures.push('store-detail.html should disclose the exact appointment boundary');
+}
+if (!productDetail.includes('建议本月做一次清洁保养')) {
+  failures.push('product-detail.html should show the monthly cleaning recommendation');
+}
+if (!/href="store-detail\.html"/.test(productDetail)) {
+  failures.push('product-detail.html maintenance action should link to store-detail.html');
+}
 
 assert.equal(
   failures.length,

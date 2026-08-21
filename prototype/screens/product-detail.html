@@ -1,3 +1,38 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>产品详情</title>
-<style>*{box-sizing:border-box}html,body{margin:0;max-width:390px;min-height:100%;background:#f7f4f2;color:#25161a;font-family:"PingFang SC",sans-serif}header{padding:48px 20px 14px;display:flex;gap:12px;align-items:center}header a{text-decoration:none;color:inherit;font-size:28px}h1{margin:0;font-size:24px}.hero,.card{margin:0 20px 14px;border-radius:22px;background:#fff;padding:20px;box-shadow:0 8px 24px #25161a0d}.hero{min-height:210px;background:linear-gradient(145deg,#fff,#eee7e4);display:grid;place-items:center;text-align:center}.device{width:92px;height:132px;margin:auto;border-radius:50px 22px 50px 22px;background:linear-gradient(145deg,#d7cbc6,#fff);border:8px solid #fff;box-shadow:0 16px 36px #25161a18}.badge{display:inline-block;margin-top:12px;padding:5px 10px;border-radius:99px;background:#e7f3ec;color:#28734a;font-size:12px;font-weight:800}.row{display:flex;justify-content:space-between;gap:18px;padding:12px 0;border-bottom:1px solid #f0ebec;font-size:14px}.row span{color:#746b6d}.cta{display:block;margin:18px 20px;height:52px;border-radius:99px;background:#c51632;color:#fff;text-decoration:none;text-align:center;line-height:52px;font-weight:800}.note{margin:0 20px;color:#8a8284;font-size:12px;line-height:1.55}</style><link rel="stylesheet" href="../shared/delivery.css"><link rel="stylesheet" href="../shared/mobile-fix.css"><link rel="stylesheet" href="../shared/figma-section1.css"><link rel="stylesheet" href="../shared/prototype-shell.css"></head>
-<body data-screen-id="MP-PRODUCT-DETAIL-01" data-page-title="产品详情" data-back-target="products.html"><div class="app-shell" data-app-shell><div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div><main class="app-scroll"><header><h1>产品详情</h1></header><section class="hero"><div><div class="device" aria-label="助听设备示意"></div><b>演示：耳背式助听设备</b><br><span class="badge">在保</span></div></section><section class="card"><div class="row"><span>产品型号</span><b>待接口确认</b></div><div class="row"><span>序列号</span><b>SN-****-8826</b></div><div class="row"><span>保修截止</span><b>待接口确认</b></div><div class="row"><span>验配门店</span><b>演示：徐汇门店</b></div><div class="row"><span>服务状态</span><b>以现有产品接口为准</b></div></section><a class="cta" href="store-detail.html">联系验配门店</a><p class="note">本页复用录屏证实的现有产品能力。产品主数据、序列号、保修和服务字段由 IT 提供接口及字段表。</p></main><div class="app-footer"></div></div><script src="../shared/demo-store.js"></script><script src="../shared/contracts.js"></script><script src="../shared/mock-api.js"></script><script src="../shared/prototype-runtime.js"></script><script src="../shared/page-manifest.js"></script><script src="../shared/prototype-shell.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>产品详情</title>
+  <style>
+    *{box-sizing:border-box}html,body{margin:0;background:#fff;color:#1c1b1b;font-family:"PingFang SC","Noto Sans SC",sans-serif}header{min-height:56px;display:grid;place-items:center;padding:0 64px;background:#fff}header h1{margin:0;font-size:17px}.product-detail{padding:0 20px 28px}.device-hero{min-height:216px;display:grid;place-items:center;padding:16px;border-radius:18px;background:linear-gradient(150deg,#f7f4f2,#fff)}.device-hero img{width:150px;height:176px;display:block;object-fit:contain}.identity{margin:14px 0;padding:16px;border:1px solid #eae9e8;border-radius:18px;background:#fff}.identity h2{margin:0;font-size:18px}.badge{display:inline-flex;min-height:26px;align-items:center;margin-top:9px;padding:0 9px;border-radius:999px;background:#eaf6f0;color:#1e855c;font-size:12px;font-weight:800}.fields{margin-top:12px;border:1px solid #eae9e8;border-radius:18px;background:#fff;overflow:hidden}.row{min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 15px;border-bottom:1px solid #f1eded;font-size:14px}.row:last-child{border:0}.row span{color:#746b6d}.row b{text-align:right}.recommendation{margin-top:14px;padding:16px;border-radius:18px;background:#fff1f2}.recommendation small{color:#c8192e;font-size:12px;font-weight:800}.recommendation h2{margin:7px 0 6px;font-size:19px}.recommendation p{margin:0;color:#746b6d;font-size:14px!important;line-height:1.55}.recommendation a{min-height:50px;display:grid;place-items:center;margin-top:14px;border-radius:9999px;background:#d32f2f;color:#fff;text-decoration:none;font-size:15px;font-weight:800}.note{margin:14px 2px 0;color:#9a9a9a;font-size:12px!important;line-height:1.6}
+  </style>
+  <link rel="stylesheet" href="../shared/delivery.css">
+  <link rel="stylesheet" href="../shared/mobile-fix.css">
+  <link rel="stylesheet" href="../shared/figma-section1.css">
+  <link rel="stylesheet" href="../shared/prototype-shell.css">
+</head>
+<body data-screen-id="MP-PRODUCT-DETAIL-01" data-page-title="产品详情" data-back-target="products.html" data-product-id="PRODUCT-DEMO-001">
+  <div class="app-shell" data-app-shell>
+    <div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div>
+    <main class="app-scroll">
+      <header><h1>产品详情</h1></header>
+      <div class="product-detail">
+        <div class="device-hero"><img src="../assets/figma-section1/product-device.png" alt="演示耳背式助听设备"></div>
+        <section class="identity"><h2>演示：耳背式助听设备</h2><span class="badge">在保</span></section>
+        <section class="fields"><div class="row"><span>产品型号</span><b data-product-field="model">待 IT 接口确认</b></div><div class="row"><span>序列号</span><b data-product-field="serial">待 IT 接口确认</b></div><div class="row"><span>保修截止</span><b data-product-field="warranty">待 IT 接口确认</b></div><div class="row"><span>验配门店</span><b data-product-field="store">待 IT 接口确认</b></div></section>
+        <section class="recommendation" data-service-recommendation><small>保养建议</small><h2>建议本月做一次清洁保养</h2><p>如需安排清洁、检查或其他服务，请直接联系验配门店或 400 客服。</p><a class="cta" href="store-detail.html">联系验配门店</a></section>
+        <p class="note">产品字段从本地演示记录读取；未知值不推断、不填造，也不会创建或同步预约。</p>
+      </div>
+    </main>
+    <div class="app-footer"></div>
+  </div>
+  <script src="../shared/demo-store.js"></script>
+  <script src="../shared/analytics-demo.js"></script>
+  <script src="../shared/contracts.js"></script>
+  <script src="../shared/mock-api.js"></script>
+  <script src="../shared/prototype-runtime.js"></script>
+  <script src="../shared/page-manifest.js"></script>
+  <script src="../shared/prototype-shell.js"></script>
+</body>
+</html>

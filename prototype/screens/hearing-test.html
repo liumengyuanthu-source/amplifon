@@ -5,31 +5,52 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>听力测试</title>
   <style>
-    *{box-sizing:border-box}html,body{margin:0;background:#f7f4f2;color:#25161a;font-family:"PingFang SC","Microsoft YaHei",sans-serif}header{display:flex;min-height:60px;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid #ece4e2;background:#f7f4f2}header a{display:grid;width:44px;height:44px;place-items:center;border-radius:50%;color:#25161a;text-decoration:none;font-size:28px}header h1{margin:0;font-size:22px}.hero{padding:30px 24px 24px;background:linear-gradient(160deg,#fff0f2,#f7f4f2)}.hero__mark{display:grid;width:76px;height:76px;place-items:center;border-radius:26px;background:#c51632;color:#fff;font-size:34px;box-shadow:0 16px 36px #c5163230}.hero h2{margin:22px 0 8px;font-size:28px;line-height:1.25}.hero p{margin:0;color:#746b6d;font-size:14px;line-height:1.7}.card{margin:18px 20px 0;padding:20px;border-radius:22px;background:#fff;box-shadow:0 10px 30px #25161a0d}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fact{padding:12px 8px;border-radius:14px;background:#fbf7f5;text-align:center}.fact b{display:block;color:#c51632;font-size:16px}.fact small{display:block;margin-top:4px;color:#746b6d;font-size:11px}.primary{width:100%;min-height:54px;margin-top:18px;border:0;border-radius:999px;background:#c51632;color:#fff;font-size:16px;font-weight:800}.note{margin:14px 20px;color:#8a8284;font-size:12px;line-height:1.6}.question[hidden],.result[hidden],.intro[hidden]{display:none}.progress{height:7px;border-radius:99px;background:#f0e8e6;overflow:hidden}.progress i{display:block;height:100%;width:33%;border-radius:inherit;background:#c51632;transition:width .2s}.question small{color:#c51632;font-weight:800}.question h2{margin:10px 0 18px;font-size:22px;line-height:1.45}.answers{display:grid;gap:10px}.answers button{min-height:52px;border:1px solid #e6dddb;border-radius:16px;background:#fff;color:#25161a;font-size:15px;font-weight:700}.answers button:active{border-color:#c51632;background:#fff0f2}.result__score{font-size:42px;font-weight:900;color:#c51632}.result h2{margin:6px 0 8px}.result p{color:#746b6d;line-height:1.65}.result__actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.result__actions a,.result__actions button{display:grid;min-height:50px;place-items:center;border:1px solid #e4d9d7;border-radius:999px;background:#fff;color:#25161a;text-decoration:none;font-weight:800}.result__actions a{border-color:#c51632;background:#c51632;color:#fff}
+    *{box-sizing:border-box}html,body{margin:0;background:#fff;color:#1c1b1b;font-family:"PingFang SC","Noto Sans SC",sans-serif}header{min-height:56px;display:grid;place-items:center;padding:0 64px;background:#fff}header h1{margin:0;font-size:17px}.hearing{min-height:100%;padding:10px 20px 28px}.intro{text-align:center}.hearing-visual{position:relative;width:176px;height:176px;margin:16px auto 24px;display:grid;place-items:center}.hearing-visual i{position:absolute;border-radius:50%;border:1px solid #f5cfd4}.hearing-visual i:nth-child(1){inset:0;background:#fff5f6}.hearing-visual i:nth-child(2){inset:20px;background:#fee9ec}.hearing-visual i:nth-child(3){inset:40px;background:#fbd9de}.hearing-visual b{position:relative;display:grid;width:78px;height:78px;place-items:center;border-radius:50%;background:#c8192e;color:#fff;font-size:34px;box-shadow:0 12px 28px #c8192e38}.intro h2{margin:0;font-size:25px;line-height:1.35}.intro-copy{margin:10px auto 0;max-width:300px;color:#9a9a9a;font-size:14px!important;line-height:1.7}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:26px 0 18px}.fact{min-height:70px;padding:12px 6px;border-radius:12px;background:#fff1f2}.fact b{display:block;color:#c8192e;font-size:14px}.fact small{display:block;margin-top:5px;color:#746b6d;font-size:12px}.primary{width:100%;min-height:52px;border:0;border-radius:9999px;background:#d32f2f;color:#fff;font:800 16px/1.2 inherit}.privacy{margin:14px 10px 0;color:#9a9a9a;font-size:12px!important;line-height:1.65}.question[hidden],.result[hidden],.intro[hidden]{display:none}.question,.result{padding-top:22px}.progress-line{height:6px;border-radius:999px;background:#f1e7e8;overflow:hidden}.progress-line i{display:block;width:33.333%;height:100%;border-radius:inherit;background:#c8192e;transition:width .2s ease}.question small{display:block;margin-top:18px;color:#c8192e;font-size:12px;font-weight:800}.question h2{min-height:92px;margin:10px 0 26px;font-size:24px;line-height:1.5}.answers{display:grid;gap:12px}.answers button{min-height:54px;border:1px solid #eae9e8;border-radius:14px;background:#fff;color:#1c1b1b;font:700 15px/1.2 inherit;box-shadow:0 6px 18px #25161a0a}.answers button:active,.answers button.on{border-color:#c8192e;background:#fff1f2;color:#c8192e}.result{text-align:center}.result__icon{width:86px;height:86px;margin:14px auto 20px;display:grid;place-items:center;border-radius:50%;background:#fff1f2;color:#c8192e;font-size:34px}.result__score{color:#c8192e;font-size:36px;font-weight:900}.result h2{margin:8px 0;font-size:24px}.result p{margin:8px 0;color:#746b6d;font-size:14px!important;line-height:1.7}.result .diagnostic{padding:12px;border-radius:12px;background:#fff8ee;color:#7a5a20}.result__actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}.result__actions a,.result__actions button{min-height:48px;display:grid;place-items:center;border:1px solid #c8192e;border-radius:9999px;background:#fff;color:#c8192e;text-decoration:none;font:800 14px/1.2 inherit}.result__actions a{background:#c8192e;color:#fff}.restart{width:100%;min-height:44px;margin-top:10px;border:0;background:transparent;color:#746b6d;font:700 14px/1.2 inherit}
   </style>
   <link rel="stylesheet" href="../shared/delivery.css">
-<link rel="stylesheet" href="../shared/mobile-fix.css"><link rel="stylesheet" href="../shared/figma-section1.css"><link rel="stylesheet" href="../shared/prototype-shell.css"></head>
-<body data-screen-id="MP-HEARING-TEST-01" data-page-title="听力测试" data-back-target="service.html"><div class="app-shell" data-app-shell><div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div><main class="app-scroll"><header><h1>听力测试</h1></header>
-  <main>
-    <section class="intro" data-hearing-intro>
-      <div class="hero"><div class="hero__mark">耳</div><h2>一分钟了解当前听力状态</h2><p>保留现有小程序的听力评估入口。结果仅用于健康提示，不能代替专业听力检查或医学诊断。</p></div>
-      <div class="card"><div class="facts"><div class="fact"><b>3 题</b><small>生活场景</small></div><div class="fact"><b>约 1 分钟</b><small>无需设备</small></div><div class="fact"><b>本地演示</b><small>不上传答案</small></div></div><button class="primary" type="button" data-hearing-start>开始测试</button></div>
-      <p class="note">正式问卷、评分规则、隐私告知和结果文案需由业务、法务及 IT 确认。</p>
-    </section>
-    <section class="card question" data-hearing-question hidden>
-      <div class="progress"><i data-hearing-progress></i></div><small data-hearing-step>第 1 / 3 题</small><h2 data-hearing-copy></h2>
-      <div class="answers"><button type="button" data-hearing-answer="2">经常</button><button type="button" data-hearing-answer="1">偶尔</button><button type="button" data-hearing-answer="0">很少或没有</button></div>
-    </section>
-    <section class="card result" data-hearing-result hidden><div class="result__score" data-hearing-score>0</div><h2 data-hearing-result-title>测试完成</h2><p data-hearing-result-copy></p><div class="result__actions"><a href="stores.html">查看附近门店</a><button type="button" data-hearing-restart>重新测试</button></div></section>
-  </main></main><div class="app-footer"></div></div><script src="../shared/demo-store.js"></script><script src="../shared/contracts.js"></script><script src="../shared/mock-api.js"></script><script src="../shared/prototype-runtime.js?v=20260818d"></script><script>
-    (()=>{
-      const questions=['与家人交谈时，是否经常需要对方重复？','看电视时，音量是否常常高于家人习惯？','在餐厅或多人交谈时，是否较难听清？'];
-      const intro=document.querySelector('[data-hearing-intro]'),panel=document.querySelector('[data-hearing-question]'),result=document.querySelector('[data-hearing-result]');
-      const copy=document.querySelector('[data-hearing-copy]'),step=document.querySelector('[data-hearing-step]'),bar=document.querySelector('[data-hearing-progress]');let index=0,score=0;
-      function renderQuestion(){copy.textContent=questions[index];step.textContent=`第 ${index+1} / ${questions.length} 题`;bar.style.width=`${(index+1)/questions.length*100}%`;}
-      function start(){index=0;score=0;intro.hidden=true;result.hidden=true;panel.hidden=false;renderQuestion();}
-      document.querySelector('[data-hearing-start]').onclick=start;document.querySelector('[data-hearing-restart]').onclick=start;
-      document.querySelectorAll('[data-hearing-answer]').forEach(button=>button.onclick=()=>{score+=Number(button.dataset.hearingAnswer);index+=1;if(index<questions.length){renderQuestion();return;}panel.hidden=true;result.hidden=false;document.querySelector('[data-hearing-score]').textContent=`${score} / 6`;document.querySelector('[data-hearing-result-title]').textContent=score>=3?'建议到店做专业听力检查':'建议持续关注听力变化';document.querySelector('[data-hearing-result-copy]').textContent=score>=3?'这是规则演示结果。请联系附近门店，由专业人员进一步检查。':'当前回答未显示明显困扰；如出现持续耳鸣、听不清或家人反馈，仍建议联系门店。';window.AmplifonDemoStore?.track?.('hearing_test_complete',{score});});
-    })();
-  </script><script src="../shared/page-manifest.js"></script><script src="../shared/prototype-shell.js"></script></body>
+  <link rel="stylesheet" href="../shared/mobile-fix.css">
+  <link rel="stylesheet" href="../shared/figma-section1.css">
+  <link rel="stylesheet" href="../shared/prototype-shell.css">
+</head>
+<body data-screen-id="MP-HEARING-TEST-01" data-page-title="听力测试" data-back-target="service.html">
+  <div class="app-shell" data-app-shell>
+    <div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div>
+    <main class="app-scroll">
+      <header><h1>听力测试</h1></header>
+      <div class="hearing">
+        <section class="intro" data-hearing-intro>
+          <div class="hearing-visual" aria-hidden="true"><i></i><i></i><i></i><b>耳</b></div>
+          <h2>一分钟了解<br>当前听力状态</h2>
+          <p class="intro-copy">结合常见生活场景，完成 3 个本地问题，帮助您关注听力变化。</p>
+          <div class="facts"><div class="fact"><b>3 题</b><small>生活场景</small></div><div class="fact"><b>约 1 分钟</b><small>快速完成</small></div><div class="fact"><b>本地演示</b><small>答案不上传</small></div></div>
+          <button class="primary" type="button" data-hearing-start>开始测试</button>
+          <p class="privacy">本测试为本地交互演示，不上传或同步答案。</p>
+        </section>
+        <section class="question" data-hearing-question hidden>
+          <div class="progress-line"><i data-hearing-progress></i></div>
+          <small data-hearing-step>第 1 / 3 题</small>
+          <h2 data-hearing-copy></h2>
+          <div class="answers"><button type="button" data-hearing-answer="2">经常</button><button type="button" data-hearing-answer="1">偶尔</button><button type="button" data-hearing-answer="0">很少或没有</button></div>
+        </section>
+        <section class="result" data-hearing-result hidden>
+          <div class="result__icon" aria-hidden="true">✓</div>
+          <div class="result__score" data-hearing-score>0 / 6</div>
+          <h2 data-hearing-result-title>测试完成</h2>
+          <p data-hearing-result-copy></p>
+          <p class="diagnostic">仅供听力健康参考，不构成医学诊断</p>
+          <div class="result__actions"><a href="stores.html">查找门店</a><button type="button" data-hearing-support data-support-fallback="听力测试结果咨询">400 客服</button></div>
+          <button class="restart" type="button" data-hearing-restart>重新测试</button>
+        </section>
+      </div>
+    </main>
+    <div class="app-footer"></div>
+  </div>
+  <script src="../shared/demo-store.js"></script>
+  <script src="../shared/analytics-demo.js"></script>
+  <script src="../shared/contracts.js"></script>
+  <script src="../shared/mock-api.js"></script>
+  <script src="../shared/prototype-runtime.js"></script>
+  <script src="../shared/page-manifest.js"></script>
+  <script src="../shared/prototype-shell.js"></script>
+</body>
 </html>

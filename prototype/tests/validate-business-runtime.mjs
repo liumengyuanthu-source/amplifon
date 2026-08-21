@@ -73,8 +73,42 @@ try {
   check((await bodyText(cdp)).includes('已记录提醒（演示）'), 'R4 reminder should show explicit demo feedback');
 
   await cdp.navigate('stores.html', MOBILE_390);
-  await cdp.clickAndWaitForFile('a[href^="store-detail.html"]', 'store-detail.html');
+  const storesText = await bodyText(cdp);
+  check(storesText.includes('地图、城市与距离均为演示数据'), 'stores should disclose demo map/city/distance data');
+  check(await visible(cdp, 'img[src="../assets/figma-section1/store-map.svg"]'), 'stores should render the semantic store map asset');
+  await cdp.click('[data-city-option="suzhou"]');
+  check((await bodyText(cdp)).includes('演示：苏州工业园门店'), 'city filtering should change the local store display');
+  await cdp.click('[data-city-option="shanghai"]');
+  await cdp.click('[data-distance-sort]');
+  const sortedStoreIds = await cdp.evaluate("Array.from(document.querySelectorAll('[data-store-card]:not([hidden])')).map(node => node.dataset.storeId)");
+  check(sortedStoreIds[0] === 'STORE-JA-002', `distance sorting should alter the display to far-first (got ${JSON.stringify(sortedStoreIds)})`);
+  await cdp.evaluate(`(() => {
+    const original = window.AmplifonMockApi.request;
+    window.__storeIntents = [];
+    window.AmplifonMockApi.request = function (name, payload, options) {
+      if (name === 'store.intent') window.__storeIntents.push({ name, payload });
+      return original.call(this, name, payload, Object.assign({}, options, { delay: 0 }));
+    };
+  })()`);
+  for (const action of ['phone', 'navigation', 'select']) {
+    await cdp.click(`[data-store-card][data-store-id="STORE-XH-001"] [data-store-action="${action}"]`);
+    await cdp.waitFor(
+      `document.querySelector('[data-store-feedback]')?.dataset.feedbackAction === ${JSON.stringify(action)}`,
+      `stores ${action} demo feedback`,
+    );
+  }
+  const storeIntents = await cdp.evaluate('window.__storeIntents');
+  check(
+    JSON.stringify(storeIntents.map((item) => item.payload)) === JSON.stringify([
+      { storeId: 'STORE-XH-001', action: 'phone' },
+      { storeId: 'STORE-XH-001', action: 'navigation' },
+      { storeId: 'STORE-XH-001', action: 'select' },
+    ]),
+    `store actions should call store.intent with explicit action/store payloads (got ${JSON.stringify(storeIntents)})`,
+  );
+  await cdp.clickAndWaitForFile('a[href="store-detail.html?store=STORE-XH-001"]', 'store-detail.html');
   check((await bodyText(cdp)).includes('演示：徐汇门店'), 'stores -> detail should preserve selected store mock context');
+  check((await bodyText(cdp)).includes('本期不新增预约；如需安排服务，请直接联系门店'), 'store detail should show the exact no-appointment boundary');
 
   await cdp.navigate('mall.html', MOBILE_390);
   await cdp.clickAndWaitForFile('a.item[href="mall-product.html"]', 'mall-product.html');
@@ -107,6 +141,36 @@ try {
   check(await visible(cdp, '[data-products-entry]'), 'service should retain the products entry');
   check(await visible(cdp, '[data-store-entry]'), 'service should retain the store entry');
 
+  await cdp.clickAndWaitForFile('[data-hearing-entry]', 'hearing-test.html');
+  const hearingIntro = await bodyText(cdp);
+  check(hearingIntro.includes('3 题') && hearingIntro.includes('约 1 分钟'), 'hearing test should disclose exactly three local questions and duration');
+  await cdp.click('[data-hearing-start]');
+  const expectedQuestions = [
+    '在安静环境中，您是否常需要别人重复？',
+    '看电视时，音量是否常被家人认为偏大？',
+    '多人交谈时，您是否较难听清？',
+  ];
+  for (const [index, question] of expectedQuestions.entries()) {
+    check((await bodyText(cdp)).includes(question), `hearing question ${index + 1} should match the approved local flow`);
+    await cdp.click('[data-hearing-answer="2"]');
+  }
+  const hearingResult = await bodyText(cdp);
+  check(hearingResult.includes('仅供听力健康参考，不构成医学诊断'), 'hearing result should be explicitly non-diagnostic');
+  check(await visible(cdp, '[data-hearing-result] a[href="stores.html"]'), 'hearing result should offer stores');
+  check(await visible(cdp, '[data-hearing-support]'), 'hearing result should offer 400 support');
+  const hearingEvents = await cdp.evaluate("window.AmplifonAnalytics.getEvents().filter(event => event.eventName === 'hearing_test_complete')");
+  check(hearingEvents.length === 1 && hearingEvents[0].score === 6, `hearing completion should record one local analytics event (got ${JSON.stringify(hearingEvents)})`);
+
+  await cdp.navigate('products.html', MOBILE_390);
+  check(await visible(cdp, 'img[src="../assets/figma-section1/product-card.png"]'), 'products should render the semantic product card asset');
+  check(await visible(cdp, '[data-product-id="PRODUCT-DEMO-001"]'), 'products should expose the product ID contract');
+  await cdp.clickAndWaitForFile('a[href="product-detail.html"]', 'product-detail.html');
+  const productText = await bodyText(cdp);
+  check(productText.includes('建议本月做一次清洁保养'), 'product detail should show the approved maintenance recommendation');
+  check(productText.includes('待 IT 接口确认'), 'unknown product fields should use the approved IT placeholder');
+  check(await visible(cdp, 'img[src="../assets/figma-section1/product-device.png"]'), 'product detail should render the semantic device asset');
+  check(await visible(cdp, '[data-service-recommendation] a[href="store-detail.html"]'), 'maintenance recommendation should contact the fitting store');
+
   await navigateWithIdentity(cdp, 'code.html', 'member');
   check(await visible(cdp, '[data-member-qr]'), 'member code should expose the demo QR');
 
@@ -126,3 +190,4 @@ console.log('PASS runtime stores -> detail and mall -> product -> confirm -> add
 console.log('PASS runtime customer-service fallback remains demo-only (no tel:/backend integration)');
 console.log('PASS runtime stable service, QR, tier, and balance selectors');
 console.log('PASS runtime member can use private products, points, and order entries');
+console.log('PASS runtime hearing completion analytics, store.intent actions, and maintenance -> store journey');

@@ -70,4 +70,4 @@ Gate G 当前为 `PENDING`：当前版本尚未做 GitHub Pages 发布后的 HTT
 
 ## 来源与复现
 
-Figma Section 1 实现与视觉验证来源提交：`e186741`（Task 10 final visual evidence）；本报告和交付入口由 Task 11 的 scoped documentation commit 交付。验证 transcript 必须在最终提交前由 `node prototype/tests/run-all.mjs` 重刷；静态发布安全和格式检查须再运行 `git diff --check`。本报告不引用本机绝对路径、外部资源或凭据。
+Figma Section 1 实现与视觉验证来源提交：`e186741`（Task 10 final visual evidence）；Task 11 本地交付来源提交：`9ac2d19`。验证 transcript 必须在最终提交前由 `node prototype/tests/run-all.mjs` 重刷；静态发布安全和格式检查须再运行 `git diff --check`。本报告不引用本机绝对路径、外部资源或凭据。

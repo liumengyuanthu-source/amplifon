@@ -1,0 +1,18 @@
+{
+  "figmaFile": "0wftIrol23XE2l6vcpYQok",
+  "sectionNode": "2813:4527",
+  "assets": [
+    { "file": "amplifon-logo.png", "page": "home1", "nodeId": "2801:24", "sourceUuid": "fafb7562-5e2c-4e7c-9f48-4f239be425af", "sha256": "539f2158fce768dc8660bb07748bfddd233d763d492e70d4587ea76d279e6585" },
+    { "file": "home-service-hero.png", "page": "home1", "nodeId": "2801:24", "sourceUuid": "b2ebd10f-1a69-403b-803e-f8eee336b8bd", "sha256": "dd2463cd6ca5944d232ebecd4296957be2db1fec5f0e33d9bd40109987e6a6fb" },
+    { "file": "benefits-gift.png", "page": "benefits", "nodeId": "2813:3301", "sourceUuid": "f966ef1c-6f47-4f7a-980c-1c72928b2d99", "sha256": "bd324474ce4882e38152365e187fd72f79e21f4063365c093fcf00f34704c673" },
+    { "file": "member-avatar.png", "page": "me", "nodeId": "2815:4562", "sourceUuid": "01d2e167-68db-473d-ae91-fece1a57dfa2", "sha256": "103b667d48704fcb21d0762d27480df895ca62f3d9cb8c201cca940c33c881b4" },
+    { "file": "store-map.svg", "page": "stores", "nodeId": "2827:1315", "sourceUuid": "1c278652-0833-4d11-8ce9-80ab38f2481f", "sha256": "af8522f28acd0338145241a0722a61970eb979fa1cccf2b5b12a1a7c1ebba985" },
+    { "file": "mall-drybox.png", "page": "mall", "nodeId": "2829:2993", "sourceUuid": "5023e82e-c2be-4b87-ac55-5feb7d02b26d", "sha256": "7a1fd10ddac21d277255dd1a4d423a08a15533922ab06a997b3a96dcacfe9ac3" },
+    { "file": "product-card.png", "page": "products", "nodeId": "2835:4070", "sourceUuid": "063cd411-cb12-451c-9877-c990c56745d6", "sha256": "d8d2b48544153e18ddda135667dadecf4c83eb238aaa8769bbdcd8500ccfff22" },
+    { "file": "product-device.png", "page": "product-detail", "nodeId": "2835:4633", "sourceUuid": "781303a3-2167-4cf9-8210-b993df64be05", "sha256": "73040b87f348db4ea6d12861e94cd7f47e87a4ea631b146da776b838c1908815" },
+    { "file": "referral-sound-art.svg", "page": "referral-home", "nodeId": "2835:4904", "sourceUuid": "fb08e6d6-504c-4164-94e9-59bb28c1ae47", "sha256": "c15f5e14bd43fb3770c662e62e6ae4d636da63972cdb4f1d68b347b4b5795a42" }
+  ],
+  "excludedFrames": [
+    { "page": "首页-2", "nodeId": "2807:1892", "reason": "stale appointment frame conflicts with Phase 1 scope" }
+  ]
+}

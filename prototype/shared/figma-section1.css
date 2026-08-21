@@ -1,0 +1,17 @@
+:root {
+  --figma-brand:#C8192E;
+  --figma-action:#D32F2F;
+  --figma-text:#1C1B1B;
+  --figma-muted:#9A9A9A;
+  --figma-rose:#FFF1F2;
+  --figma-border:#EAE9E8;
+  --figma-success:#1E855C;
+  --figma-gold:#B87010;
+  --figma-page-pad:20px;
+  --figma-card-radius:20px;
+  --figma-small-radius:12px;
+  --figma-control-min:44px;
+}
+
+.f-card{border:1px solid var(--figma-border);border-radius:var(--figma-card-radius);background:#fff}
+.f-button{min-height:var(--figma-control-min);border-radius:9999px;font:700 15px/1.2 inherit}

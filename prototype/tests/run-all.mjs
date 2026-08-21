@@ -10,6 +10,7 @@ const outputLabel = 'prototype/artifacts/validation-output.txt';
 const validators = [
   'validate-publication-safety.mjs',
   'validate-outbound-scanner.mjs',
+  'validate-figma-source.mjs',
   'validate-inventory.mjs',
   'validate-mobile-contract.mjs',
   'validate-me-experience.mjs',

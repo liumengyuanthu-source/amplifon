@@ -8,7 +8,16 @@
 
   var STORAGE_KEY = 'amplifon-demo-state-v2';
   var LEGACY_STORAGE_KEY = 'amplifon-demo-state-v1';
-  var PRICE = { 'SKU-DRYBOX-001': 1200, 'SKU-CLEAN-KIT-001': 2600 };
+  var CATALOG = {
+    'SKU-DRYBOX-001': {
+      name: '助听器电子干燥盒', price: 1200, image: 'mall-drybox.png', stockStatus: 'DEMO_AVAILABLE'
+    }
+  };
+  var ADDRESSES = {
+    'ADDR-DEMO-01': {
+      recipient: '王阿姨', phoneMasked: '138****8826', region: '上海市 徐汇区', detailMasked: '***路 **号'
+    }
+  };
 
   function now() { return new Date().toISOString(); }
 
@@ -25,7 +34,10 @@
       },
       member: { memberId: null, tierCode: null, tierLabel: null, homeStoreId: null },
       points: { availableBalance: 1260, pendingAmount: 7500, transactions: [] },
-      mall: { selectedSku: 'SKU-DRYBOX-001', orders: [], addressId: 'ADDR-DEMO-01' },
+      mall: {
+        selectedSku: 'SKU-DRYBOX-001', orders: [], addressId: 'ADDR-DEMO-01',
+        catalog: CATALOG, addresses: ADDRESSES, lastRedemptionOrderId: null
+      },
       referral: {
         referralId: 'REF-DEMO-001', inviterMemberId: 'MEM-WANG-001', inviteeLeadId: null,
         currentStage: 'CREATED', stages: [], rewardStatus: 'NOT_ELIGIBLE'
@@ -72,6 +84,8 @@
     if (Array.isArray(saved.shareEvents)) state.shareEvents = saved.shareEvents;
     if (!Array.isArray(state.points.transactions)) state.points.transactions = [];
     if (!Array.isArray(state.mall.orders)) state.mall.orders = [];
+    if (!state.mall.catalog || typeof state.mall.catalog !== 'object') state.mall.catalog = CATALOG;
+    if (!state.mall.addresses || typeof state.mall.addresses !== 'object') state.mall.addresses = ADDRESSES;
     if (!Array.isArray(state.referral.stages)) state.referral.stages = [];
     if (!Array.isArray(state.analytics.events)) state.analytics.events = [];
     return state;
@@ -160,18 +174,51 @@
     setIdentity: setIdentity,
     verifyMember: verifyMember,
     track: track,
-    redeemPoints: function (sku, qty) {
-      qty = qty || 1;
-      var cost = (PRICE[sku] || 1200) * qty;
-      if (state.points.availableBalance < cost) throw new Error('INSUFFICIENT_POINTS');
-      state.points.availableBalance -= cost;
-      state.points.transactions.unshift({ type: 'redeem', sku: sku, points: -cost, at: Date.now() });
+    selectSku: function (sku) {
+      if (!state.mall.catalog[sku]) throw new Error('SKU_NOT_FOUND');
       state.mall.selectedSku = sku;
-      state.mall.orders.unshift({
-        orderId: 'DEMO' + String(Date.now()).slice(-8), sku: sku, qty: qty,
-        points: cost, status: 'created', at: Date.now(), addressId: state.mall.addressId
+      return emit();
+    },
+    setAddress: function (address) {
+      var addressId = typeof address === 'string' ? address : address && address.addressId;
+      if (!state.mall.addresses[addressId]) throw new Error('ADDRESS_NOT_FOUND');
+      state.mall.addressId = addressId;
+      return emit();
+    },
+    getOrder: function (orderId) {
+      return state.mall.orders.find(function (order) { return order.orderId === orderId; }) || null;
+    },
+    redeemPoints: function (sku, qty) {
+      qty = Number(qty || 1);
+      if (state.identity.mode !== 'MEMBER') throw new Error('MEMBER_VERIFICATION_REQUIRED');
+      if (!Number.isInteger(qty) || qty < 1) throw new Error('INVALID_QUANTITY');
+      var product = state.mall.catalog[sku];
+      if (!product || product.stockStatus !== 'DEMO_AVAILABLE') throw new Error('SKU_NOT_AVAILABLE');
+      var existingOrder = state.mall.orders.find(function (order) {
+        return order.sku === sku && order.qty === qty && order.status === 'created';
       });
-      emit();
+      if (existingOrder) {
+        state.mall.selectedSku = sku;
+        state.mall.lastRedemptionOrderId = existingOrder.orderId;
+        return emit();
+      }
+      var cost = product.price * qty;
+      if (state.points.availableBalance < cost) throw new Error('INSUFFICIENT_POINTS');
+      var timestamp = Date.now();
+      var orderId = 'ORDER-DEMO-' + String(state.mall.orders.length + 1).padStart(3, '0');
+      var order = {
+        orderId: orderId, sku: sku, qty: qty, points: cost, status: 'created', at: timestamp,
+        addressId: state.mall.addressId
+      };
+      state.points.availableBalance -= cost;
+      state.points.transactions.unshift({
+        transactionId: 'POINTS-DEMO-' + String(state.points.transactions.length + 1).padStart(3, '0'),
+        type: 'redeem', sku: sku, points: -cost, orderId: orderId, at: timestamp
+      });
+      state.mall.selectedSku = sku;
+      state.mall.orders.unshift(order);
+      state.mall.lastRedemptionOrderId = orderId;
+      track('mall_redemption_confirm', { sku: sku, orderId: orderId, points: cost, localOnly: true });
       return state;
     },
     addPoints: function (amount, reason) {

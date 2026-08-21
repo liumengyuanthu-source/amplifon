@@ -18,6 +18,7 @@ const validators = [
   'validate-click-chains.mjs',
   'validate-shell-runtime.mjs',
   'validate-responsive.mjs',
+  'validate-commerce-runtime.mjs',
   'validate-business-runtime.mjs',
 ];
 const transcript = [];

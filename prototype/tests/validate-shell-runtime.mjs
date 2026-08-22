@@ -405,6 +405,9 @@ try {
       headerTitles: document.querySelectorAll('.app-header h1,[data-shell-title]').length,
       legacyTitleInScroll: Boolean(document.querySelector('.app-scroll h1')),
       tabCount: tabs.length,
+      labels: tabs.map((node) => node.querySelector('[data-tab-label]')?.textContent.trim()),
+      inlineSvgIcons: tabs.filter((node) => node.querySelector('svg[data-tab-icon][aria-hidden="true"]')).length,
+      textGlyphIcons: tabs.filter((node) => node.querySelector('[data-tab-icon]')?.textContent.trim()).length,
       equalWidth: widths.every((width) => Math.abs(width - widths[0]) <= 1),
       direction: tabStyle.flexDirection,
       aligned: tabStyle.alignItems,
@@ -414,10 +417,13 @@ try {
     headerTitles: 1,
     legacyTitleInScroll: false,
     tabCount: 5,
+    labels: ['首页', '服务', '会员码', '权益', '我的'],
+    inlineSvgIcons: 5,
+    textGlyphIcons: 0,
     equalWidth: true,
     direction: 'column',
     aligned: 'center',
-  }, 'generated navigation and h1 header normalization should use shared geometry exactly once');
+  }, 'generated navigation should use five inline SVG icons and exact labels without text-glyph fallbacks');
 
   await navigate(cdp, 'home.html', mobileWideMetrics, true);
   const mobileWide = await evaluate(cdp, `(() => {

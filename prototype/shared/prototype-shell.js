@@ -4,12 +4,19 @@
   const HOME_FALLBACK_TARGET = '../index.html';
   const SUPPORT_MESSAGE = '演示环境：正式号码及服务时间由业务与 IT 确认';
   const PRIMARY_TABS = [
-    { file: 'home.html', label: '首页' },
-    { file: 'service.html', label: '服务' },
-    { file: 'code.html', label: '会员码', code: true },
-    { file: 'benefits.html', label: '权益' },
-    { file: 'me.html', label: '我的' },
+    { file: 'home.html', label: '首页', icon: 'home' },
+    { file: 'service.html', label: '服务', icon: 'service' },
+    { file: 'code.html', label: '会员码', icon: 'code', code: true },
+    { file: 'benefits.html', label: '权益', icon: 'benefits' },
+    { file: 'me.html', label: '我的', icon: 'me' },
   ];
+  const TAB_ICON_PATHS = {
+    home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/>',
+    service: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
+    code: '<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/>',
+    benefits: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 11v2M13 17v2"/>',
+    me: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  };
   const CONTROL_SELECTOR = 'a,button,input,select,textarea,[role="button"],[contenteditable]';
   const DRAG_THRESHOLD = 8;
   const dragState = { active: false, startY: 0, startScrollTop: 0, moved: false };
@@ -321,7 +328,11 @@
   }
 
   function tabbarMarkup() {
-    return PRIMARY_TABS.map((tab) => `<button type="button" class="${tab.code ? 'tabcode' : 'tab'}" data-tab-target="${tab.file}">${tab.code ? '<span class="circle">码</span>' : ''}<span>${tab.label}</span></button>`).join('');
+    return PRIMARY_TABS.map((tab) => {
+      const icon = `<svg data-tab-icon aria-hidden="true" viewBox="0 0 24 24">${TAB_ICON_PATHS[tab.icon]}</svg>`;
+      const iconMarkup = tab.code ? `<span class="circle">${icon}</span>` : icon;
+      return `<button type="button" class="${tab.code ? 'tabcode' : 'tab'}" data-tab-target="${tab.file}">${iconMarkup}<span data-tab-label>${tab.label}</span></button>`;
+    }).join('');
   }
 
   function ensureTabbar(footer) {

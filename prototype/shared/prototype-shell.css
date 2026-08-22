@@ -24,6 +24,13 @@ html[data-shell-ready="true"] body.has-tabbar{padding-bottom:0!important}
 .app-footer .tabbar{display:flex;align-items:flex-start;min-height:84px;padding:10px 6px 0;box-shadow:0 -6px 20px rgba(37,22,26,.06)}
 .app-footer .tabbar :is(.tab,.tabcode){flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:var(--figma-control-min);min-height:var(--figma-control-min)}
 .app-footer .tabbar button{border:0;background:transparent;font:inherit}
+.app-footer .tabbar[data-shell-generated="true"] :is(.tab,.tabcode){gap:4px;padding:0;color:#8a8284;-webkit-appearance:none;appearance:none}
+.app-footer .tabbar[data-shell-generated="true"] :is(.tab,.tabcode).on{color:var(--figma-brand,#c8192e)}
+.app-footer .tabbar[data-shell-generated="true"] svg[data-tab-icon]{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.app-footer .tabbar[data-shell-generated="true"] [data-tab-label]{font-size:max(12px,1em);font-weight:700;line-height:1.15;white-space:nowrap}
+.app-footer .tabbar[data-shell-generated="true"] .tabcode{color:var(--figma-brand,#c8192e)}
+.app-footer .tabbar[data-shell-generated="true"] .tabcode .circle{display:grid;width:56px;height:56px;margin-top:-24px;place-items:center;border:4px solid var(--figma-rose,#fff1f2);border-radius:50%;background:var(--figma-brand,#c8192e);color:#fff;box-shadow:0 8px 18px rgba(197,22,50,.35)}
+.app-footer .tabbar[data-shell-generated="true"] .tabcode svg[data-tab-icon]{width:26px;height:26px;stroke-width:2}
 body.is-desktop-stage .app-footer :is(.tabbar,.footer-bar,.bottombar,footer.footer){position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important}
 .support-fab{position:relative;justify-self:end;right:auto;bottom:auto;z-index:80;min-width:calc(var(--figma-control-min) + 8px);min-height:calc(var(--figma-control-min) + 8px);margin:6px 18px;border:0;border-radius:999px;background:#25161a;color:#fff;font-size:15px;font-weight:900;box-shadow:0 8px 18px rgba(37,22,26,.18)}
 body.is-desktop-stage .support-fab{right:auto;bottom:auto}

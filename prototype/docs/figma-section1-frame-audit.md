@@ -19,10 +19,10 @@
 | 03 | 会员码 | `2807:2957` | `screens/code.html?identity=member` | GREEN · 2026-08-22 | 会员信息、二维码、返回路径、底部 Tab |
 | 04 | 权益 | `2813:3301` | `screens/benefits.html?identity=member` | GREEN · 2026-08-22 | 权益卡层级、积分信息、可用/不可用状态 |
 | 05 | 我的 | `2815:4562` | `screens/me.html?identity=member` | GREEN · 2026-08-22 | 订单区、12 个模块、图标、公共/会员权限 |
-| 06 | 积分明细 | `2827:762` | `screens/points.html?identity=member` | 待校准 | 余额、到期提醒、流水语义、推荐奖励 |
-| 07 | 听力测试 | `2827:96` | `screens/hearing-test.html` | 待校准 | 3 题流程、结果、免责声明、门店 CTA |
-| 08 | 寻找门店 | `2827:1315` | `screens/stores.html` | 待校准 | 城市切换、排序、门店卡、电话/选择/详情 |
-| 09 | 门店详情 | `2827:2019` | `screens/store-detail.html` | 待校准 | 联系门店、地图意图、无预约入口 |
+| 06 | 积分明细 | `2827:762` | `screens/points.html?identity=member` | GREEN · 2026-08-22 | 余额、到期提醒、流水语义、推荐奖励 |
+| 07 | 听力测试 | `2827:96` | `screens/hearing-test.html` | GREEN · 2026-08-22 | 3 题流程、结果、免责声明、门店 CTA |
+| 08 | 寻找门店 | `2827:1315` | `screens/stores.html` | GREEN · 2026-08-22 | 城市切换、排序、门店卡、电话/选择/详情 |
+| 09 | 门店详情 | `2827:2019` | `screens/store-detail.html` | GREEN · 2026-08-22 | 联系门店、地图意图、无预约入口 |
 | 10 | 积分商城 | `2829:2993` | `screens/mall.html?identity=member` | 待校准 | 余额、商品卡、会员权限、库存待确认 |
 | 11 | 商品详情 | `2829:2523` | `screens/mall-product.html?identity=member` | 待校准 | 商品信息、兑换 CTA、积分不足态 |
 | 12 | 兑换确认 | `2831:3375` | `screens/mall-confirm.html?identity=member` | 待校准 | 地址、余额前后、幂等提交、确认态 |

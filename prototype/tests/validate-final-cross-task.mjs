@@ -85,8 +85,7 @@ check(!storesHtml.includes(legacyStoreId), 'mobile store HTML contains no legacy
 check(!runtime.includes(legacyStoreId), 'mobile runtime contains no legacy Xuhui ID');
 
 check(!/toggleAttribute\('aria-current'/.test(read('shared/prototype-shell.js')), 'active tabs set aria-current="page" rather than an empty attribute');
-check(/\.gear\{[^}]*width:44px[^}]*height:44px/.test(meHtml), 'me settings target is at least 44 × 44 px');
-check(/class="gear"[^>]*data-support-fallback/.test(meHtml), 'me settings control has a real local fallback action');
+check(/\.gear\{[^}]*display:none!important/.test(meHtml), 'Section 1 me page omits the non-Figma settings control');
 check(!/<div class="support">[\s\S]*?<small>/.test(meHtml), 'me support caption does not use a small element');
 check(/data-distance-sort aria-pressed="false"/.test(storesHtml), 'distance sort initial ARIA state matches near-first ordering');
 check(!/\/\* 4\) 测听答题 \*\/[\s\S]*?data-hearing-answer[\s\S]*?\/\* 5\)/.test(runtime), 'hearing selected-state handling is not an unreachable delegated branch');
@@ -277,10 +276,8 @@ try {
   const currentTab = await cdp.evaluate(`document.querySelector('[aria-current]')?.getAttribute('aria-current') || ''`);
   check(currentTab === 'page', `active mobile tab exposes aria-current="page" (got ${JSON.stringify(currentTab)})`);
   await cdp.navigate('me.html', MOBILE_390);
-  const gear = await cdp.evaluate(`(() => { const n = document.querySelector('.gear'); const r = n?.getBoundingClientRect(); return { width:r?.width, height:r?.height, tag:n?.tagName, fallback:n?.dataset.supportFallback || '' }; })()`);
-  check(gear.width >= 44 && gear.height >= 44 && gear.tag === 'BUTTON' && gear.fallback, `me settings is a real 44px local fallback button (got ${JSON.stringify(gear)})`);
-  await cdp.click('.gear');
-  check((await visibleSummary(cdp, '[data-support-dialog]')).length === 1, 'me settings local fallback opens a visible dialog');
+  const gearVisible = await cdp.evaluate(`(() => { const n = document.querySelector('.gear'); if (!n) return false; const r = n.getBoundingClientRect(); return getComputedStyle(n).display !== 'none' && r.width > 0 && r.height > 0; })()`);
+  check(!gearVisible, 'Section 1 me page keeps the non-Figma settings control out of the rendered page');
 
   await cdp.navigate('hearing-test.html', MOBILE_390);
   await cdp.click('[data-hearing-start]');

@@ -159,12 +159,14 @@ try {
   const storesText = await bodyText(cdp);
   check(storesText.includes('地图、城市与距离均为演示数据'), 'stores should disclose demo map/city/distance data');
   check(await visible(cdp, 'img[src="../assets/figma-section1/store-map.svg"]'), 'stores should render the semantic store map asset');
+  await cdp.click('[data-city-option="shanghai"]');
   await cdp.click('[data-city-option="suzhou"]');
   check((await bodyText(cdp)).includes('演示：苏州工业园门店'), 'city filtering should change the local store display');
+  await cdp.click('[data-city-option="suzhou"]');
   await cdp.click('[data-city-option="shanghai"]');
   await cdp.click('[data-distance-sort]');
   const sortedStoreIds = await cdp.evaluate("Array.from(document.querySelectorAll('[data-store-card]:not([hidden])')).map(node => node.dataset.storeId)");
-  check(sortedStoreIds[0] === 'STORE-JA-002', `distance sorting should alter the display to far-first (got ${JSON.stringify(sortedStoreIds)})`);
+  check(sortedStoreIds[0] === 'STORE-PD-003', `distance sorting should alter the display to far-first (got ${JSON.stringify(sortedStoreIds)})`);
   await beginStoreIntentCapture(cdp);
   await exerciseStoreActions(cdp, '[data-store-card][data-store-id="STORE-XUHUI-001"]', 'STORE-XUHUI-001', 'stores.html');
   await checkNoNewContextRequests(cdp, 'stores.html');
@@ -202,7 +204,7 @@ try {
   await cdp.navigate('me.html', MOBILE_390);
   await cdp.click('[data-personal-module="appointments"]');
   check(await visible(cdp, '[data-support-dialog]'), 'fallback-only module should open support dialog');
-  check((await bodyText(cdp)).includes('我的预约'), 'support dialog should preserve fallback context');
+  check((await bodyText(cdp)).includes('延保服务'), 'support dialog should preserve the Section 1 fallback context');
   await cdp.click('[data-support-action="phone"]');
   await cdp.waitFor("document.body.innerText.includes('正式号码及服务时间由业务与 IT 确认')", 'support fallback toast');
   check(!/tel:/i.test(await cdp.evaluate('document.documentElement.outerHTML')), 'support fallback must not introduce a tel: integration');
@@ -266,7 +268,7 @@ try {
   check(await visible(cdp, '[data-member-qr]'), 'member code should expose the demo QR');
 
   await navigateWithIdentity(cdp, 'benefits.html', 'member');
-  check(await visible(cdp, '[data-tier-label]'), 'benefits should expose the data-driven tier');
+  check(await visible(cdp, '[data-loyalty-summary]'), 'benefits should expose the Section 1 loyalty summary');
   check(await visible(cdp, '[data-demo-balance]'), 'benefits should expose the data-driven points balance');
 
   await cdp.navigate('dashboard_store.html', DESKTOP_1440);

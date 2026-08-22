@@ -16,10 +16,10 @@ function pageUrl(file, identity = 'member') {
   return url.href;
 }
 
-async function navigatePage(cdp, file, identity = 'member') {
+async function navigatePage(cdp, file, identity = 'member', requireIdentity = true) {
   await cdp.send('Page.navigate', { url: pageUrl(file, identity) });
   await cdp.waitFor(
-    `document.body?.dataset.identityMode === ${JSON.stringify(identity)} && document.documentElement.dataset.shellReady === 'true'`,
+    `${requireIdentity ? `document.body?.dataset.identityMode === ${JSON.stringify(identity)} && ` : ''}document.documentElement.dataset.shellReady === 'true'`,
     `${file} ${identity} fidelity fixture`,
   );
 }
@@ -170,6 +170,60 @@ try {
     for (const contract of primaryPages) {
       await navigatePage(cdp, contract.file);
       await cdp.screenshot(path.join(root, 'artifacts', 'screenshots', `figma-${contract.file.replace('.html', '')}-member-375x812.png`));
+    }
+  }
+
+  const secondaryPages = [
+    {
+      file: 'points.html', identity: 'member', requireIdentity: true, title: '积分明细',
+      required: ['定级积分', '43,000', '可用积分', '2,680', '兑换礼品不影响您的金卡等级', '积分商城', '8月', '查看全部'],
+      selectors: ['[data-tier-points]', '[data-points-summary]', '[data-points-program-note]', '[data-points-mall-card]', '[data-points-history]'],
+    },
+    {
+      file: 'hearing-test.html', identity: 'guest', requireIdentity: false, title: '听力测试',
+      required: ['一分钟了解', '当前听力状态', '3 题', '约 1 分钟', '本地演示', '开始测试', '不能代替专业听力检查或医学诊断'],
+      selectors: ['[data-hearing-intro]', '[data-hearing-start]'],
+    },
+    {
+      file: 'stores.html', identity: 'guest', requireIdentity: false, title: '寻找门店',
+      required: ['上海市', '搜索门店或区域', '附近门店', '按距离排序', '徐汇门店', '静安门店', '浦东新区门店', '联系门店', '位置详情', '选择门店'],
+      selectors: ['[data-store-search]', '[data-store-map]', '[data-store-card="STORE-XUHUI-001"]', '[data-store-card="STORE-JA-002"]', '[data-store-card="STORE-PD-003"]'],
+    },
+    {
+      file: 'store-detail.html', identity: 'guest', requireIdentity: false, title: '门店详情',
+      required: ['安湃声 · 门店', 'AMPLIFON STORE', '演示：徐汇门店', '待门店主数据接口返回', '待地图确认', '待电话配置', '查看联系方式', '查看门店位置', '选择为服务门店', '分享门店', '记录服务意向'],
+      selectors: ['[data-store-detail]', '[data-detail-action="phone"]', '[data-detail-action="navigation"]', '[data-detail-action="select"]'],
+    },
+  ];
+
+  for (const contract of secondaryPages) {
+    await navigatePage(cdp, contract.file, contract.identity, contract.requireIdentity);
+    const result = await cdp.evaluate(`(() => {
+      const visible = (node) => {
+        if (!node) return false;
+        const rect = node.getBoundingClientRect(); const style = getComputedStyle(node);
+        return !node.hidden && style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+      };
+      return {
+        text: document.body.innerText.replace(/\\s+/g, ' ').trim(),
+        title: document.querySelector('.app-header :is(h1,.ft,.ptitle,[data-shell-title])')?.innerText?.trim() || '',
+        back: visible(document.querySelector('[data-back-control]')),
+        selectors: ${JSON.stringify(contract.selectors)}.map((selector) => visible(document.querySelector(selector))),
+        scrollWidth: document.scrollingElement.scrollWidth,
+      };
+    })()`);
+    if (result.title !== contract.title) fail(`${contract.file} 顶部标题应为“${contract.title}”，实际为“${result.title}”`);
+    if (!result.back) fail(`${contract.file} 二级页必须显示返回按钮`);
+    for (const copy of contract.required) if (!result.text.includes(copy)) fail(`${contract.file} 缺少 Figma 文案：${copy}`);
+    contract.selectors.forEach((selector, index) => {
+      if (!result.selectors[index]) fail(`${contract.file} 缺少可见结构：${selector}`);
+    });
+    if (result.scrollWidth !== MOBILE_375.width) fail(`${contract.file} 375px 横向溢出：${result.scrollWidth}`);
+  }
+  if (!failures.length) {
+    for (const contract of secondaryPages) {
+      await navigatePage(cdp, contract.file, contract.identity, contract.requireIdentity);
+      await cdp.screenshot(path.join(root, 'artifacts', 'screenshots', `figma-${contract.file.replace('.html', '')}-${contract.identity}-375x812.png`));
     }
   }
 } finally {

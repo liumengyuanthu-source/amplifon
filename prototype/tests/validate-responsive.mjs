@@ -29,10 +29,10 @@ const captures = [
 const primaryContracts = {
   'home.html': '[data-nav="service.html"].btn-primary',
   'service.html': '[data-hearing-entry]',
-  'points.html': '.mall-cta',
+  'points.html': '.mall-card a',
   'hearing-test.html': '[data-hearing-start].primary',
-  'stores.html': '.acts .primary',
-  'store-detail.html': '.actions .primary',
+  'stores.html': '.store-actions .primary',
+  'store-detail.html': '.actions button',
   'mall.html': 'a.item[href="mall-product.html"]',
   'mall-product.html': 'a.primary[href="mall-confirm.html"]',
   'mall-confirm.html': '[data-confirm]',
@@ -57,7 +57,7 @@ function label(file, viewport, fontScale) {
 async function inspect(cdp, file, viewport, fontScale, kind) {
   await cdp.navigate(file, viewport, { fontScale });
   if (kind === 'mobile-native' || kind === 'mobile-stage') {
-    const identity = ['products.html', 'product-detail.html', 'r4.html'].includes(file) ? 'MEMBER' : 'GUEST';
+    const identity = ['points.html', 'products.html', 'product-detail.html', 'r4.html'].includes(file) ? 'MEMBER' : 'GUEST';
     await cdp.evaluate(`window.AmplifonDemoStore.setIdentity(${JSON.stringify(identity)})`);
     await cdp.stabilize({ resetScroll: true });
   }
@@ -145,7 +145,7 @@ async function inspect(cdp, file, viewport, fontScale, kind) {
         ? '[data-product-tab]'
         : '')};
     const focusedControls = focusedControlSelector
-      ? Array.from(document.querySelectorAll(focusedControlSelector)).map((node) => ({
+      ? Array.from(document.querySelectorAll(focusedControlSelector)).filter(visible).map((node) => ({
           text: node.textContent.trim().replace(/\\s+/g, ' ').slice(0, 60),
           height: node.getBoundingClientRect().height,
           visible: visible(node),
@@ -245,8 +245,9 @@ async function inspect(cdp, file, viewport, fontScale, kind) {
   }
   if (file === 'stores.html' || file === 'products.html') {
     const controlLabel = file === 'stores.html' ? 'city-switch' : 'product-tab';
-    check(result.focusedControls.length === 2,
-      `${context}: expected two ${controlLabel} controls, got ${JSON.stringify(result.focusedControls)}`);
+    const expectedVisibleControls = file === 'stores.html' ? 1 : 2;
+    check(result.focusedControls.length === expectedVisibleControls,
+      `${context}: expected ${expectedVisibleControls} visible ${controlLabel} control(s), got ${JSON.stringify(result.focusedControls)}`);
     for (const control of result.focusedControls) {
       check(control.visible, `${context}: focused ${controlLabel} control is not visible (${control.text})`);
       check(control.height >= 44,

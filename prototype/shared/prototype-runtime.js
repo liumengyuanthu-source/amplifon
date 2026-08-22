@@ -26,6 +26,7 @@
   var STORE_FIXTURES = {
     'STORE-XUHUI-001': { name: '演示：徐汇门店', address: '上海市徐汇区演示路 1 号', hours: '09:00–18:00' },
     'STORE-JA-002': { name: '演示：静安门店', address: '上海市静安区演示路 1376 号', hours: '10:00–19:00' },
+    'STORE-PD-003': { name: '演示：浦东新区门店', address: '上海市浦东新区世纪大道 8 号', hours: '10:00–18:00' },
     'STORE-SZ-003': { name: '演示：苏州工业园门店', address: '苏州市工业园区演示路 8 号', hours: '09:30–18:30' }
   };
 
@@ -135,15 +136,21 @@
       });
       var visibleCount = cards.filter(function (card) { return !card.hidden; }).length;
       var count = list.querySelector('[data-visible-store-count]');
-      if (count) count.textContent = (city === 'shanghai' ? '上海' : '苏州') + ' · ' + visibleCount + ' 家';
+      if (count) count.textContent = visibleCount + '家';
     }
 
     list.querySelectorAll('[data-city-option]').forEach(function (button) {
       button.addEventListener('click', function () {
+        var switcher = button.closest('.city-switch');
+        if (button.classList.contains('on') && switcher && !switcher.classList.contains('is-open')) {
+          switcher.classList.add('is-open');
+          return;
+        }
         city = button.dataset.cityOption;
         list.querySelectorAll('[data-city-option]').forEach(function (option) {
           option.classList.toggle('on', option === button);
         });
+        if (switcher) switcher.classList.remove('is-open');
         applyFilters();
       });
     });

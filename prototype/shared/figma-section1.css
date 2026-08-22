@@ -24,5 +24,7 @@
 .section-primary-title{display:grid;height:58px;place-items:center;margin:0;color:#171719;font-size:17px;font-weight:600}
 body:is([data-screen-id="MP-SERVICE-01"],[data-screen-id="MP-MEMBER-CODE-01"],[data-screen-id="MP-BENEFITS-01"],[data-screen-id="MP-MY-01"]),
 body:is([data-screen-id="MP-SERVICE-01"],[data-screen-id="MP-MEMBER-CODE-01"],[data-screen-id="MP-BENEFITS-01"],[data-screen-id="MP-MY-01"]) :is(.app-shell,.app-scroll){background:#fff}
+body:is([data-screen-id="MP-POINTS-01"],[data-screen-id="MP-STORES-01"],[data-screen-id="MP-STORE-DETAIL-01"]),
+body:is([data-screen-id="MP-POINTS-01"],[data-screen-id="MP-STORES-01"],[data-screen-id="MP-STORE-DETAIL-01"]) :is(.app-shell,.app-scroll){background:#fff}
 body:is([data-screen-id="MP-SERVICE-01"],[data-screen-id="MP-MEMBER-CODE-01"],[data-screen-id="MP-BENEFITS-01"],[data-screen-id="MP-MY-01"]) .app-header .app-back{display:none!important}
 body:is([data-screen-id="MP-SERVICE-01"],[data-screen-id="MP-MEMBER-CODE-01"],[data-screen-id="MP-BENEFITS-01"],[data-screen-id="MP-MY-01"]) .app-header .topbar{padding-left:0}

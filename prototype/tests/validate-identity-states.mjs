@@ -53,7 +53,7 @@ migrationHarness.storage.set('amplifon-demo-state-v1', JSON.stringify({
 load(migrationHarness.context, 'shared/demo-store.js');
 const migrated = migrationHarness.context.AmplifonDemoStore.getState();
 assert.ok(migrationHarness.storage.has('amplifon-demo-state-v2'), 'v1 migration persists the v2 state immediately');
-assert.equal(migrated.points.availableBalance, 1260, 'v1 migration preserves the fresh demo balance');
+assert.equal(migrated.points.availableBalance, 2680, 'v1 migration adopts the approved Section 1 demo balance');
 assert.deepEqual(plain(migrated.points.transactions), [{ type: 'redeem', points: -1200 }]);
 assert.deepEqual(plain(migrated.mall.orders), [{ orderId: 'DEMO-LEGACY-01' }]);
 assert.deepEqual(plain(migrated.referral.stages), [{ stage: 'TESTED' }]);
@@ -167,7 +167,7 @@ assert.deepEqual(plain(await context.AmplifonMockApi.request('missing.route', {}
 
 assert.ok(storage.has('amplifon-demo-state-v2'), 'v2 state should be persisted locally');
 store.reset();
-assert.equal(store.getState().points.availableBalance, 1260, 'reset restores the published demo balance');
+assert.equal(store.getState().points.availableBalance, 2680, 'reset restores the published demo balance');
 
 function pageUrl(file, identity) {
   const url = new URL(pathToFileURL(path.join(root, 'screens', file)).href);

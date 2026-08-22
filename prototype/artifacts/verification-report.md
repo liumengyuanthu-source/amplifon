@@ -14,7 +14,7 @@
 | Gate A · 发布安全与范围 | `validate-publication-safety.mjs`、`validate-outbound-scanner.mjs`、`validate-figma-source.mjs`、`validate-inventory.mjs` | LOCAL PASS | 无公开绝对路径、无外部网络资源；9 个语义资产、8 个 tokens、19 移动页、10 PC 页、351 本地引用、broken links 0、external URLs 0。 |
 | Gate B · 身份、结构与可读性 | `validate-identity-states.mjs`、`validate-mobile-contract.mjs`、`validate-me-experience.mjs` | LOCAL PASS | GUEST / MEMBER / INVITEE；首页、隐私路由和 19 页移动壳；“我的”12 个模块和 private data gate。 |
 | Gate C · 可操作性与点击链 | `validate-click-chains.mjs`、`validate-shell-runtime.mjs`、`validate-business-runtime.mjs` | LOCAL PASS | 19 条必需移动 click edges；PC 390 x 844 手机框、中部拖动、键盘/滚轮、400 焦点闭环；门店、听测、商城和客服 fallback 的本地运行链。 |
-| Gate D · 响应式、商城与转介绍 | `validate-responsive.mjs`、`validate-figma-responsive.mjs`、`validate-commerce-runtime.mjs`、`validate-referral-runtime.mjs` | LOCAL PASS | 375 / 390 / 430、125% 字体、1440 x 900；商城 `1,260 -> 60`、防重放与余额不足；四种本地分享、受邀人绑定后继续听测，以及显式会员进度/奖励链相互隔离。 |
+| Gate D · 响应式、商城与转介绍 | `validate-responsive.mjs`、`validate-figma-responsive.mjs`、`validate-commerce-runtime.mjs`、`validate-referral-runtime.mjs` | LOCAL PASS | 375 / 390 / 430、125% 字体、1440 x 900；商城 `2,680 -> 1,480`、防重放与余额不足；四种本地分享、受邀人绑定后继续听测，以及显式会员进度/奖励链相互隔离。 |
 | Gate E · PC 数据范围与交付文档 | `validate-dashboard-drilldown.mjs`、`validate-delivery-docs.mjs`、`validate-final-cross-task.mjs` | LOCAL PASS | fresh public index 分别点击邀请人和受邀人路径；R2/R4 直达使用 MEMBER fixture，R4 对 GUEST/INVITEE 整页 gate；HQ 仅逐级 HQ → REGION_GROUP → REGION → CITY → STORE；canonical 徐汇 ID `STORE-XUHUI-001` 在移动、会员、推荐与 PC 一致。 |
 | Gate F · 本地可交付入口 | `python3 -m http.server 8020 --directory prototype --bind 127.0.0.1` + HTTP / click smoke | 本次验证 | 根入口、三种身份首页、HQ/门店 PC 等关键本地 URL 返回 200；使用相对路径，适用于 file、local server 和 GitHub Pages。 |
 | Gate G · 发布与真机 | GitHub Pages HTTP、线上 browser smoke、iOS 与 Android 记录 | ONLINE PAGES PASS / DEVICE PENDING | `6b3bae6` 已发布；10/10 HTTP 200 与线上 Chrome smoke 通过。iOS / Android 均待真机验收，因此 Gate G 整体仍为 `PENDING`。 |
@@ -41,7 +41,7 @@ Pages 首次轮询即出现功能发布 marker `Figma Section 1 · Phase 1 可�
 | 门店 / 详情 | PASS | `STORE-XUHUI-001` 设为服务门店后显示“未创建、确认或同步预约”；详情页继续声明“本期不新增预约”。 |
 | 听力测试 | PASS | 真实完成三题，结果 `6 / 6`，保留“不构成医学诊断”边界。 |
 | 产品隐私 / 会员 | PASS | GUEST 直达产品页无可见私有产品节点；MEMBER 可进入 `PRODUCT-DEMO-001` 详情，未知字段保持“待 IT 接口确认”。 |
-| 积分商城 | PASS | 同一 `SKU-DRYBOX-001` / `1,200` 积分，实际点击完成 `1,260 → 60`，结果为本地演示订单 `ORDER-DEMO-001`。 |
+| 积分商城 | PASS | 同一 `SKU-DRYBOX-001` / `1,200` 积分，实际点击完成 `2,680 → 1,480`，结果为本地演示订单 `ORDER-DEMO-001`。 |
 | 四种分享 | PASS | `WECHAT_FRIEND`、`MOMENTS_POSTER`、`SAVE_POSTER`、`COPY_CODE` 均只记录本地意图；弹层可关闭。 |
 | 受邀人绑定 | PASS | 后四位 `8826` 完成本地绑定，身份保持 INVITEE，完成态可见且无 R4 入口。 |
 | R4 奖励 | PASS | `REF-DEMO-001` 从 BOUND 实际推进至 PURCHASED；仅一条记录，奖励单次 `+500` 并写入同一积分流水。 |

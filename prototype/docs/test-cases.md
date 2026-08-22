@@ -15,7 +15,7 @@
 | TC-09 | LOCAL PASS | 李伯伯在 R3 | 输入 `8826`，提交 | SHARED→VIEWED→AUTHORIZED→BOUND；`LEAD-DEMO-001` 写入 | local | `validate-referral-runtime.mjs` |
 | TC-10 | LOCAL PASS | 已绑定 referral | R4 逐步推进 | ARRIVED、TESTED、PURCHASED 顺序推进，不能跳级 | local | `validate-referral-runtime.mjs` |
 | TC-11 | LOCAL PASS | referral 到 PURCHASED | 重复推进/刷新/打开 points & rewards | 仅一条 +500 演示奖励，在移动/PC 关联 ID 一致 | local | `validate-referral-runtime.mjs` |
-| TC-12 | LOCAL PASS | member，余额 1260 | 商城→商品→地址→确认 | SKU `SKU-DRYBOX-001` 可见，确认后 1260→60 | local | `validate-commerce-runtime.mjs` |
+| TC-12 | LOCAL PASS | member，余额 2680 | 商城→商品→地址→确认 | SKU `SKU-DRYBOX-001` 可见，确认后 2680→1480 | local | `validate-commerce-runtime.mjs` |
 | TC-13 | LOCAL PASS | member，低余额 fixture | 确认兑换 | 显示积分不足，不写订单/流水 | local | `validate-commerce-runtime.mjs` |
 | TC-14 | LOCAL PASS | member，确认页 | 快速连续点击确认 | 只创建一笔本地订单和一次扣分 | local | `validate-commerce-runtime.mjs` |
 | TC-15 | LOCAL PASS | 任何身份 | 检查地址/手机号/序列号 UI | 只使用掩码展示；无外部资源 | local | `validate-commerce-runtime.mjs` |

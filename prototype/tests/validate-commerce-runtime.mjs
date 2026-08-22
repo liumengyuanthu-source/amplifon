@@ -5,7 +5,7 @@ import { MOBILE_390, launchBrowser } from './browser-harness.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
-const PRIVATE_FIXTURE_TEXT = ['王阿姨', '138****8826', '上海市 徐汇区', '***路 **号', '1,260'];
+const PRIVATE_FIXTURE_TEXT = ['王阿姨', '138****8826', '上海市 徐汇区', '***路 **号', '2,680'];
 const PRIVATE_SELECTORS = [
   '[data-demo-balance]', '[data-pending-points]', '[data-address-recipient]', '[data-address-phone]',
   '[data-address-region]', '[data-address-detail]', '[data-before]', '[data-after]', '[data-points-ledger]',
@@ -59,13 +59,13 @@ try {
   console.log('INFO Chrome system Chrome');
 
   await resetAsMember(cdp);
-  check(await text(cdp, '[data-demo-balance]') === '1,260', 'mall should show the 1,260 point member balance');
+  check(await text(cdp, '[data-demo-balance]') === '2,680', 'mall should show the 2,680 point member balance');
   await cdp.clickAndWaitForFile('[data-sku="SKU-DRYBOX-001"]', 'mall-product.html');
   check(await text(cdp, '[data-price]') === '1,200', 'product should show the canonical 1,200 point price');
   await cdp.clickAndWaitForFile('[data-redeem-entry]', 'mall-confirm.html');
   check(await text(cdp, '[data-price]') === '1,200', 'confirmation should retain the canonical 1,200 point price');
-  check(await text(cdp, '[data-before]') === '1,260', 'confirmation should show the balance before redemption');
-  check(await text(cdp, '[data-after]') === '60', 'confirmation should show the balance after redemption');
+  check(await text(cdp, '[data-before]') === '2,680', 'confirmation should show the balance before redemption');
+  check(await text(cdp, '[data-after]') === '1,480', 'confirmation should show the balance after redemption');
   check(await cdp.evaluate(`document.querySelector('[data-confirm]').disabled === false`), 'member confirmation should be natively enabled');
 
   await cdp.clickAndWaitForFile('[data-address-entry]', 'mall-address.html');
@@ -78,7 +78,7 @@ try {
   check(duplicateAttempt === null, `a second submission during the 160ms processing window must be rejected (got ${JSON.stringify(duplicateAttempt)})`);
   await cdp.waitFor(`document.querySelector('[data-result]')?.dataset.result === 'success'`, 'first redemption result');
   const completed = await state(cdp);
-  check(completed.points.availableBalance === 60, `successful redemption should leave 60 points (got ${completed.points.availableBalance})`);
+  check(completed.points.availableBalance === 1480, `successful redemption should leave 1,480 points (got ${completed.points.availableBalance})`);
   check(completed.mall.orders.length === 1 && completed.points.transactions.length === 1, 'rapid duplicate submission should create exactly one order and one transaction');
   check(
     completed.mall.orders[0]?.sku === 'SKU-DRYBOX-001'
@@ -86,7 +86,7 @@ try {
     `order and transaction should share the drybox SKU and order ID (got ${JSON.stringify({ order: completed.mall.orders[0], transaction: completed.points.transactions[0] })})`,
   );
   await cdp.navigate('mall-confirm.html', MOBILE_390);
-  check(await text(cdp, '[data-after]') === '60', 'refresh or return should retain the post-redemption balance');
+  check(await text(cdp, '[data-after]') === '1,480', 'refresh or return should retain the post-redemption balance');
   check(await cdp.evaluate(`document.querySelector('[data-result]')?.dataset.result === 'success'`), 'refresh or return should render the existing successful redemption');
 
   for (const identity of ['guest', 'invitee']) {
@@ -120,7 +120,7 @@ try {
   const insufficient = await state(cdp);
   check(insufficient.mall.orders.length === 0 && insufficient.points.transactions.length === 0, 'low-balance UI confirmation must not create an order or transaction');
   await resetAsMember(cdp, 'mall.html');
-  check(await text(cdp, '[data-demo-balance]') === '1,260', 'low-balance fixture must not contaminate the normal member fixture');
+  check(await text(cdp, '[data-demo-balance]') === '2,680', 'low-balance fixture must not contaminate the normal member fixture');
 } catch (error) {
   failures.push(`browser runtime: ${error.stack || error.message}`);
 } finally {

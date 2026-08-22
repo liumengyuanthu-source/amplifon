@@ -14,7 +14,7 @@
     home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/>',
     service: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
     code: '<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/>',
-    benefits: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 11v2M13 17v2"/>',
+    benefits: '<path d="M20 13.2 13.2 20a2 2 0 0 1-2.8 0l-6.5-6.5a2 2 0 0 1 0-2.8V4h6.7a2 2 0 0 1 1.4.6l8 8a.9.9 0 0 1 0 1.2Z"/><circle cx="8" cy="8" r="1.4"/>',
     me: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   };
   const CONTROL_SELECTOR = 'a,button,input,select,textarea,[role="button"],[contenteditable]';
@@ -152,7 +152,7 @@
     button.className = 'support-fab';
     button.setAttribute('data-support-button', '');
     button.setAttribute('aria-label', '打开 400 客服演示');
-    button.textContent = '400';
+    button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7.2 3.8 4.9 5.1c-.7.4-1 1.2-.8 2 1.3 6.1 6 10.8 12.1 12.1.8.2 1.6-.1 2-.8l1.3-2.3c.3-.6.2-1.3-.3-1.7l-3-2.3c-.5-.4-1.2-.3-1.7.1L13 13.7A11.5 11.5 0 0 1 8.3 9l1.5-1.5c.4-.5.5-1.2.1-1.7l-2.3-3c-.4-.5-1.1-.6-1.7-.3Z"/></svg>';
     button.addEventListener('click', () => openSupport('停靠式 400 客服入口', button));
     (container || document.body).prepend(button);
     return button;

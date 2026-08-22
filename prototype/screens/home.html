@@ -7,125 +7,55 @@
   <style>
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     html,body{margin:0;width:390px;height:844px;overflow:hidden}
-    body{background:#f8f7f6;color:#1c1b1b;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
-    a{color:inherit;text-decoration:none}
-    button{font:inherit}
-    [hidden]{display:none!important}
-    .topbar{display:flex;min-height:66px;align-items:center;justify-content:space-between;padding:10px 20px 8px;background:#fff}
+    body{background:#fff;color:#171719;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+    a{color:inherit;text-decoration:none}button{font:inherit}[hidden]{display:none!important}
     .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-    .brand-logo{display:block;width:86px;height:38px;object-fit:contain}
-    .top-action{display:grid;width:44px;height:44px;place-items:center;border:0;border-radius:50%;background:#fff1f2;color:#c8192e;font-size:20px;font-weight:800}
-    .home-content{padding:6px 20px 80px}
-    .f-home-identity{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center;padding:8px 0 14px}
-    .identity-avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#ffe5e8;border:1px solid #f3d5da}
-    .identity-copy h1{margin:0;font-size:22px;line-height:1.25;font-weight:750}
-    .identity-copy p{margin:5px 0 0;color:#6f686a;font-size:14px;line-height:1.45}
-    .identity-chip{display:inline-flex;min-height:28px;align-items:center;margin-top:7px;padding:0 11px;border-radius:999px;background:#fff1f2;color:#a81427;font-size:12px;font-weight:750}
-    .f-card{overflow:hidden;border:1px solid #eae9e8;border-radius:20px;background:#fff;box-shadow:0 10px 28px rgba(96,38,47,.08)}
-    .f-service-card{position:relative;min-height:190px;margin-top:2px}
-    .f-service-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .service-scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.93) 48%,rgba(255,255,255,.12) 100%)}
-    .service-copy{position:relative;width:62%;padding:25px 0 22px 20px}
-    .service-copy h2{max-width:9em;margin:0;color:#c8192e;font-size:21px;line-height:1.28}
-    .service-copy p{margin:8px 0 15px;color:#5f595b;font-size:14px;line-height:1.5}
-    .f-button{display:inline-flex;min-width:112px;min-height:46px;align-items:center;justify-content:center;border-radius:999px;background:#d32f2f;color:#fff;font-size:15px;font-weight:750;white-space:nowrap}
-    .verify-card{margin-top:14px;padding:17px 18px;background:#fff1f2}
-    .verify-card h2{margin:0;font-size:17px}
-    .verify-card p{margin:6px 0 13px;color:#6f686a;font-size:14px;line-height:1.5}
-    .verify-card button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#c8192e;color:#fff;font-weight:750}
-    .quick-links{position:relative;display:grid;gap:10px;margin-top:14px;padding-top:56px}
-    .quick-links::before{position:absolute;left:2px;top:15px;color:#1c1b1b;font-size:17px;font-weight:750;content:"常用服务"}
-    .quick-link{display:flex;min-height:72px;align-items:center;gap:11px;padding:12px 14px;border:1px solid #eae9e8;border-radius:16px;background:#fff;font-size:14px;font-weight:750}
-    .quick-link span:first-child{display:grid;width:38px;height:38px;place-items:center;border-radius:12px;background:#fff1f2;color:#c8192e;font-size:18px}
-    .f-card.referral-card{position:relative;margin-top:14px;padding:18px 20px;background:linear-gradient(135deg,#bb152b,#d92a42);color:#fff}
-    .referral-card h2{margin:0;font-size:18px}
-    .referral-card p{max-width:19em;margin:7px 0 14px;color:rgba(255,255,255,.88);font-size:14px;line-height:1.45}
-    .referral-card a{display:inline-flex;min-height:44px;align-items:center;padding:0 17px;border-radius:999px;background:#fff;color:#b31529;font-size:14px;font-weight:800}
-    .points-card{display:flex;min-height:78px;align-items:center;margin-top:14px;padding:15px 18px}
-    .points-copy{display:flex;align-items:baseline;gap:6px}
-    .points-copy strong{color:#c8192e;font-size:27px;font-variant-numeric:tabular-nums}
-    .points-copy span{color:#6f686a;font-size:14px}
-    .points-card a{margin-left:auto;color:#c8192e;font-size:14px;font-weight:750}
-    .nonmember-note{margin:14px 2px 0;color:#6f686a;font-size:14px;line-height:1.55}
-    @media (pointer:fine) and (min-width:768px){.quick-links{padding-top:112px}}
-    @media(max-width:350px){.home-content{padding-inline:16px}.service-copy{width:68%}.service-copy h2{font-size:19px}}
+    .home-topbar{height:132px;padding:0 20px;background:#fff}
+    .ios-status{display:flex;height:40px;align-items:center;justify-content:space-between;padding:0 12px;color:#090909;font-size:15px;font-weight:800;letter-spacing:-.02em}
+    .ios-status__icons{display:flex;align-items:center;gap:7px}.ios-status__signal{display:flex;height:14px;align-items:flex-end;gap:2px}.ios-status__signal i{display:block;width:3px;border-radius:2px;background:#090909}.ios-status__signal i:nth-child(1){height:5px}.ios-status__signal i:nth-child(2){height:8px}.ios-status__signal i:nth-child(3){height:11px}.ios-status__signal i:nth-child(4){height:14px}
+    .ios-status__wifi{position:relative;width:17px;height:13px;border-top:3px solid #090909;border-radius:50%}.ios-status__wifi::before{position:absolute;left:3px;top:2px;width:9px;height:8px;border-top:3px solid #090909;border-radius:50%;content:""}.ios-status__wifi::after{position:absolute;left:7px;top:7px;width:4px;height:4px;border-radius:50%;background:#090909;content:""}
+    .ios-status__battery{position:relative;width:23px;height:11px;border:1.5px solid #747474;border-radius:3px}.ios-status__battery::before{position:absolute;inset:1.5px;border-radius:1px;background:#090909;content:""}.ios-status__battery::after{position:absolute;right:-3px;top:3px;width:2px;height:5px;border-radius:0 2px 2px 0;background:#a1a1a1;content:""}
+    .brand-logo{display:block;width:98px;height:54px;margin:22px 0 0;object-fit:contain;object-position:left center}
+    .home-content{display:grid;gap:16px;padding:4px 20px 28px;background:#fff}
+    .f-home-identity{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center;min-height:58px}.identity-avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#f6f6f6}.identity-copy h1{margin:0;font-size:27px;line-height:1.22;font-weight:500;letter-spacing:-.03em}.identity-copy p{margin:4px 0 0;color:#777;font-size:14px;line-height:1.4}
+    .f-card{border:0;border-radius:20px;background:#fff}
+    .f-service-card{position:relative;overflow:hidden;min-height:164px;border-radius:20px;background:#faeeea}.f-service-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}.service-scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,249,247,.98) 0%,rgba(255,249,247,.89) 36%,rgba(255,249,247,.23) 68%,rgba(255,249,247,0) 100%)}
+    .service-copy{position:relative;display:flex;width:58%;min-height:164px;flex-direction:column;align-items:flex-start;justify-content:center;padding:18px 0 17px 24px}.service-copy h2{margin:0;color:#d92b30;font-size:25px;line-height:1.18;font-weight:500;letter-spacing:.01em}.f-button{display:inline-flex;min-width:126px;min-height:44px;align-items:center;justify-content:center;margin-top:14px;padding:0 18px;border-radius:999px;background:#df2b2f;color:#fff;font-size:17px;font-weight:500;white-space:nowrap}.f-button svg{width:15px;height:15px;margin-left:5px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+    .verify-card{padding:17px 18px;background:#fff1f2;border:1px solid #f5dadd}.verify-card h2{margin:0;font-size:17px}.verify-card p{margin:6px 0 13px;color:#6f686a;font-size:14px;line-height:1.5}.verify-card button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#c8192e;color:#fff;font-weight:750}
+    .quick-links{display:grid;gap:10px}.quick-link{display:flex;min-height:64px;align-items:center;gap:11px;padding:10px 14px;border:1px solid #eae9e8;border-radius:16px;background:#fff;font-size:15px;font-weight:700}.quick-link span:first-child{display:grid;width:38px;height:38px;place-items:center;border-radius:12px;background:#fff1f2;color:#c8192e;font-size:16px}
+    .f-card.referral-card{position:relative;overflow:hidden;min-height:258px;padding:19px 16px 16px;border:0;background:linear-gradient(145deg,#dc3352 0%,#c91c3c 100%);color:#fff}.referral-card::before,.referral-card::after{position:absolute;border:1px solid rgba(255,255,255,.12);border-radius:50%;content:""}.referral-card::before{right:-38px;top:-62px;width:160px;height:160px;box-shadow:0 0 0 28px rgba(255,255,255,.035)}.referral-card::after{left:-46px;bottom:-74px;width:132px;height:132px;box-shadow:0 0 0 24px rgba(255,255,255,.035)}
+    .referral-card__header{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between}.referral-card h2{margin:0;font-size:24px;line-height:1.2;font-weight:650;letter-spacing:.01em}.referral-card__gift{width:42px;height:42px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.96}
+    .referral-card__metrics{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.referral-card__metric{display:grid;min-height:94px;place-content:center;text-align:center;border:1px solid rgba(255,255,255,.31);border-radius:17px;background:rgba(255,255,255,.08)}.referral-card__metric strong{font-size:22px;line-height:1.15;font-weight:760;white-space:nowrap}.referral-card__metric span{margin-top:6px;font-size:14px;line-height:1.2;white-space:nowrap}
+    .referral-card__cta{position:relative;z-index:1;display:flex;min-height:44px;align-items:center;justify-content:space-between;margin-top:22px;padding:0 24px;border-radius:999px;background:#fff;color:#d52b35;font-size:17px;font-weight:700}.referral-card__cta svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+    .f-card.points-card{display:flex;min-height:84px;align-items:center;padding:15px 16px;border:0;border-radius:20px;background:#fff;box-shadow:0 8px 24px rgba(84,25,35,.09)}.points-card__icon{display:grid;width:44px;height:44px;flex:0 0 44px;place-items:center;border-radius:13px;background:#fff0f2;color:#c8192e}.points-card__icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9}.points-copy{display:flex;align-items:baseline;margin-left:12px}.points-copy strong{font-size:31px;line-height:1;font-weight:600;letter-spacing:.01em;font-variant-numeric:tabular-nums}.points-expiry{margin-left:auto;padding:9px 12px;border:1px solid #efd3a8;border-radius:999px;background:#fff9ee;color:#b87010;font-size:13px;font-weight:650;white-space:nowrap}.nonmember-note{max-width:calc(100% - 72px);margin:0;color:#6f686a;font-size:14px;line-height:1.55}
+    body[data-screen-id="MP-HOME-01"] .app-header .app-back{display:none!important}
+    body[data-screen-id="MP-HOME-01"] .app-header .home-topbar{padding-inline:20px}
+    @media(max-width:376px){.referral-card h2{font-size:23px}.referral-card__metric strong{font-size:21px}.points-expiry{padding-inline:10px}}
   </style>
-  <link rel="stylesheet" href="../shared/delivery.css">
-  <link rel="stylesheet" href="../shared/mobile-fix.css">
-  <link rel="stylesheet" href="../shared/figma-section1.css">
-  <link rel="stylesheet" href="../shared/prototype-shell.css">
+  <link rel="stylesheet" href="../shared/delivery.css"><link rel="stylesheet" href="../shared/mobile-fix.css"><link rel="stylesheet" href="../shared/figma-section1.css"><link rel="stylesheet" href="../shared/prototype-shell.css">
 </head>
 <body data-screen-id="MP-HOME-01" data-page-title="首页" data-back-target="../index.html">
   <div class="app-shell" data-app-shell>
     <div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div>
     <main class="app-scroll">
-      <div class="topbar">
-        <h1 class="visually-hidden">首页</h1>
-        <img class="brand-logo" src="../assets/figma-section1/amplifon-logo.png" alt="Amplifon 安湃声">
-        <button class="top-action" type="button" data-support-fallback="首页人工服务">?</button>
-      </div>
+      <div class="topbar home-topbar"><div class="ios-status" aria-hidden="true"><span>9:41</span><span class="ios-status__icons"><span class="ios-status__signal"><i></i><i></i><i></i><i></i></span><span class="ios-status__wifi"></span><span class="ios-status__battery"></span></span></div><h1 class="visually-hidden">首页</h1><img class="brand-logo" src="../assets/figma-section1/amplifon-logo.png" alt="Amplifon 安湃声"></div>
       <div class="home-content">
-        <section class="f-home-identity" data-identity-summary>
-          <img class="identity-avatar" src="../assets/figma-section1/member-avatar.png" alt="会员头像">
-          <div class="identity-copy">
-            <h1>您好，<span data-display-salutation></span></h1>
-            <p data-guest-only>微信昵称：<span data-wechat-nickname></span></p>
-            <p data-invitee-only><span data-inviter-context></span>，先完成身份验证即可继续。</p>
-            <span class="identity-chip" data-member-private="tier" data-tier-label></span>
-          </div>
-        </section>
-
-        <section class="f-card f-service-card" data-home-service-card>
-          <img src="../assets/figma-section1/home-service-hero.png" alt="门店听力服务">
-          <div class="service-scrim"></div>
-          <div class="service-copy">
-            <h2>联系门店，安排服务</h2>
-            <p>清洁保养、听力检查由门店协助。</p>
-            <a class="f-button" href="stores.html" data-store-entry>查看门店</a>
-          </div>
-        </section>
-
-        <section class="f-card verify-card" data-guest-only>
-          <h2>验证会员身份</h2>
-          <p>验证后可查看个人积分、权益与服务信息。</p>
-          <button type="button" data-guest-verify>手机号验证</button>
-        </section>
-
-        <section class="f-card verify-card" data-invitee-only>
-          <h2><span data-inviter-context></span></h2>
-          <p>验证手机号后再绑定 CRM 会员关系。</p>
-          <button type="button" data-verify-member>验证会员身份</button>
-        </section>
-
-        <div class="quick-links" data-nonmember-only>
-          <a class="quick-link btn-primary" href="service.html" data-nav="service.html"><span aria-hidden="true">服</span><span>服务中心</span></a>
-          <a class="quick-link" href="hearing-test.html" data-hearing-entry><span aria-hidden="true">听</span><span>听力测试</span></a>
-          <a class="quick-link" href="stores.html" data-store-entry><span aria-hidden="true">店</span><span>寻找门店</span></a>
-        </div>
-
+        <section class="f-home-identity" data-identity-summary><img class="identity-avatar" src="../assets/figma-section1/member-avatar.png" alt="会员头像"><div class="identity-copy"><h1><span data-member-private>上午好，<span data-display-salutation></span></span><span data-guest-only>上午好，<span data-display-salutation></span></span><span data-invitee-only>您好，<span data-display-salutation></span></span></h1><p data-invitee-only><span data-inviter-context></span></p></div></section>
+        <section class="f-service-card" data-home-service-card><img src="../assets/figma-section1/home-service-hero.png" alt="门店听力服务"><div class="service-scrim"></div><div class="service-copy"><h2>联系门店<br>安排服务</h2><a class="f-button" href="stores.html" data-store-entry>查看门店<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></a></div></section>
+        <section class="f-card verify-card" data-guest-only><h2>验证会员身份</h2><p>验证后可查看个人积分、权益与服务信息。</p><button type="button" data-guest-verify>手机号验证</button></section>
+        <section class="f-card verify-card" data-invitee-only><h2><span data-inviter-context></span></h2><p>验证手机号后再绑定 CRM 会员关系。</p><button type="button" data-verify-member>验证会员身份</button></section>
+        <div class="quick-links" data-nonmember-only><a class="quick-link btn-primary" href="service.html" data-nav="service.html"><span aria-hidden="true">服</span><span>服务中心</span></a><a class="quick-link" href="hearing-test.html" data-hearing-entry><span aria-hidden="true">听</span><span>听力测试</span></a><a class="quick-link" href="stores.html" data-store-entry><span aria-hidden="true">店</span><span>寻找门店</span></a></div>
         <section class="f-card referral-card" data-member-private="referral">
-          <h2>推荐有礼，邀亲友关注听力</h2>
-          <p>分享专业听力检查，奖励资格以演示规则为准。</p>
-          <a href="r1.html" data-nav="r1.html">查看推荐有礼</a>
+          <div class="referral-card__header"><h2 data-home-referral-title>推荐有礼 · 邀亲友</h2><svg class="referral-card__gift" aria-hidden="true" viewBox="0 0 48 48"><path d="M8 20h32v22H8zM5 14h38v8H5zM24 14v28M24 14c-7 0-12-2-12-6 0-3 3-4 5-3 4 1 7 6 7 9Zm0 0c7 0 12-2 12-6 0-3-3-4-5-3-4 1-7 6-7 9Z"/></svg></div>
+          <div class="referral-card__metrics"><div class="referral-card__metric" data-home-referral-metric><strong>1.5X</strong><span>奖励积分</span></div><div class="referral-card__metric" data-home-referral-metric><strong>+7,500</strong><span>好友测听</span></div><div class="referral-card__metric" data-home-referral-metric><strong>+45,000</strong><span>购买机器</span></div></div>
+          <a class="referral-card__cta" href="r2.html?identity=member" data-nav="r2.html">生成邀请海报<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></a>
         </section>
-
-        <section class="f-card points-card" data-member-private="points">
-          <div class="points-copy"><strong data-demo-balance></strong><span>可用积分</span></div>
-          <a href="points.html">查看明细</a>
-        </section>
-
+        <section class="f-card points-card" data-member-private="points"><span class="points-card__icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="m16 9 2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7Z"/></svg></span><div class="points-copy"><strong data-demo-balance></strong></div><span class="points-expiry" data-home-expiry>500分 · 30天后到期</span></section>
         <p class="nonmember-note" data-nonmember-only>个人会员数据将在身份验证完成后显示。</p>
       </div>
     </main>
     <div class="app-footer"></div>
   </div>
-  <script src="../shared/demo-store.js"></script>
-  <script src="../shared/figma-state.js"></script>
-  <script src="../shared/analytics-demo.js"></script>
-  <script src="../shared/contracts.js"></script>
-  <script src="../shared/mock-api.js"></script>
-  <script src="../shared/prototype-runtime.js"></script>
-  <script src="../shared/page-manifest.js"></script>
-  <script src="../shared/prototype-shell.js"></script>
+  <script src="../shared/demo-store.js"></script><script src="../shared/figma-state.js"></script><script src="../shared/analytics-demo.js"></script><script src="../shared/contracts.js"></script><script src="../shared/mock-api.js"></script><script src="../shared/prototype-runtime.js"></script><script src="../shared/page-manifest.js"></script><script src="../shared/prototype-shell.js"></script>
 </body>
 </html>

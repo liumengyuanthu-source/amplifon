@@ -14,7 +14,7 @@
 
 | 顺序 | 页面 / 状态 | Figma 节点 | HTML | 当前结论 | 下一步验收重点 |
 |---:|---|---|---|---|---|
-| 01 | 会员首页 | `2801:24` | `screens/home.html?identity=member` | RED | 状态栏、Logo、问候、门店卡、推荐三指标、积分、400、五 Tab |
+| 01 | 会员首页 | `2801:24` | `screens/home.html?identity=member` | GREEN · 2026-08-22 | 375/390/430、125%、状态栏、Logo、问候、门店卡、推荐三指标、积分、400、五 Tab |
 | 02 | 服务与听力 | `2807:2374` | `screens/service.html?identity=member` | 待校准 | 模块顺序、卡片高度、二级文案、门店引导 |
 | 03 | 会员码 | `2807:2957` | `screens/code.html?identity=member` | 待校准 | 会员信息、二维码、返回路径、底部 Tab |
 | 04 | 权益 | `2813:3301` | `screens/benefits.html?identity=member` | 待校准 | 权益卡层级、积分信息、可用/不可用状态 |

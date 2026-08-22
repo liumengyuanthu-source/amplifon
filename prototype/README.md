@@ -11,7 +11,7 @@
 - 线上功能验收来源提交：`6b3bae6745f857a0e4ddac4e89300cf7d60bffa5`
 - 验收时间：`2026-08-22 06:42 CST (+0800)`
 - GitHub Pages：首次功能发布 marker 为 `figma-section1-v2026.08.21`；根入口、`prototype/`、三身份首页、R2、R3、R4、总部与门店驾驶舱共 10 个 URL 均为 HTTP `200`。本证据提交将公开目录 marker 提升为 `figma-section1-v2026.08.22`，并在第二次 push 后执行最终复核。
-- 线上 Chrome smoke：三身份隐私、固定 Header/Footer、滚动与返回、会员码、400 弹层、门店/详情、三题听测、产品访客/会员双态、商城 `1,260 → 60`、四种本地分享、受邀人绑定、R4 `+500` 奖励、HQ 五级下钻与门店权限锁均通过。
+- 线上 Chrome smoke：三身份隐私、固定 Header/Footer、滚动与返回、会员码、400 弹层、门店/详情、三题听测、产品访客/会员双态、商城 `2,680 → 1,480`、四种本地分享、受邀人绑定、R4 `+500` 奖励、HQ 五级下钻与门店权限锁均通过。
 
 当前状态为 `ONLINE_PAGES_PASS / IOS_ANDROID_DEVICE_PENDING / PRODUCTION_INTEGRATION_PENDING`。iOS 与 Android 物理设备不可用，两个设备行继续标记“待真机验收”，因此 Gate G 整体仍为 `PENDING`，不能表述为生产验收完成。
 
@@ -56,7 +56,7 @@ python3 -m http.server 8020 --directory prototype --bind 127.0.0.1
 
 入口：[积分商城](screens/mall.html)
 
-推荐顺序：[商城首页](screens/mall.html) → [商品详情](screens/mall-product.html) → [兑换确认](screens/mall-confirm.html) → [收货地址](screens/mall-address.html)。本地演示可验证余额 `1,260 → 60`；库存、积分交易、支付与履约仍需接口联调。
+推荐顺序：[商城首页](screens/mall.html) → [商品详情](screens/mall-product.html) → [兑换确认](screens/mall-confirm.html) → [收货地址](screens/mall-address.html)。本地演示可验证余额 `2,680 → 1,480`；库存、积分交易、支付与履约仍需接口联调。
 
 ### 4. 总部/门店 PC 链
 
@@ -78,7 +78,7 @@ python3 -m http.server 8020 --directory prototype --bind 127.0.0.1
 
 ## 验证材料
 
-最新本地浏览器验证覆盖正文/模块字号、移动三档视口、125% 字体、产品列表/详情访客与会员双态、商城 `1,260 → 60`、R1 会员入口、R3 受邀绑定、R4 动态进度、HQ 逐级下钻与门店授权范围。完整命令、每个 validator 的状态、截图口径和 Gate G 待办见验证报告。
+最新本地浏览器验证覆盖正文/模块字号、移动三档视口、125% 字体、产品列表/详情访客与会员双态、商城 `2,680 → 1,480`、R1 会员入口、R3 受邀绑定、R4 动态进度、HQ 逐级下钻与门店授权范围。完整命令、每个 validator 的状态、截图口径和 Gate G 待办见验证报告。
 
 - [验证 transcript](artifacts/validation-output.txt)
 - [当前验证报告](artifacts/verification-report.md)

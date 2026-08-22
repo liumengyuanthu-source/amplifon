@@ -195,7 +195,7 @@ try {
     after: document.querySelector('[data-after]')?.textContent.trim(),
   })`);
   check(
-    redemptionBalance.before === '1,260' && redemptionBalance.after === '60',
+    redemptionBalance.before === '2,680' && redemptionBalance.after === '1,480',
     `mall redemption should preserve the before/after balance (got ${JSON.stringify(redemptionBalance)})`,
   );
 

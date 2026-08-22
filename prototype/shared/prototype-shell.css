@@ -7,7 +7,7 @@ html[data-shell-ready="true"] body.has-tabbar{padding-bottom:0!important}
 .app-shell.is-desktop-stage{width:390px;height:844px;max-width:none;max-height:none;border:1px solid rgba(37,22,26,.12);border-radius:36px;box-shadow:0 28px 70px rgba(37,22,26,.22);position:relative}
 .app-header{position:relative;z-index:30;padding-top:env(safe-area-inset-top,0px);background:rgba(247,244,242,.96)}
 .app-header__title{min-height:56px;display:grid;place-items:center;padding:0 calc(var(--figma-page-pad) + 36px);color:var(--figma-text,#1C1B1B);font-size:17px;font-weight:700;text-align:center}
-.app-scroll{min-height:0;overflow-y:auto;overflow-x:hidden;padding-bottom:var(--page-scroll-tail,20px);overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+.app-scroll{min-height:0;overflow-y:auto;overflow-x:hidden;padding-bottom:var(--page-scroll-tail,84px);overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
 .app-shell.is-desktop-stage .app-scroll{cursor:grab;scrollbar-width:none;user-select:none}
 .app-shell.is-desktop-stage .app-scroll::-webkit-scrollbar{display:none}
 .app-shell.is-dragging .app-scroll{cursor:grabbing}
@@ -21,7 +21,7 @@ html[data-shell-ready="true"] body.has-tabbar{padding-bottom:0!important}
 .app-header:has(.status) .app-back{top:calc(env(safe-area-inset-top,0px) + 44px)}
 .app-header .topbar,.app-header>header{padding-left:max(20px,56px)}
 .app-footer .tabbar,.app-footer .footer-bar,.app-footer .bottombar,.app-footer footer.footer{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important}
-.app-footer .tabbar{display:flex;align-items:flex-start;min-height:84px;padding:10px 6px 0;box-shadow:0 -6px 20px rgba(37,22,26,.06)}
+.app-footer .tabbar{display:flex;align-items:flex-start;min-height:70px;padding:8px 6px 0;box-shadow:0 -6px 20px rgba(37,22,26,.06)}
 .app-footer .tabbar :is(.tab,.tabcode){flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:var(--figma-control-min);min-height:var(--figma-control-min)}
 .app-footer .tabbar button{border:0;background:transparent;font:inherit}
 .app-footer .tabbar[data-shell-generated="true"] :is(.tab,.tabcode){gap:4px;padding:0;color:#8a8284;-webkit-appearance:none;appearance:none}
@@ -32,8 +32,9 @@ html[data-shell-ready="true"] body.has-tabbar{padding-bottom:0!important}
 .app-footer .tabbar[data-shell-generated="true"] .tabcode .circle{display:grid;width:56px;height:56px;margin-top:-24px;place-items:center;border:4px solid var(--figma-rose,#fff1f2);border-radius:50%;background:var(--figma-brand,#c8192e);color:#fff;box-shadow:0 8px 18px rgba(197,22,50,.35)}
 .app-footer .tabbar[data-shell-generated="true"] .tabcode svg[data-tab-icon]{width:26px;height:26px;stroke-width:2}
 body.is-desktop-stage .app-footer :is(.tabbar,.footer-bar,.bottombar,footer.footer){position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important}
-.support-fab{position:relative;justify-self:end;right:auto;bottom:auto;z-index:80;min-width:calc(var(--figma-control-min) + 8px);min-height:calc(var(--figma-control-min) + 8px);margin:6px 18px;border:0;border-radius:999px;background:#25161a;color:#fff;font-size:15px;font-weight:900;box-shadow:0 8px 18px rgba(37,22,26,.18)}
-body.is-desktop-stage .support-fab{right:auto;bottom:auto}
+.support-fab{position:absolute;right:18px;bottom:calc(100% + 12px);z-index:80;display:grid;width:calc(var(--figma-control-min) + 8px);height:calc(var(--figma-control-min) + 8px);min-width:calc(var(--figma-control-min) + 8px);min-height:calc(var(--figma-control-min) + 8px);place-items:center;margin:0;border:0;border-radius:999px;background:#050505;color:#fff;box-shadow:0 8px 18px rgba(37,22,26,.18)}
+.support-fab svg{display:block;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.is-desktop-stage .support-fab{right:18px;bottom:calc(100% + 12px)}
 .support-dialog[hidden]{display:none}
 .support-dialog{position:fixed;inset:0;z-index:120;display:grid;align-items:end;background:rgba(37,22,26,.38);padding:20px}
 body.is-desktop-stage .support-dialog{inset:calc((100vh - 844px)/2) auto auto calc((100vw - 390px)/2);width:390px;height:844px;border-radius:36px;overflow:hidden}

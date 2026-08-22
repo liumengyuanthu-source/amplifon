@@ -259,10 +259,19 @@ try {
       stage: shell.classList.contains('is-desktop-stage'),
       dragState: window.AmplifonShell?.dragState,
       scrollTabIndex: scroll.getAttribute('tabindex'),
-      start: { x: Math.round(scrollRect.left + scrollRect.width / 2), y: Math.round(scrollRect.bottom - 96) },
-      end: { x: Math.round(scrollRect.left + scrollRect.width / 2), y: Math.round(scrollRect.bottom - 446) },
+      start: (() => {
+        const x = Math.round(scrollRect.left + scrollRect.width / 2);
+        const candidates = [180,220,260,300,340,380].map((offset) => Math.round(scrollRect.bottom - offset));
+        const y = candidates.find((candidate) => {
+          const target = document.elementFromPoint(x, candidate);
+          return target && scroll.contains(target) && !target.closest('a,button,input,select,textarea,[role="button"],[contenteditable]');
+        }) || Math.round(scrollRect.top + 40);
+        return { x, y };
+      })(),
+      end: null,
     };
   })()`);
+  setup.end = { x: setup.start.x, y: Math.max(setup.start.y - 350, 40) };
   assert.deepEqual(setup.geometry, { width: 390, height: 844, headerFixed: true, footerFixed: true });
   assert.ok(setup.footerChrome, 'home.html should render a real tabbar inside app-footer');
   assert.equal(setup.footerChrome.containedByShell, true, `desktop tabbar should be inside the 390px shell: ${JSON.stringify(setup.footerChrome)}`);

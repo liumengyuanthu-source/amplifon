@@ -36,7 +36,7 @@
       },
       member: { memberId: null, tierCode: null, tierLabel: null, homeStoreId: null },
       store: { selectedStoreId: CANONICAL_XUHUI_STORE_ID },
-      points: { availableBalance: 1260, pendingAmount: 7500, transactions: [] },
+      points: { availableBalance: 2680, pendingAmount: 7500, transactions: [] },
       mall: {
         selectedSku: 'SKU-DRYBOX-001', orders: [], addressId: 'ADDR-DEMO-01',
         catalog: CATALOG, addresses: ADDRESSES, lastRedemptionOrderId: null
@@ -151,6 +151,16 @@
     return changed;
   }
 
+  function normalizePublishedBalance(state) {
+    if (!state.points || !state.mall) return false;
+    var pristine = state.points.availableBalance === 1260
+      && Array.isArray(state.points.transactions) && state.points.transactions.length === 0
+      && Array.isArray(state.mall.orders) && state.mall.orders.length === 0;
+    if (!pristine) return false;
+    state.points.availableBalance = 2680;
+    return true;
+  }
+
   function persistLoadedState(loaded) {
     try { global.localStorage && global.localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded)); } catch (error) {}
   }
@@ -172,7 +182,8 @@
         var normalizedRewards = normalizeReferralRewards(applied);
         var normalizedScope = normalizeReferralScope(applied);
         var normalizedStores = normalizeStoreIds(applied);
-        if (normalizedRewards || normalizedScope || normalizedStores) persistLoadedState(applied);
+        var normalizedBalance = normalizePublishedBalance(applied);
+        if (normalizedRewards || normalizedScope || normalizedStores || normalizedBalance) persistLoadedState(applied);
         return applied;
       }
       var legacy = global.localStorage && global.localStorage.getItem(LEGACY_STORAGE_KEY);

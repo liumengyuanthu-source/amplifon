@@ -41,9 +41,9 @@ try {
       return !node.hidden && style.display !== 'none' && style.visibility !== 'hidden'
         && Number(style.opacity) > 0 && rect.width > 0 && rect.height > 0;
     };
-    const text = (selector) => document.querySelector(selector)?.textContent?.replace(/\\s+/g, ' ').trim() || '';
+    const text = (selector) => document.querySelector(selector)?.innerText?.replace(/\\s+/g, ' ').trim() || '';
     const exactVisible = (value) => Array.from(document.querySelectorAll('body *'))
-      .some((node) => visible(node) && node.children.length === 0 && node.textContent.replace(/\\s+/g, ' ').trim() === value);
+      .some((node) => visible(node) && node.innerText?.replace(/\\s+/g, ' ').trim() === value);
     const box = (selector) => {
       const node = document.querySelector(selector);
       if (!visible(node)) return null;
@@ -101,6 +101,9 @@ try {
   if (audit.scrollWidth !== audit.viewportWidth) fail(`375px 首页横向溢出：scrollWidth=${audit.scrollWidth}`);
   if (!audit.shell || !audit.footer || !audit.scroll) fail('首页壳、滚动区或固定底栏缺失');
   if (audit.footer && audit.footer.y + audit.footer.height > 813) fail('底部导航超出 375×812 视口');
+  if (!failures.length) {
+    await cdp.screenshot(path.join(root, 'artifacts', 'screenshots', 'figma-home-member-375x812.png'));
+  }
 } finally {
   await cdp.close();
 }

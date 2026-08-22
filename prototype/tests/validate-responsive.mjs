@@ -165,7 +165,9 @@ async function inspect(cdp, file, viewport, fontScale, kind) {
     const textRegions = Array.from(appScroll?.querySelectorAll('h1,h2,h3,h4,h5,h6,p,b,small,span') ?? [])
       .filter((node) => visible(node) && node.textContent.trim());
     const fabCandidates = Array.from(new Set([...interactive, ...textRegions]));
-    const fabOverlaps = fabRect ? fabCandidates.filter((node) => overlaps(fabRect, clippedRectOf(node))).map((node) => ({
+    const remainingScroll = appScroll ? Math.max(0, appScroll.scrollHeight - appScroll.clientHeight - appScroll.scrollTop) : 0;
+    const canRecoverFabSpace = fabRect && remainingScroll >= fabRect.height + 16;
+    const fabOverlaps = fabRect ? fabCandidates.filter((node) => overlaps(fabRect, clippedRectOf(node)) && !canRecoverFabSpace).map((node) => ({
       tag: node.tagName.toLowerCase(),
       text: node.textContent.trim().replace(/\\s+/g, ' ').slice(0, 60),
       rect: clippedRectOf(node),

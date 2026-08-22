@@ -1,88 +1,17 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>会员码</title>
-  <style>
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    html,body{margin:0;width:390px;height:844px;overflow:hidden}
-    body{background:#f8f7f6;color:#1c1b1b;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
-    button{font:inherit}
-    [hidden]{display:none!important}
-    .fhead{display:flex;min-height:60px;align-items:center;padding:4px 20px 8px;background:#fff}
-    .ft{font-size:23px;font-weight:750}
-    .page{padding:12px 20px 30px}
-    .member-strip{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;padding:14px 16px;border:1px solid #eae9e8;border-radius:18px;background:#fff}
-    .member-strip img{width:48px;height:48px;border-radius:50%;object-fit:cover}
-    .member-copy strong{display:block;font-size:16px}
-    .member-copy span{display:block;margin-top:4px;color:#6f686a;font-size:14px}
-    .tier{display:inline-flex;min-height:28px;align-items:center;padding:0 10px;border-radius:999px;background:#fbf0d8;color:#8b590c;font-size:12px;font-weight:800}
-    .qr-card{margin-top:14px;padding:22px 20px 18px;border:1px solid #eae9e8;border-radius:20px;background:#fff;text-align:center;box-shadow:0 10px 28px rgba(96,38,47,.08)}
-    .refresh{display:inline-flex;min-height:30px;align-items:center;padding:0 11px;border-radius:999px;background:#fff1f2;color:#c8192e;font-size:12px;font-weight:750}
-    .qr-frame{display:grid;width:230px;height:230px;place-items:center;margin:14px auto 0;border:1px solid #f0d4d8;border-radius:18px;background:#fff}
-    .qr-frame img{width:206px;height:206px}
-    .qr-card h2{margin:15px 0 0;font-size:17px}
-    .qr-card p{margin:7px 0 0;color:#6f686a;font-size:14px;line-height:1.5}
-    .phone-fallback{margin-top:14px;padding:16px 18px;border-radius:16px;background:#fff1f2;color:#4f484a;font-size:14px;line-height:1.5;text-align:center}
-    .phone-fallback strong{color:#c8192e;font-size:18px;letter-spacing:.08em}
-    .privacy{margin:13px 4px 0;color:#6f686a;font-size:14px;line-height:1.5;text-align:center}
-    .verify-card{padding:24px 20px;border:1px solid #eae9e8;border-radius:20px;background:#fff;text-align:center;box-shadow:0 10px 28px rgba(96,38,47,.08)}
-    .verify-icon{display:grid;width:64px;height:64px;margin:0 auto 14px;place-items:center;border-radius:20px;background:#fff1f2;color:#c8192e;font-size:26px;font-weight:800}
-    .verify-card h2{margin:0;font-size:20px}
-    .verify-card p{margin:8px auto 17px;color:#6f686a;font-size:14px;line-height:1.55}
-    .verify-card button{min-width:156px;min-height:46px;border:0;border-radius:999px;background:#d32f2f;color:#fff;font-size:15px;font-weight:800}
-  </style>
-  <link rel="stylesheet" href="../shared/delivery.css">
-  <link rel="stylesheet" href="../shared/mobile-fix.css">
-  <link rel="stylesheet" href="../shared/figma-section1.css">
-  <link rel="stylesheet" href="../shared/prototype-shell.css">
-</head>
-<body data-screen-id="MP-MEMBER-CODE-01" data-page-title="会员码" data-back-target="home.html">
-  <div class="app-shell" data-app-shell>
-    <div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div>
-    <main class="app-scroll">
-      <div class="fhead"><div class="ft">会员码</div></div>
-      <div class="page">
-        <div data-member-private="code">
-          <section class="member-strip">
-            <img src="../assets/figma-section1/member-avatar.png" alt="会员头像">
-            <div class="member-copy"><strong data-display-salutation></strong><span>到店核销请出示此码</span></div>
-            <span class="tier" data-tier-label></span>
-          </section>
-          <section class="qr-card">
-            <span class="refresh">静态演示会员码</span>
-            <div class="qr-frame"><img data-member-qr src="../assets/demo-qr.svg" alt="演示会员二维码" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="asset-fallback" hidden>演示二维码加载失败</div></div>
-            <h2>向门店工作人员出示</h2>
-            <p>此码仅用于原型展示，不用于真实核销。</p>
-          </section>
-          <div class="phone-fallback">如扫码异常，请提供手机号后 4 位：<strong>5678</strong></div>
-          <p class="privacy">会员信息已做演示脱敏处理。</p>
-        </div>
-
-        <section class="verify-card" data-guest-only>
-          <div class="verify-icon" aria-hidden="true">码</div>
-          <h2>验证后查看会员码</h2>
-          <p>完成手机号验证后，再展示个人会员信息。</p>
-          <button type="button" data-guest-verify>手机号验证</button>
-        </section>
-        <section class="verify-card" data-invitee-only>
-          <div class="verify-icon" aria-hidden="true">邀</div>
-          <h2><span data-inviter-context></span></h2>
-          <p>先验证手机号，再绑定会员与邀请关系。</p>
-          <button type="button" data-verify-member>验证会员身份</button>
-        </section>
-      </div>
-    </main>
-    <div class="app-footer"></div>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>会员码</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:390px;height:844px;overflow:hidden}body{background:#fff;color:#171719;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}button{font:inherit}[hidden]{display:none!important}.code-page{display:grid;gap:12px;padding:10px 20px 24px}.member-identity{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 14px;border:1px solid #eee7e7;border-radius:16px;background:#fff;box-shadow:0 5px 15px rgba(94,37,47,.05)}.member-identity img{width:42px;height:42px;border-radius:50%;object-fit:cover}.member-identity strong{display:block;font-size:16px}.member-identity small{display:block;margin-top:3px;color:#999395;font-size:12px}.code-tier{padding:6px 9px;border-radius:999px;background:#fff4dd;color:#b77916;font-size:12px;font-weight:700}.qr-card{padding:14px 18px 16px;border:1px solid #eee7e7;border-radius:18px;background:#fff;text-align:center;box-shadow:0 7px 20px rgba(94,37,47,.06)}.qr-refresh{display:inline-flex;min-height:28px;align-items:center;padding:0 10px;border-radius:999px;background:#fff2f3;color:#d21f3c;font-size:12px;font-weight:650}.qr-frame{position:relative;display:grid;width:218px;height:218px;place-items:center;margin:10px auto 0;background:#fff}.qr-frame::before,.qr-frame::after{position:absolute;inset:0;border:2px solid #d71836;content:"";clip-path:polygon(0 0,18% 0,18% 2px,2px 2px,2px 18%,0 18%,0 82%,2px 82%,2px calc(100% - 2px),18% calc(100% - 2px),18% 100%,0 100%,100% 100%,100% 82%,calc(100% - 2px) 82%,calc(100% - 2px) calc(100% - 2px),82% calc(100% - 2px),82% 100%,100% 100%,100% 0,82% 0,82% 2px,calc(100% - 2px) 2px,calc(100% - 2px) 18%,100% 18%)}.qr-frame img{width:198px;height:198px}.qr-mark{position:absolute;display:grid;width:34px;height:34px;place-items:center;border-radius:6px;background:#d71836;color:#fff;font-size:14px;font-weight:800}.qr-card h2{margin:10px 0 0;font-size:16px}.qr-card p{margin:5px 0 0;color:#979194;font-size:12px;line-height:1.45}.phone-suffix{padding:14px 16px;border:1px solid #eee7e7;border-radius:16px;background:#fff;text-align:center;color:#4f484a;font-size:13px}.phone-suffix strong{margin-left:4px;color:#d71836;font-size:18px;letter-spacing:.12em}.privacy{display:flex;align-items:center;justify-content:center;gap:5px;margin:0;color:#aaa3a5;font-size:12px}.privacy svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}.verify-card{padding:28px 20px;border:1px solid #eee7e7;border-radius:18px;background:#fff;text-align:center}.verify-card h2{margin:0;font-size:19px}.verify-card p{margin:8px 0 16px;color:#746b6d;font-size:14px}.verify-card button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#d92b30;color:#fff;font-weight:700}
+</style><link rel="stylesheet" href="../shared/delivery.css"><link rel="stylesheet" href="../shared/mobile-fix.css"><link rel="stylesheet" href="../shared/figma-section1.css"><link rel="stylesheet" href="../shared/prototype-shell.css"></head>
+<body data-screen-id="MP-MEMBER-CODE-01" data-page-title="会员码" data-back-target="home.html"><div class="app-shell" data-app-shell><div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div><main class="app-scroll">
+<header class="fhead section-primary-header"><div class="section-status" aria-hidden="true"><span>9:41</span><span class="section-status__icons"><span class="section-status__signal"><i></i><i></i><i></i><i></i></span><span class="section-status__wifi"></span><span class="section-status__battery"></span></span></div><h1 class="ft section-primary-title">会员码</h1></header>
+<section class="code-page">
+  <div data-member-private="code">
+    <section class="member-identity" data-member-identity-card><img src="../assets/figma-section1/member-avatar.png" alt="会员头像"><div><strong data-display-salutation></strong><small>到店核销出示此码</small></div><span class="code-tier">金卡会员</span></section>
+    <section class="qr-card"><span class="qr-refresh">每30秒自动刷新 · 29s</span><div class="qr-frame"><img data-member-qr src="../assets/demo-qr.svg" alt="演示会员二维码" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="asset-fallback" hidden>演示二维码加载失败</div><span class="qr-mark">A</span></div><h2>向门店工作人员出示演示码</h2><p>静态演示码，不用于真实核销</p></section>
+    <div class="phone-suffix">如扫码异常，请提供手机号后 4 位：<strong data-member-phone-suffix>5678</strong></div>
+    <p class="privacy"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 11V9a3 3 0 0 1 6 0v2M8 11h8v7H8z"/></svg>会员信息已加密保护</p>
   </div>
-  <script src="../shared/demo-store.js"></script>
-  <script src="../shared/figma-state.js"></script>
-  <script src="../shared/analytics-demo.js"></script>
-  <script src="../shared/contracts.js"></script>
-  <script src="../shared/mock-api.js"></script>
-  <script src="../shared/prototype-runtime.js"></script>
-  <script src="../shared/page-manifest.js"></script>
-  <script src="../shared/prototype-shell.js"></script>
-</body>
-</html>
+  <section class="verify-card" data-guest-only><h2>验证后查看会员码</h2><p>完成手机号验证后，再展示个人会员信息。</p><button type="button" data-guest-verify>手机号验证</button></section>
+  <section class="verify-card" data-invitee-only><h2><span data-inviter-context></span></h2><p>先验证手机号，再绑定会员与邀请关系。</p><button type="button" data-verify-member>验证会员身份</button></section>
+</section></main><div class="app-footer"></div></div>
+<script src="../shared/demo-store.js"></script><script src="../shared/figma-state.js"></script><script src="../shared/analytics-demo.js"></script><script src="../shared/contracts.js"></script><script src="../shared/mock-api.js"></script><script src="../shared/prototype-runtime.js"></script><script src="../shared/page-manifest.js"></script><script src="../shared/prototype-shell.js"></script></body></html>

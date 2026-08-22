@@ -1,91 +1,17 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>服务</title>
-  <style>
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    html,body{margin:0;width:390px;height:844px;overflow:hidden}
-    body{background:#f8f7f6;color:#1c1b1b;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
-    a{color:inherit;text-decoration:none}
-    [hidden]{display:none!important}
-    .topbar{display:flex;min-height:60px;align-items:center;padding:4px 20px 8px;background:#fff}
-    .topbar h1{margin:0;font-size:23px}
-    .page{padding:12px 20px 28px}
-    .service-hero{position:relative;min-height:188px;overflow:hidden;border-radius:20px;background:#fff;box-shadow:0 10px 28px rgba(96,38,47,.1)}
-    .service-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.98),rgba(255,255,255,.9) 52%,rgba(255,255,255,.08))}
-    .hero-copy{position:relative;width:65%;padding:24px 0 21px 20px}
-    .hero-copy h2{margin:0;color:#c8192e;font-size:22px;line-height:1.28}
-    .hero-copy p{margin:8px 0 15px;color:#5f595b;font-size:14px;line-height:1.5}
-    .hero-copy a{display:inline-flex;min-height:46px;align-items:center;padding:0 18px;border-radius:999px;background:#d32f2f;color:#fff;font-size:15px;font-weight:750}
-    .section-heading{margin:20px 2px 10px;font-size:17px}
-    .service-list{display:grid;gap:10px}
-    .service-row{display:grid;grid-template-columns:46px 1fr 28px;min-height:82px;align-items:center;gap:12px;padding:14px 15px;border:1px solid #eae9e8;border-radius:18px;background:#fff;box-shadow:0 6px 18px rgba(96,38,47,.05)}
-    .row-icon{display:grid;width:46px;height:46px;place-items:center;border-radius:14px;background:#fff1f2;color:#c8192e;font-size:18px;font-weight:800}
-    .row-copy strong{display:block;font-size:16px}
-    .row-copy span{display:block;margin-top:4px;color:#6f686a;font-size:14px;line-height:1.4}
-    .chevron{color:#9a9a9a;font-size:22px;text-align:center}
-    .scope-card{margin-top:14px;padding:15px 17px;border-radius:16px;background:#fff1f2;color:#5f595b;font-size:14px;line-height:1.55}
-    @media(max-width:350px){.page{padding-inline:16px}.hero-copy{width:70%}}
-  </style>
-  <link rel="stylesheet" href="../shared/delivery.css">
-  <link rel="stylesheet" href="../shared/mobile-fix.css">
-  <link rel="stylesheet" href="../shared/figma-section1.css">
-  <link rel="stylesheet" href="../shared/prototype-shell.css">
-</head>
-<body data-screen-id="MP-SERVICE-01" data-page-title="服务" data-back-target="home.html">
-  <div class="app-shell" data-app-shell>
-    <div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div>
-    <main class="app-scroll">
-      <div class="topbar"><h1>服务</h1></div>
-      <div class="page">
-        <section class="service-hero">
-          <img src="../assets/figma-section1/home-service-hero.png" alt="门店专业听力服务">
-          <div class="hero-shade"></div>
-          <div class="hero-copy">
-            <h2>联系门店，安排听力服务</h2>
-            <p>查找附近门店，由工作人员提供协助。</p>
-            <a data-store-entry href="stores.html">查看门店</a>
-          </div>
-        </section>
-
-        <h2 class="section-heading">服务与听力</h2>
-        <div class="service-list">
-          <a class="service-row" data-hearing-entry href="hearing-test.html">
-            <span class="row-icon" aria-hidden="true">听</span>
-            <span class="row-copy"><strong>听力测试</strong><span>约 1 分钟，了解当前听力状态</span></span>
-            <span class="chevron" aria-hidden="true">›</span>
-          </a>
-          <a class="service-row" data-products-entry data-member-private="product" href="products.html">
-            <span class="row-icon" aria-hidden="true">器</span>
-            <span class="row-copy"><strong>我的产品</strong><span>查看产品与保养服务信息</span></span>
-            <span class="chevron" aria-hidden="true">›</span>
-          </a>
-          <a class="service-row" data-store-entry href="stores.html">
-            <span class="row-icon" aria-hidden="true">店</span>
-            <span class="row-copy"><strong>寻找门店</strong><span>联系门店或查看位置</span></span>
-            <span class="chevron" aria-hidden="true">›</span>
-          </a>
-          <div class="service-row" data-support-fallback="联系验配师">
-            <span class="row-icon" aria-hidden="true">询</span>
-            <span class="row-copy"><strong>联系验配师</strong><span>通过门店或 400 获取人工协助</span></span>
-            <span class="chevron" aria-hidden="true">›</span>
-          </div>
-        </div>
-        <p class="scope-card" data-nonmember-only>验证会员身份后，可查看个人产品服务信息。</p>
-      </div>
-    </main>
-    <div class="app-footer"></div>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>服务</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:390px;height:844px;overflow:hidden}body{background:#fff;color:#171719;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}a{color:inherit;text-decoration:none}[hidden]{display:none!important}.service-page{display:grid;gap:12px;padding:12px 20px 26px}.service-hero{position:relative;overflow:hidden;min-height:142px;border-radius:18px;background:#faeeea}.service-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.service-hero::after{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,249,247,.98),rgba(255,249,247,.85) 42%,rgba(255,249,247,.08));content:""}.service-hero__copy{position:relative;z-index:1;display:flex;width:58%;min-height:142px;flex-direction:column;justify-content:center;align-items:flex-start;padding-left:22px}.service-hero h2{margin:0;color:#d92b30;font-size:22px;line-height:1.2;font-weight:500}.service-hero a{display:inline-flex;min-height:42px;align-items:center;margin-top:12px;padding:0 18px;border-radius:999px;background:#df2b2f;color:#fff;font-size:15px;font-weight:600}.service-hero a::after{margin-left:6px;content:"›"}.service-list{display:grid;gap:10px}.service-row{display:grid;grid-template-columns:42px minmax(0,1fr) 24px;min-height:74px;align-items:center;gap:11px;padding:12px 14px;border:1px solid #eee7e7;border-radius:16px;background:#fff;box-shadow:0 5px 15px rgba(94,37,47,.06)}.service-icon{display:grid;width:40px;height:40px;place-items:center;border-radius:12px}.service-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.service-icon--green{background:#eaf8ee;color:#27a75a}.service-icon--blue{background:#edf5ff;color:#4e8ee8}.service-icon--gold{background:#fff4db;color:#d79c27}.service-copy strong{display:block;font-size:16px;line-height:1.25}.service-copy span{display:block;margin-top:4px;color:#949093;font-size:13px;line-height:1.35}.service-chevron{color:#a5a0a2;font-size:22px;text-align:center}.service-boundary{margin:2px 4px 0;color:#9a9597;font-size:12px;line-height:1.5;text-align:center}.verify-card{padding:22px;border:1px solid #eee7e7;border-radius:18px;background:#fff;text-align:center}.verify-card h2{margin:0;font-size:18px}.verify-card p{margin:8px 0 14px;color:#746b6d;font-size:14px}.verify-card button{min-height:44px;border:0;border-radius:999px;background:#d92b30;color:#fff;padding:0 18px}
+</style><link rel="stylesheet" href="../shared/delivery.css"><link rel="stylesheet" href="../shared/mobile-fix.css"><link rel="stylesheet" href="../shared/figma-section1.css"><link rel="stylesheet" href="../shared/prototype-shell.css"></head>
+<body data-screen-id="MP-SERVICE-01" data-page-title="服务" data-back-target="home.html"><div class="app-shell" data-app-shell><div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div><main class="app-scroll">
+<header class="topbar section-primary-header"><div class="section-status" aria-hidden="true"><span>9:41</span><span class="section-status__icons"><span class="section-status__signal"><i></i><i></i><i></i><i></i></span><span class="section-status__wifi"></span><span class="section-status__battery"></span></span></div><h1 class="section-primary-title">服务</h1></header>
+<section class="service-page">
+  <article class="service-hero"><img src="../assets/figma-section1/home-service-hero.png" alt="门店听力服务"><div class="service-hero__copy"><h2>联系门店<br>安排服务</h2><a href="stores.html" data-store-entry>查看门店</a></div></article>
+  <div class="service-list">
+    <a class="service-row" data-service-hearing data-hearing-entry href="hearing-test.html"><span class="service-icon service-icon--green"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 18c-1 2-2.4 3-4.2 3C9 21 8 18.7 8 16.3V11a6 6 0 1 1 12 0c0 2.7-1.4 4.1-3.4 5.2"/><path d="M12 15c0-3 4-2.4 4-5a3 3 0 0 0-6 0"/></svg></span><span class="service-copy"><strong>听力评估</strong><span>保留现有听力评估 · 约 1 分钟</span></span><span class="service-chevron">›</span></a>
+    <a class="service-row" data-service-product data-products-entry data-member-private="product" href="products.html"><span class="service-icon service-icon--blue"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15.5 3.5A6.5 6.5 0 0 0 9 10c0 4.5 4 4.5 4 8a2.5 2.5 0 0 0 5 0"/><path d="M12 10a3.5 3.5 0 1 1 5.5 2.9c-1.5 1-1.5 2.1-1.5 3.1"/></svg></span><span class="service-copy"><strong>我的产品 · Amplifon R4</strong><span>已佩戴 486 天 · 状态良好</span></span><span class="service-chevron">›</span></a>
+    <div class="service-row" data-service-specialist data-support-fallback="联系验配师"><span class="service-icon service-icon--gold"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2M18 5l2-2M19 9h3"/></svg></span><span class="service-copy"><strong>联系验配师</strong><span>徐汇门店 · 张姐</span></span><span class="service-chevron">›</span></div>
   </div>
-  <script src="../shared/demo-store.js"></script>
-  <script src="../shared/figma-state.js"></script>
-  <script src="../shared/analytics-demo.js"></script>
-  <script src="../shared/contracts.js"></script>
-  <script src="../shared/mock-api.js"></script>
-  <script src="../shared/prototype-runtime.js"></script>
-  <script src="../shared/page-manifest.js"></script>
-  <script src="../shared/prototype-shell.js"></script>
-</body>
-</html>
+  <p class="service-boundary">如扫码异常，请提供手机号后 4 位：<b>5678</b><br>会员信息已加密保护</p>
+  <section class="verify-card" data-nonmember-only hidden><h2>验证会员身份</h2><p>验证后查看个人产品与验配师信息。</p><button type="button" data-guest-verify>手机号验证</button></section>
+</section></main><div class="app-footer"></div></div>
+<script src="../shared/demo-store.js"></script><script src="../shared/figma-state.js"></script><script src="../shared/analytics-demo.js"></script><script src="../shared/contracts.js"></script><script src="../shared/mock-api.js"></script><script src="../shared/prototype-runtime.js"></script><script src="../shared/page-manifest.js"></script><script src="../shared/prototype-shell.js"></script></body></html>

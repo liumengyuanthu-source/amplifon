@@ -10,10 +10,18 @@ function fail(message) {
   failures.push(message);
 }
 
-function homeUrl() {
-  const url = new URL(pathToFileURL(path.join(root, 'screens', 'home.html')).href);
-  url.searchParams.set('identity', 'member');
+function pageUrl(file, identity = 'member') {
+  const url = new URL(pathToFileURL(path.join(root, 'screens', file)).href);
+  url.searchParams.set('identity', identity);
   return url.href;
+}
+
+async function navigatePage(cdp, file, identity = 'member') {
+  await cdp.send('Page.navigate', { url: pageUrl(file, identity) });
+  await cdp.waitFor(
+    `document.body?.dataset.identityMode === ${JSON.stringify(identity)} && document.documentElement.dataset.shellReady === 'true'`,
+    `${file} ${identity} fidelity fixture`,
+  );
 }
 
 const cdp = await launchBrowser(root);
@@ -26,12 +34,7 @@ try {
     deviceScaleFactor: 1,
     mobile: true,
   });
-  const loaded = cdp.send('Page.navigate', { url: homeUrl() });
-  await loaded;
-  await cdp.waitFor(
-    "document.body?.dataset.identityMode === 'member' && document.documentElement.dataset.shellReady === 'true'",
-    'member homepage and shared shell ready',
-  );
+  await navigatePage(cdp, 'home.html');
 
   const audit = await cdp.evaluate(`(() => {
     const visible = (node) => {
@@ -104,6 +107,71 @@ try {
   if (!failures.length) {
     await cdp.screenshot(path.join(root, 'artifacts', 'screenshots', 'figma-home-member-375x812.png'));
   }
+
+  const primaryPages = [
+    {
+      file: 'service.html',
+      title: '服务',
+      required: ['联系门店', '安排服务', '听力评估', '我的产品 · Amplifon R4', '联系验配师'],
+      forbidden: ['服务与听力', '寻找门店'],
+      selectors: ['[data-service-hearing]', '[data-service-product]', '[data-service-specialist]'],
+    },
+    {
+      file: 'code.html',
+      title: '会员码',
+      required: ['王阿姨', '金卡会员', '到店核销出示此码', '每30秒自动刷新', '向门店工作人员出示演示码', '5678', '会员信息已加密保护'],
+      forbidden: ['静态演示会员码'],
+      selectors: ['[data-member-identity-card]', '[data-member-qr]', '[data-member-phone-suffix]'],
+    },
+    {
+      file: 'benefits.html',
+      title: '权益',
+      required: ['玲珑会员', '有效期至 2025.12.31', '当前消费 ¥3,500', '距离下一等级还差 ¥1,500', '2,680', '免费清洁保养', '检测评估礼', '清洁券', '邀请好友免费检查听力', '积分商城'],
+      forbidden: ['我的权益'],
+      selectors: ['[data-loyalty-summary]', '[data-benefit-grid]', '[data-benefit-referral]', '[data-benefit-mall]'],
+    },
+    {
+      file: 'me.html',
+      title: '我的',
+      required: ['爱听戏的王阿姨', '138****5678', '金卡', '2,680', '3', '我的订单', '待确认', '待发货', '待收货', '已完成', '售后', '我的产品', '寻找门店', '听力测试', '延保服务', '会员权益', '客服中心'],
+      forbidden: ['积分与账户', '需要人工协助？'],
+      selectors: ['[data-me-summary]', '[data-me-orders]', '[data-me-services]'],
+    },
+  ];
+
+  for (const contract of primaryPages) {
+    await navigatePage(cdp, contract.file);
+    const result = await cdp.evaluate(`(() => {
+      const visible = (node) => {
+        if (!node) return false;
+        const rect = node.getBoundingClientRect(); const style = getComputedStyle(node);
+        return !node.hidden && style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+      };
+      return {
+        text: document.body.innerText.replace(/\\s+/g, ' ').trim(),
+        title: document.querySelector('.app-header :is(h1,.ft,[data-shell-title])')?.innerText?.trim() || '',
+        back: visible(document.querySelector('[data-back-control]')),
+        gear: visible(document.querySelector('.gear')),
+        selectors: ${JSON.stringify(contract.selectors)}.map((selector) => visible(document.querySelector(selector))),
+        tabs: document.querySelectorAll('.app-footer [data-tab-target] svg[data-tab-icon]').length,
+      };
+    })()`);
+    if (result.title !== contract.title) fail(`${contract.file} 顶部标题应为“${contract.title}”，实际为“${result.title}”`);
+    if (result.back) fail(`${contract.file} 是主 Tab 页面，不应显示返回按钮`);
+    if (contract.file === 'me.html' && result.gear) fail('me.html Figma 首屏不应显示设置齿轮');
+    for (const copy of contract.required) if (!result.text.includes(copy)) fail(`${contract.file} 缺少 Figma 文案：${copy}`);
+    for (const copy of contract.forbidden) if (result.text.includes(copy)) fail(`${contract.file} 仍显示非 Figma 文案：${copy}`);
+    contract.selectors.forEach((selector, index) => {
+      if (!result.selectors[index]) fail(`${contract.file} 缺少可见结构：${selector}`);
+    });
+    if (result.tabs !== 5) fail(`${contract.file} 底部应有 5 个 SVG Tab，实际 ${result.tabs}`);
+  }
+  if (!failures.length) {
+    for (const contract of primaryPages) {
+      await navigatePage(cdp, contract.file);
+      await cdp.screenshot(path.join(root, 'artifacts', 'screenshots', `figma-${contract.file.replace('.html', '')}-member-375x812.png`));
+    }
+  }
 } finally {
   await cdp.close();
 }
@@ -114,4 +182,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log('PASS Figma Section 1 homepage fidelity at 375×812');
+console.log('PASS Figma Section 1 homepage and primary-tab fidelity at 375×812');

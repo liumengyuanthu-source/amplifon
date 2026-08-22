@@ -1,118 +1,19 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>权益</title>
-  <style>
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    html,body{margin:0;width:390px;height:844px;overflow:hidden}
-    body{background:#f8f7f6;color:#1c1b1b;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
-    a{color:inherit;text-decoration:none}
-    button{font:inherit}
-    [hidden]{display:none!important}
-    .topbar{display:flex;min-height:60px;align-items:center;padding:4px 20px 8px;background:#fff}
-    .topbar h1{margin:0;font-size:23px}
-    .page{padding:12px 20px 30px}
-    .tier-card{position:relative;overflow:hidden;padding:19px 20px 18px;border-radius:20px;background:linear-gradient(135deg,#8f1c1e,#b33a2d);color:#fff;box-shadow:0 12px 30px rgba(100,22,25,.2)}
-    .tier-card::after{position:absolute;right:-34px;top:-38px;width:150px;height:150px;border:1px solid rgba(255,255,255,.15);border-radius:50%;content:""}
-    .tier-head{display:flex;align-items:center;gap:10px}
-    .tier-head img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.5)}
-    .tier-head strong{display:block;color:#ffe2ae;font-size:19px}
-    .tier-head span{display:block;margin-top:3px;color:rgba(255,255,255,.76);font-size:12px}
-    .tier-points{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:17px;padding-top:15px;border-top:1px solid rgba(255,255,255,.18)}
-    .tier-points div+div{padding-left:14px;border-left:1px solid rgba(255,255,255,.18)}
-    .tier-points b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
-    .tier-points small{color:rgba(255,255,255,.78);font-size:12px}
-    .section-heading{margin:20px 2px 10px;font-size:17px}
-    .benefit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-    .benefit{display:flex;min-height:112px;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:12px 8px;border:1px solid #eae9e8;border-radius:16px;background:#fff;text-align:center}
-    .benefit-icon{display:grid;width:40px;height:40px;place-items:center;border-radius:12px;background:#fff1f2;color:#c8192e;font-size:17px;font-weight:800}
-    .benefit strong{font-size:13px;line-height:1.35}
-    .feature-card{display:grid;grid-template-columns:1fr 126px;min-height:132px;margin-top:14px;overflow:hidden;border-radius:20px;background:#fff1f2}
-    .feature-copy{padding:19px 0 17px 18px}
-    .feature-copy h2{margin:0;color:#b4162b;font-size:18px;line-height:1.35}
-    .feature-copy p{margin:7px 0 13px;color:#6f686a;font-size:14px;line-height:1.45}
-    .feature-copy a{display:inline-flex;min-height:44px;align-items:center;padding:0 16px;border-radius:999px;background:#d32f2f;color:#fff;font-size:14px;font-weight:800}
-    .feature-card img{width:100%;height:100%;object-fit:cover}
-    .mall-link{display:flex;min-height:72px;align-items:center;margin-top:14px;padding:14px 16px;border:1px solid #eae9e8;border-radius:18px;background:#fff}
-    .mall-link strong{font-size:16px}
-    .mall-link span{display:block;margin-top:3px;color:#6f686a;font-size:14px}
-    .mall-link b{margin-left:auto;color:#c8192e;font-size:22px}
-    .verify-card{padding:24px 20px;border:1px solid #eae9e8;border-radius:20px;background:#fff;text-align:center;box-shadow:0 10px 28px rgba(96,38,47,.08)}
-    .verify-icon{display:grid;width:64px;height:64px;margin:0 auto 14px;place-items:center;border-radius:20px;background:#fff1f2;color:#c8192e;font-size:25px;font-weight:800}
-    .verify-card h2{margin:0;font-size:20px}
-    .verify-card p{margin:8px auto 17px;color:#6f686a;font-size:14px;line-height:1.55}
-    .verify-card button{min-width:156px;min-height:46px;border:0;border-radius:999px;background:#d32f2f;color:#fff;font-size:15px;font-weight:800}
-    @media(max-width:350px){.page{padding-inline:16px}.feature-card{grid-template-columns:1fr 108px}}
-  </style>
-  <link rel="stylesheet" href="../shared/delivery.css">
-  <link rel="stylesheet" href="../shared/mobile-fix.css">
-  <link rel="stylesheet" href="../shared/figma-section1.css">
-  <link rel="stylesheet" href="../shared/prototype-shell.css">
-</head>
-<body data-screen-id="MP-BENEFITS-01" data-page-title="权益" data-back-target="home.html">
-  <div class="app-shell" data-app-shell>
-    <div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div>
-    <main class="app-scroll">
-      <div class="topbar"><h1>权益</h1></div>
-      <div class="page">
-        <div data-member-private="benefits">
-          <section class="tier-card">
-            <div class="tier-head">
-              <img src="../assets/figma-section1/member-avatar.png" alt="会员头像">
-              <div><strong data-tier-label></strong><span><span data-display-salutation></span>的会员权益</span></div>
-            </div>
-            <div class="tier-points">
-              <div><b data-demo-balance></b><small>可用积分</small></div>
-              <div><b>3</b><small>可用权益</small></div>
-            </div>
-          </section>
-
-          <h2 class="section-heading">我的权益</h2>
-          <div class="benefit-grid">
-            <div class="benefit"><span class="benefit-icon" aria-hidden="true">净</span><strong>免费清洁保养</strong></div>
-            <div class="benefit"><span class="benefit-icon" aria-hidden="true">测</span><strong>听力检测评估</strong></div>
-            <div class="benefit"><span class="benefit-icon" aria-hidden="true">礼</span><strong>推荐好友奖励</strong></div>
-          </div>
-
-          <section class="feature-card">
-            <div class="feature-copy">
-              <h2>分享声音的喜悦</h2>
-              <p>邀请亲友关注听力健康。</p>
-              <a href="r1.html">去推荐</a>
-            </div>
-            <img src="../assets/figma-section1/benefits-gift.png" alt="会员推荐礼遇">
-          </section>
-
-          <a class="mall-link" href="mall.html">
-            <div><strong>积分商城</strong><span>使用积分兑换演示好礼</span></div><b aria-hidden="true">›</b>
-          </a>
-        </div>
-
-        <section class="verify-card" data-guest-only>
-          <div class="verify-icon" aria-hidden="true">益</div>
-          <h2>验证后查看个人权益</h2>
-          <p>等级、积分与权益属于会员私有数据。</p>
-          <button type="button" data-guest-verify>手机号验证</button>
-        </section>
-        <section class="verify-card" data-invitee-only>
-          <div class="verify-icon" aria-hidden="true">邀</div>
-          <h2><span data-inviter-context></span></h2>
-          <p>完成验证后，再建立会员与邀请关系。</p>
-          <button type="button" data-verify-member>验证会员身份</button>
-        </section>
-      </div>
-    </main>
-    <div class="app-footer"></div>
-  </div>
-  <script src="../shared/demo-store.js"></script>
-  <script src="../shared/figma-state.js"></script>
-  <script src="../shared/analytics-demo.js"></script>
-  <script src="../shared/contracts.js"></script>
-  <script src="../shared/mock-api.js"></script>
-  <script src="../shared/prototype-runtime.js"></script>
-  <script src="../shared/page-manifest.js"></script>
-  <script src="../shared/prototype-shell.js"></script>
-</body>
-</html>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>权益</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:390px;height:844px;overflow:hidden}body{background:#fff;color:#171719;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}a{color:inherit;text-decoration:none}button{font:inherit}[hidden]{display:none!important}.benefits-page{display:grid;gap:12px;padding:10px 20px 26px}.loyalty-card{position:relative;overflow:hidden;min-height:128px;padding:19px 20px;border-radius:18px;background:linear-gradient(135deg,#9d2723,#a7372d);color:#fff}.loyalty-card::after{position:absolute;right:-24px;top:-36px;width:130px;height:130px;border:1px solid rgba(255,255,255,.13);border-radius:50%;box-shadow:0 0 0 25px rgba(255,255,255,.025);content:""}.loyalty-head{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between}.loyalty-head h2{margin:0;color:#ffe6bb;font-size:22px;font-weight:600}.loyalty-valid{padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.16);font-size:11px}.loyalty-progress{position:relative;z-index:1;margin-top:24px}.loyalty-progress__labels{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.86)}.loyalty-progress__track{height:7px;margin-top:8px;border-radius:999px;background:rgba(255,255,255,.24)}.loyalty-progress__track i{display:block;width:63%;height:100%;border-radius:inherit;background:#fff}.points-summary{display:flex;min-height:72px;align-items:center;padding:13px 16px;border:1px solid #eee7e7;border-radius:16px;background:#fff;box-shadow:0 5px 15px rgba(94,37,47,.05)}.points-summary__icon{display:grid;width:42px;height:42px;place-items:center;border-radius:12px;background:#fff0f2;color:#d21f3c}.points-summary__icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8}.points-summary b{margin-left:12px;font-size:24px}.points-summary span:last-child{margin-left:auto;padding:8px 10px;border:1px solid #f0d4a7;border-radius:999px;background:#fff9ee;color:#b87010;font-size:12px;white-space:nowrap}.benefit-heading{margin:2px 0 -2px;font-size:15px}.benefit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.benefit-item{display:flex;min-height:88px;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid #eee7e7;border-radius:16px;background:#fff;text-align:center}.benefit-item__icon{display:grid;width:38px;height:38px;place-items:center;border-radius:12px;background:#fff0f2;color:#d21f3c;font-size:15px;font-weight:700}.benefit-item strong{font-size:12px;line-height:1.3}.benefit-item small{color:#d21f3c;font-size:11px}.benefit-referral{position:relative;overflow:hidden;display:flex;min-height:108px;align-items:center;padding:18px;border-radius:18px;background:#fff0f2}.benefit-referral::after{position:absolute;right:-18px;width:130px;height:130px;border:1px solid rgba(215,31,60,.12);border-radius:50%;content:""}.benefit-referral__copy{position:relative;z-index:1}.benefit-referral h2{margin:0;color:#d21f3c;font-size:15px}.benefit-referral p{margin:5px 0 8px;font-size:17px;font-weight:650}.benefit-referral small{padding:5px 8px;border-radius:999px;background:#fff7d9;color:#b77916;font-size:11px}.benefit-referral a{position:relative;z-index:1;margin-left:auto;min-width:74px;min-height:40px;display:grid;place-items:center;border-radius:999px;background:#d92b30;color:#fff;font-size:13px}.benefit-mall{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 126px;min-height:126px;border-radius:18px;background:#fff}.benefit-mall__copy{padding:18px 0 16px 18px}.benefit-mall h2{margin:0;color:#d21f3c;font-size:18px}.benefit-mall p{margin:5px 0 12px;color:#777174;font-size:12px}.benefit-mall a{display:inline-flex;min-height:40px;align-items:center;padding:0 15px;border-radius:999px;background:#d92b30;color:#fff;font-size:13px}.benefit-mall img{width:100%;height:100%;object-fit:cover}.verify-card{padding:28px 20px;border:1px solid #eee7e7;border-radius:18px;background:#fff;text-align:center}.verify-card h2{margin:0;font-size:19px}.verify-card p{margin:8px 0 16px;color:#746b6d;font-size:14px}.verify-card button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#d92b30;color:#fff;font-weight:700}
+</style><link rel="stylesheet" href="../shared/delivery.css"><link rel="stylesheet" href="../shared/mobile-fix.css"><link rel="stylesheet" href="../shared/figma-section1.css"><link rel="stylesheet" href="../shared/prototype-shell.css"></head>
+<body data-screen-id="MP-BENEFITS-01" data-page-title="权益" data-back-target="home.html"><div class="app-shell" data-app-shell><div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div><main class="app-scroll">
+<header class="topbar section-primary-header"><div class="section-status" aria-hidden="true"><span>9:41</span><span class="section-status__icons"><span class="section-status__signal"><i></i><i></i><i></i><i></i></span><span class="section-status__wifi"></span><span class="section-status__battery"></span></span></div><h1 class="section-primary-title">权益</h1></header>
+<section class="benefits-page">
+ <div data-member-private="benefits">
+  <section class="loyalty-card" data-loyalty-summary><div class="loyalty-head"><h2>玲珑会员</h2><span class="loyalty-valid">有效期至 2025.12.31</span></div><div class="loyalty-progress"><div class="loyalty-progress__labels"><span>当前消费 ¥3,500</span><span>距离下一等级还差 ¥1,500</span></div><div class="loyalty-progress__track"><i></i></div></div></section>
+  <section class="points-summary"><span class="points-summary__icon"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 7 1.5 3 3.5.5-2.5 2.4.6 3.5-3.1-1.6-3.1 1.6.6-3.5-2.5-2.4 3.5-.5Z"/></svg></span><b data-demo-balance></b><span>500分 · 30天后到期</span></section>
+  <h2 class="benefit-heading">可用权益（3项）</h2>
+  <section class="benefit-grid" data-benefit-grid><article class="benefit-item"><span class="benefit-item__icon">净</span><strong>免费清洁保养</strong><small>去使用</small></article><article class="benefit-item"><span class="benefit-item__icon">测</span><strong>检测评估礼</strong><small>去使用</small></article><article class="benefit-item"><span class="benefit-item__icon">券</span><strong>清洁券</strong><small>去使用</small></article></section>
+  <section class="benefit-referral" data-benefit-referral><div class="benefit-referral__copy"><h2>分享声音的喜悦</h2><p>邀请好友免费检查听力</p><small>金卡会员 · 奖励 x1.5 倍</small></div><a href="r1.html?identity=member">去推荐</a></section>
+  <section class="benefit-mall" data-benefit-mall><div class="benefit-mall__copy"><h2>积分商城</h2><p>好礼兑换 · 尽享实惠</p><a href="mall.html?identity=member">立即前往</a></div><img src="../assets/figma-section1/benefits-gift.png" alt="积分商城礼物"></section>
+ </div>
+ <section class="verify-card" data-guest-only><h2>验证后查看个人权益</h2><p>等级、积分与权益属于会员私有数据。</p><button type="button" data-guest-verify>手机号验证</button></section>
+ <section class="verify-card" data-invitee-only><h2><span data-inviter-context></span></h2><p>完成验证后，再建立会员与邀请关系。</p><button type="button" data-verify-member>验证会员身份</button></section>
+</section></main><div class="app-footer"></div></div>
+<script src="../shared/demo-store.js"></script><script src="../shared/figma-state.js"></script><script src="../shared/analytics-demo.js"></script><script src="../shared/contracts.js"></script><script src="../shared/mock-api.js"></script><script src="../shared/prototype-runtime.js"></script><script src="../shared/page-manifest.js"></script><script src="../shared/prototype-shell.js"></script></body></html>

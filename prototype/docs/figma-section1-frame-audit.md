@@ -15,10 +15,10 @@
 | 顺序 | 页面 / 状态 | Figma 节点 | HTML | 当前结论 | 下一步验收重点 |
 |---:|---|---|---|---|---|
 | 01 | 会员首页 | `2801:24` | `screens/home.html?identity=member` | GREEN · 2026-08-22 | 375/390/430、125%、状态栏、Logo、问候、门店卡、推荐三指标、积分、400、五 Tab |
-| 02 | 服务与听力 | `2807:2374` | `screens/service.html?identity=member` | 待校准 | 模块顺序、卡片高度、二级文案、门店引导 |
-| 03 | 会员码 | `2807:2957` | `screens/code.html?identity=member` | 待校准 | 会员信息、二维码、返回路径、底部 Tab |
-| 04 | 权益 | `2813:3301` | `screens/benefits.html?identity=member` | 待校准 | 权益卡层级、积分信息、可用/不可用状态 |
-| 05 | 我的 | `2815:4562` | `screens/me.html?identity=member` | 待校准 | 订单区、12 个模块、图标、公共/会员权限 |
+| 02 | 服务与听力 | `2807:2374` | `screens/service.html?identity=member` | GREEN · 2026-08-22 | 模块顺序、卡片高度、二级文案、门店引导 |
+| 03 | 会员码 | `2807:2957` | `screens/code.html?identity=member` | GREEN · 2026-08-22 | 会员信息、二维码、返回路径、底部 Tab |
+| 04 | 权益 | `2813:3301` | `screens/benefits.html?identity=member` | GREEN · 2026-08-22 | 权益卡层级、积分信息、可用/不可用状态 |
+| 05 | 我的 | `2815:4562` | `screens/me.html?identity=member` | GREEN · 2026-08-22 | 订单区、12 个模块、图标、公共/会员权限 |
 | 06 | 积分明细 | `2827:762` | `screens/points.html?identity=member` | 待校准 | 余额、到期提醒、流水语义、推荐奖励 |
 | 07 | 听力测试 | `2827:96` | `screens/hearing-test.html` | 待校准 | 3 题流程、结果、免责声明、门店 CTA |
 | 08 | 寻找门店 | `2827:1315` | `screens/stores.html` | 待校准 | 城市切换、排序、门店卡、电话/选择/详情 |

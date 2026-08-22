@@ -7,17 +7,17 @@
 
 ## 当前结果
 
-本报告随本次本地验证刷新；总验证链包含 17 个 validators，全部要求退出码 `0`。Figma Section 1 正式截图为 73 张，其中包含产品列表/详情的访客与会员双态、R1 会员态、R3 受邀态和 R4 奖励态；历史基线截图仍保留在同一目录用于审计，不计入本次 73 张口径。
+本报告随本次本地验证刷新；总验证链包含 18 个 validators，全部要求退出码 `0`。Figma Section 1 正式截图为 73 张，其中包含产品列表/详情的访客与会员双态、R1 会员态、R3 受邀态和 R4 奖励态；历史基线截图仍保留在同一目录用于审计，不计入本次 73 张口径。
 
 | Gate | 本地覆盖与 validators | 状态 | 证据 / 口径 |
 | --- | --- | --- | --- |
-| Gate A · 发布安全与范围 | `validate-publication-safety.mjs`、`validate-outbound-scanner.mjs`、`validate-figma-source.mjs`、`validate-inventory.mjs` | LOCAL PASS | 无公开绝对路径、无外部网络资源；9 个语义资产、8 个 tokens、19 移动页、10 PC 页、351 本地引用、broken links 0、external URLs 0。 |
-| Gate B · 身份、结构与可读性 | `validate-identity-states.mjs`、`validate-mobile-contract.mjs`、`validate-me-experience.mjs` | LOCAL PASS | GUEST / MEMBER / INVITEE；首页、隐私路由和 19 页移动壳；“我的”12 个模块和 private data gate。 |
+| Gate A · 发布安全与范围 | `validate-publication-safety.mjs`、`validate-outbound-scanner.mjs`、`validate-figma-source.mjs`、`validate-inventory.mjs` | LOCAL PASS | 无公开绝对路径、无外部网络资源；9 个语义资产、8 个 tokens、19 移动页、10 PC 页、359 本地引用、broken links 0、external URLs 0。 |
+| Gate B · 身份、结构与可读性 | `validate-identity-states.mjs`、`validate-mobile-contract.mjs`、`validate-me-experience.mjs` | LOCAL PASS | GUEST / MEMBER / INVITEE；首页、隐私路由和 19 页移动壳；“我的”保持 12 个服务模块，并新增仅会员可见的“我的推荐”进度入口。 |
 | Gate C · 可操作性与点击链 | `validate-click-chains.mjs`、`validate-shell-runtime.mjs`、`validate-business-runtime.mjs` | LOCAL PASS | 19 条必需移动 click edges；PC 390 x 844 手机框、中部拖动、键盘/滚轮、400 焦点闭环；门店、听测、商城和客服 fallback 的本地运行链。 |
-| Gate D · 响应式、商城与转介绍 | `validate-responsive.mjs`、`validate-figma-responsive.mjs`、`validate-commerce-runtime.mjs`、`validate-referral-runtime.mjs` | LOCAL PASS | 375 / 390 / 430、125% 字体、1440 x 900；商城 `2,680 -> 1,480`、防重放与余额不足；四种本地分享、受邀人绑定后继续听测，以及显式会员进度/奖励链相互隔离。 |
+| Gate D · 响应式、商城与转介绍 | `validate-responsive.mjs`、`validate-figma-responsive.mjs`、`validate-commerce-runtime.mjs`、`validate-referral-runtime.mjs` | LOCAL PASS | 375 / 390 / 430、125% 字体、1440 x 900；商城 `2,680 -> 1,480`、防重放与余额不足；四种本地分享；R1 双 CTA、分享完成 CTA 和“我的推荐”均进入同一会员 R4，且即时反馈不遮挡 CTA、受邀人仍隔离。 |
 | Gate E · PC 数据范围与交付文档 | `validate-dashboard-drilldown.mjs`、`validate-delivery-docs.mjs`、`validate-final-cross-task.mjs` | LOCAL PASS | fresh public index 分别点击邀请人和受邀人路径；R2/R4 直达使用 MEMBER fixture，R4 对 GUEST/INVITEE 整页 gate；HQ 仅逐级 HQ → REGION_GROUP → REGION → CITY → STORE；canonical 徐汇 ID `STORE-XUHUI-001` 在移动、会员、推荐与 PC 一致。 |
 | Gate F · 本地可交付入口 | `python3 -m http.server 8020 --directory prototype --bind 127.0.0.1` + HTTP / click smoke | 本次验证 | 根入口、三种身份首页、HQ/门店 PC 等关键本地 URL 返回 200；使用相对路径，适用于 file、local server 和 GitHub Pages。 |
-| Gate G · 发布与真机 | GitHub Pages HTTP、线上 browser smoke、iOS 与 Android 记录 | ONLINE PAGES PASS / DEVICE PENDING | `6b3bae6` 已发布；10/10 HTTP 200 与线上 Chrome smoke 通过。iOS / Android 均待真机验收，因此 Gate G 整体仍为 `PENDING`。 |
+| Gate G · 发布与真机 | GitHub Pages HTTP、线上 browser smoke、iOS 与 Android 记录 | ONLINE PAGES PASS / DEVICE PENDING | 推荐进度入口实现提交 `de36250` 已发布；关键页面 HTTP 200，线上 390 x 844 触摸模拟点击通过。iOS / Android 均待真机验收，因此 Gate G 整体仍为 `PENDING`。 |
 
 ## Task 12 线上发布证据
 
@@ -43,6 +43,7 @@ Pages 首次轮询即出现功能发布 marker `Figma Section 1 · Phase 1 可�
 | 产品隐私 / 会员 | PASS | GUEST 直达产品页无可见私有产品节点；MEMBER 可进入 `PRODUCT-DEMO-001` 详情，未知字段保持“待 IT 接口确认”。 |
 | 积分商城 | PASS | 同一 `SKU-DRYBOX-001` / `1,200` 积分，实际点击完成 `2,680 → 1,480`，结果为本地演示订单 `ORDER-DEMO-001`。 |
 | 四种分享 | PASS | `WECHAT_FRIEND`、`MOMENTS_POSTER`、`SAVE_POSTER`、`COPY_CODE` 均只记录本地意图；弹层可关闭。 |
+| 推荐后查看进度 | PASS | R1“我的邀请进度”、R2 分享完成后“查看邀请进度”及“我的”→“我的推荐”均真实点击进入同一会员 R4；分享反馈不遮挡 CTA，GUEST 在“我的”不显示该入口。 |
 | 受邀人绑定 | PASS | 后四位 `8826` 完成本地绑定，身份保持 INVITEE，完成态可见且无 R4 入口。 |
 | R4 奖励 | PASS | `REF-DEMO-001` 从 BOUND 实际推进至 PURCHASED；仅一条记录，奖励单次 `+500` 并写入同一积分流水。 |
 | HQ / 门店权限 | PASS | HQ 严格 `HQ → REGION_GROUP → REGION → CITY → STORE` 下钻到 `STORE-XUHUI-001`；门店视角无总部入口、无组织下钻，复用同一 PURCHASED / ISSUED 记录。 |
@@ -62,7 +63,7 @@ Pages 首次轮询即出现功能发布 marker `Figma Section 1 · Phase 1 可�
 | `validate-outbound-scanner.mjs` | PASS | HTML、JS、CSS 无出站资源和网络 API。 |
 | `validate-figma-source.mjs` | PASS | 9 个本地语义资产、8 个 tokens、15 个 full-context frames、排除 stale appointment frame。 |
 | `validate-identity-states.mjs` | PASS | identity v2、local-only analytics、三个 fixture、隐私状态与旧徐汇 ID 持久化 crosswalk。 |
-| `validate-inventory.mjs` | PASS | 19 个移动页、10 个 PC 页、351 个本地引用、链接错误 0。 |
+| `validate-inventory.mjs` | PASS | 19 个移动页、10 个 PC 页、359 个本地引用、链接错误 0。 |
 | `validate-mobile-contract.mjs` | PASS | 19 页移动 shell、固定 back target、单一 runtime 引用。 |
 | `validate-me-experience.mjs` | PASS | 模块可读性、会员字段和私有入口 gate。 |
 | `validate-click-chains.mjs` | PASS | 19 条必需边、QR fallback、R1–R4 local-only 契约。 |
@@ -70,7 +71,7 @@ Pages 首次轮询即出现功能发布 marker `Figma Section 1 · Phase 1 可�
 | `validate-responsive.mjs` | PASS | 字号下限、19 个移动页面、10 个 PC 页面、默认 / 125% 16 张基线截图。 |
 | `validate-figma-responsive.mjs` | PASS | Figma 主路线、375/390/430 与正式 73 张截图；明确覆盖产品双态及 R1/R3/R4。 |
 | `validate-commerce-runtime.mjs` | PASS | 访客 gate、会员兑换幂等、低余额错误。 |
-| `validate-referral-runtime.mjs` | PASS | 四种分享；受邀人绑定/本地听测与显式会员进度/单次奖励保持身份隔离。 |
+| `validate-referral-runtime.mjs` | PASS | 四种分享；R1 双 CTA、分享后 CTA、“我的推荐”入口、无遮挡反馈；受邀人绑定/本地听测与会员进度/单次奖励保持身份隔离。 |
 | `validate-dashboard-drilldown.mjs` | PASS | HQ/门店授权、直接子级下钻和共享状态证据。 |
 | `validate-business-runtime.mjs` | PASS | 首页到“我的”、门店、听测、商城、转介绍和本地 fallback。 |
 | `validate-delivery-docs.mjs` | PASS | BRD、前后端契约、字段映射、测试用例、Figma 追溯五份 handoff 文档。 |
@@ -106,4 +107,4 @@ Gate G 当前为 `ONLINE PAGES PASS / DEVICE PENDING`：GitHub Pages HTTP 与线
 
 ## 来源与复现
 
-Figma Section 1 实现与视觉验证来源提交：`e186741`（Task 10 final visual evidence）；Task 11 本地交付来源提交：`9ac2d19`；Task 12 线上功能验收来源提交：`6b3bae6`。发布前 fresh `node prototype/tests/run-all.mjs` 为 17/17、总退出码 `0`；证据提交前还需重跑静态发布安全与 `git diff --check`。本报告不引用本机绝对路径、临时资源或凭据；生产集成仍待客户侧接口、权限、安全、SIT、UAT 与 Pilot 证据。
+Figma Section 1 实现与视觉验证来源提交：`e186741`（Task 10 final visual evidence）；Task 11 本地交付来源提交：`9ac2d19`；Task 12 线上功能验收来源提交：`6b3bae6`；推荐进度入口实现与线上点击来源提交：`de36250`。发布前 fresh `node prototype/tests/run-all.mjs` 为 18/18、总退出码 `0`；证据提交前静态发布安全与 `git diff --check` 均需保持通过。本报告不引用本机绝对路径、临时资源或凭据；生产集成仍待客户侧接口、权限、安全、SIT、UAT 与 Pilot 证据。

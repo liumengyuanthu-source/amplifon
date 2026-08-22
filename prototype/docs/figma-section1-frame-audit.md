@@ -23,10 +23,10 @@
 | 07 | 听力测试 | `2827:96` | `screens/hearing-test.html` | GREEN · 2026-08-22 | 3 题流程、结果、免责声明、门店 CTA |
 | 08 | 寻找门店 | `2827:1315` | `screens/stores.html` | GREEN · 2026-08-22 | 城市切换、排序、门店卡、电话/选择/详情 |
 | 09 | 门店详情 | `2827:2019` | `screens/store-detail.html` | GREEN · 2026-08-22 | 联系门店、地图意图、无预约入口 |
-| 10 | 积分商城 | `2829:2993` | `screens/mall.html?identity=member` | 待校准 | 余额、商品卡、会员权限、库存待确认 |
-| 11 | 商品详情 | `2829:2523` | `screens/mall-product.html?identity=member` | 待校准 | 商品信息、兑换 CTA、积分不足态 |
-| 12 | 兑换确认 | `2831:3375` | `screens/mall-confirm.html?identity=member` | 待校准 | 地址、余额前后、幂等提交、确认态 |
-| 13 | 收货地址 | `2831:3704` | `screens/mall-address.html?identity=member` | 待校准 | 脱敏地址、返回确认页、非会员保护 |
+| 10 | 积分商城 | `2829:2993` | `screens/mall.html?identity=member` | GREEN · 2026-08-22 | 余额、商品卡、会员权限、库存待确认 |
+| 11 | 商品详情 | `2829:2523` | `screens/mall-product.html?identity=member` | GREEN · 2026-08-22 | 商品信息、兑换 CTA、积分不足态 |
+| 12 | 兑换确认 | `2831:3375` | `screens/mall-confirm.html?identity=member` | GREEN · 2026-08-22 | 地址、余额前后、幂等提交、确认态 |
+| 13 | 收货地址 | `2831:3704` | `screens/mall-address.html?identity=member` | GREEN · 2026-08-22 | 脱敏地址、返回确认页、非会员保护 |
 | 14 | 我的产品 | `2835:4070` | `screens/products.html?identity=member` | 待校准 | 产品卡、会员权限、详情入口 |
 | 15 | 产品详情 | `2835:4633` | `screens/product-detail.html?identity=member` | 待校准 | 产品字段、服务 CTA、IT 待提供字段 |
 | 16 | R1 推荐首页 | `2835:4904` | `screens/r1.html?identity=member` | 待校准 | 邀请人身份、规则说明、海报/进度分叉 |

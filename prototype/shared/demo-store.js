@@ -12,7 +12,7 @@
   var LEGACY_STORE_IDS = { 'STORE-XH-001': CANONICAL_XUHUI_STORE_ID };
   var CATALOG = {
     'SKU-DRYBOX-001': {
-      name: '助听器电子干燥盒', price: 1200, image: 'mall-drybox.png', stockStatus: 'DEMO_AVAILABLE'
+      name: '祖玛珑英国梨与小苍兰香水室内藤条香薰扩香', price: 1200, image: 'mall-diffuser-hero.png', stockStatus: 'DEMO_AVAILABLE'
     }
   };
   var ADDRESSES = {

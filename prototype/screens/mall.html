@@ -1,3 +1,44 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>积分商城</title><link rel="stylesheet" href="../shared/delivery.css"><link rel="stylesheet" href="../shared/mobile-fix.css"><link rel="stylesheet" href="../shared/figma-section1.css"><link rel="stylesheet" href="../shared/prototype-shell.css"><style>
-*{box-sizing:border-box}body{margin:0;background:#f7f4f2;color:var(--figma-text);font-family:"PingFang SC","Microsoft YaHei",sans-serif}.commerce{padding:8px var(--figma-page-pad) 28px}.commerce h1{margin:8px 0 16px;font-size:26px}.balance{padding:20px;border-radius:var(--figma-card-radius);background:linear-gradient(135deg,#881126,#d32f2f);color:#fff}.balance small{display:block;opacity:.82;font-size:13px}.balance b{display:block;margin:5px 0;font-size:34px;line-height:1.05}.boundary{margin:12px 0 16px;color:#766e6e;font-size:13px;line-height:1.55}.filters{display:flex;gap:8px;margin:12px 0 16px;overflow:auto}.filters span{display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:#fff;color:#746b6d;font-size:13px;white-space:nowrap}.filters .on{background:var(--figma-brand);color:#fff}.item{display:block;padding:14px;text-decoration:none;color:inherit}.product-grid{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center}.product-grid img{display:block;width:104px;height:104px;object-fit:contain;border-radius:14px;background:#fff6f6}.item h2{margin:0 0 7px;font-size:17px}.item p{margin:0;color:var(--figma-brand);font-size:20px;font-weight:800}.item small{display:block;margin-top:7px;color:#746b6d;font-size:13px}.mall-gate{margin-top:16px;padding:14px;border-radius:14px;background:#fff1f2;color:#7a2734;font-size:13px;line-height:1.55}
-</style></head><body data-screen-id="MP-MALL-01" data-page-title="商城首页" data-back-target="me.html"><div class="app-shell" data-app-shell><div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"></button></div><main class="app-scroll"><section class="commerce"><h1>积分商城</h1><section class="balance"><small>可用积分 · 本地演示</small><b data-demo-balance>2,680</b><small>兑换结果仅写入本地演示状态</small></section><p class="boundary">商品、库存、订单与积分余额为本地演示；真实服务待 IT 接口对接。</p><div class="filters" aria-label="商品分类"><span class="on">实物商品</span><span>积分兑换</span><span>本地演示可兑</span></div><a class="item f-card" data-sku="SKU-DRYBOX-001" href="mall-product.html"><div class="product-grid"><img src="../assets/figma-section1/mall-drybox.png" alt="助听器电子干燥盒"><div><h2 data-product-name>助听器电子干燥盒</h2><p><b data-price>1,200</b> 积分</p><small>演示库存可兑 · SKU-DRYBOX-001</small></div></div></a><div class="mall-gate">仅已验证会员可使用会员积分兑换；访客和受邀新客可浏览商品，但不能消费积分。</div></section></main><div class="app-footer"></div></div><script src="../shared/demo-store.js"></script><script src="../shared/figma-state.js"></script><script src="../shared/contracts.js"></script><script src="../shared/mock-api.js"></script><script src="../shared/prototype-runtime.js"></script><script src="../shared/page-manifest.js"></script><script src="../shared/prototype-shell.js"></script><script>window.AmplifonFigmaState.initializeCommerce();document.querySelector('[data-sku]')?.addEventListener('click',function(){window.AmplifonDemoStore.selectSku(this.dataset.sku);});</script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>积分商城</title>
+  <link rel="stylesheet" href="../shared/delivery.css">
+  <link rel="stylesheet" href="../shared/mobile-fix.css">
+  <link rel="stylesheet" href="../shared/figma-section1.css">
+  <link rel="stylesheet" href="../shared/prototype-shell.css">
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#fff;color:var(--figma-text);font-family:"PingFang SC","Microsoft YaHei",sans-serif}.mall{padding:8px var(--figma-page-pad) 28px}.balance{position:relative;overflow:hidden;min-height:112px;padding:20px;border-radius:18px;background:linear-gradient(135deg,#d82849,#bd173a);color:#fff}.balance:after{content:"";position:absolute;right:-34px;top:-36px;width:130px;height:130px;border:1px solid rgba(255,255,255,.18);border-radius:50%}.balance small{display:block;font-size:13px}.balance strong{display:block;margin-top:7px;font-size:34px;line-height:1}.balance a{position:absolute;right:17px;bottom:16px;color:#fff;font-size:13px;font-weight:700;text-decoration:none}.public-gate{padding:18px;border-radius:16px;background:#fff2f4;color:#8c2638}.public-gate a{display:grid;place-items:center;min-height:48px;margin-top:12px;border-radius:999px;background:var(--figma-brand);color:#fff;text-decoration:none;font-weight:800}.search{display:flex;align-items:center;gap:9px;min-height:46px;margin-top:16px;padding:0 15px;border-radius:23px;background:#f5f3f3;color:#9a9294;font-size:14px}.search svg{width:18px;height:18px}.filters{display:flex;gap:10px;margin:15px 0 13px;overflow:auto}.filter{display:grid;place-items:center;min-width:84px;min-height:40px;padding:0 16px;border:1px solid #eee5e6;border-radius:22px;background:#fff;color:#6c6567;font-weight:700}.filter.is-active{border-color:#efb7c1;background:#fff0f3;color:var(--figma-brand)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.product-card{min-width:0;overflow:hidden;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(82,25,36,.09);color:inherit;text-decoration:none}.product-card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#f8f4f4}.product-copy{padding:12px}.product-copy h2{min-height:44px;margin:0 0 9px;font-size:15px;line-height:1.45}.product-copy b{color:var(--figma-brand);font-size:17px}.product-copy small{margin-left:3px;color:#8e8587;font-size:12px}.boundary{margin:18px 2px 0;color:#857b7d;font-size:12px;line-height:1.6}
+  </style>
+</head>
+<body data-screen-id="MP-MALL-01" data-page-title="积分商城" data-back-target="benefits.html">
+  <div class="app-shell" data-app-shell>
+    <div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"></button></div>
+    <main class="app-scroll">
+      <section class="mall">
+        <section class="balance" data-commerce-balance data-member-private="mall-balance">
+          <small>可用积分</small><strong data-demo-balance>2,680</strong><a href="points.html">积分明细 ›</a>
+        </section>
+        <section class="public-gate" data-nonmember-only hidden><b>验证会员身份后查看积分商城</b><a data-verify-member href="code.html">去验证会员身份</a></section>
+        <div class="search" data-commerce-search role="search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>搜索商品</span></div>
+        <div class="filters" aria-label="商品分类"><button class="filter is-active" type="button">实物商品</button><button class="filter" type="button">虚拟权益</button><button class="filter" type="button">积分券券</button></div>
+        <section class="grid" data-commerce-grid>
+          <a class="product-card item" data-sku="SKU-DRYBOX-001" href="mall-product.html">
+            <img src="../assets/figma-section1/mall-drybox.png" alt="祖玛珑英国梨与小苍兰香氛">
+            <div class="product-copy"><h2>演示：干燥盒</h2><b><span data-price>1,200</span> 积分</b></div>
+          </a>
+          <article class="product-card" data-sku-preview="SKU-CLEANING-002">
+            <img src="../assets/figma-section1/mall-cleaning-kit.png" alt="粉色便携收纳盒">
+            <div class="product-copy"><h2>演示：清洁套装</h2><b>2,600 积分</b><small>示意</small></div>
+          </article>
+        </section>
+        <p class="boundary">商品库存、正式名称、图片版权与兑换规则待商城接口确认；当前仅演示页面与本地积分链路。</p>
+      </section>
+    </main>
+    <div class="app-footer"></div>
+  </div>
+  <script src="../shared/demo-store.js"></script><script src="../shared/figma-state.js"></script><script src="../shared/contracts.js"></script><script src="../shared/mock-api.js"></script><script src="../shared/prototype-runtime.js"></script><script src="../shared/page-manifest.js"></script><script src="../shared/prototype-shell.js"></script>
+  <script>window.AmplifonFigmaState.initializeCommerce();document.querySelector('[data-sku="SKU-DRYBOX-001"]')?.addEventListener('click',function(){window.AmplifonDemoStore.selectSku('SKU-DRYBOX-001');});</script>
+</body>
+</html>

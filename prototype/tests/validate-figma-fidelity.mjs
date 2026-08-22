@@ -226,6 +226,32 @@ try {
       await cdp.screenshot(path.join(root, 'artifacts', 'screenshots', `figma-${contract.file.replace('.html', '')}-${contract.identity}-375x812.png`));
     }
   }
+
+  const commercePages = [
+    { file: 'mall.html', title: '积分商城', required: ['可用积分', '2,680', '搜索商品', '实物商品', '虚拟权益', '积分券券', '演示：干燥盒', '1,200 积分', '演示：清洁套装', '2,600 积分'], selectors: ['[data-commerce-balance]', '[data-commerce-search]', '[data-commerce-grid]', '[data-sku="SKU-DRYBOX-001"]'] },
+    { file: 'mall-product.html', title: '商品详情', required: ['祖玛珑英国梨与小苍兰', '已兑换数量', '库存与最终价格待接口确认', '分享商品', '确认兑换'], selectors: ['[data-commerce-hero]', '[data-product-name]', '[data-redeem-entry]'], footerSelectors: ['[data-share-product]', '[data-redeem-entry]', '.tabbar'] },
+    { file: 'mall-confirm.html', title: '确认兑换', required: ['兑换前余额', '本次扣减', '兑换后余额', '取消兑换', '确认兑换'], selectors: ['[data-before]', '[data-after]', '[data-confirm]'], footerSelectors: ['[data-cancel]', '[data-confirm]', '.tabbar'] },
+    { file: 'mall-address.html', title: '收货地址', required: ['省/市/区', '上海市 徐汇区', '详细地址', '收货人', '手机号', '保存并返回'], selectors: ['[data-address-region]', '[data-address-detail]', '[data-address-recipient]', '[data-address-phone]', '[data-save-address]'] },
+  ];
+  for (const contract of commercePages) {
+    await navigatePage(cdp, contract.file, 'member', true);
+    const result = await cdp.evaluate(`(() => {
+      const visible = (node) => { if (!node) return false; const rect=node.getBoundingClientRect(); const style=getComputedStyle(node); return !node.hidden && style.display!=='none' && style.visibility!=='hidden' && rect.width>0 && rect.height>0; };
+      return { text:document.body.innerText.replace(/\\s+/g,' ').trim(), title:document.querySelector('.app-header :is(h1,.ft,.ptitle,[data-shell-title])')?.innerText?.trim()||'', back:visible(document.querySelector('[data-back-control]')), selectors:${JSON.stringify(contract.selectors)}.map((selector)=>visible(document.querySelector(selector))), footerBounds:${JSON.stringify(contract.footerSelectors || [])}.map((selector)=>{const node=document.querySelector(selector),rect=node?.getBoundingClientRect();return {selector,visible:visible(node),bottom:rect?.bottom||0,viewport:innerHeight};}), scrollWidth:document.scrollingElement.scrollWidth };
+    })()`);
+    if (result.title !== contract.title) fail(`${contract.file} 顶部标题应为“${contract.title}”，实际为“${result.title}”`);
+    if (!result.back) fail(`${contract.file} 必须显示返回按钮`);
+    for (const copy of contract.required) if (!result.text.includes(copy)) fail(`${contract.file} 缺少 Figma 文案：${copy}`);
+    contract.selectors.forEach((selector,index)=>{ if(!result.selectors[index]) fail(`${contract.file} 缺少可见结构：${selector}`); });
+    result.footerBounds.forEach((item)=>{ if(!item.visible || item.bottom>item.viewport+1) fail(`${contract.file} 固定底部控件超出视口：${item.selector} bottom=${item.bottom}/${item.viewport}`); });
+    if (result.scrollWidth !== MOBILE_375.width) fail(`${contract.file} 375px 横向溢出：${result.scrollWidth}`);
+  }
+  if (!failures.length) {
+    for (const contract of commercePages) {
+      await navigatePage(cdp, contract.file, 'member', true);
+      await cdp.screenshot(path.join(root, 'artifacts', 'screenshots', `figma-${contract.file.replace('.html','')}-member-375x812.png`));
+    }
+  }
 } finally {
   await cdp.close();
 }

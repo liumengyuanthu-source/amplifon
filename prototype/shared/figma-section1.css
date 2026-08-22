@@ -26,5 +26,13 @@ body:is([data-screen-id="MP-SERVICE-01"],[data-screen-id="MP-MEMBER-CODE-01"],[d
 body:is([data-screen-id="MP-SERVICE-01"],[data-screen-id="MP-MEMBER-CODE-01"],[data-screen-id="MP-BENEFITS-01"],[data-screen-id="MP-MY-01"]) :is(.app-shell,.app-scroll){background:#fff}
 body:is([data-screen-id="MP-POINTS-01"],[data-screen-id="MP-STORES-01"],[data-screen-id="MP-STORE-DETAIL-01"]),
 body:is([data-screen-id="MP-POINTS-01"],[data-screen-id="MP-STORES-01"],[data-screen-id="MP-STORE-DETAIL-01"]) :is(.app-shell,.app-scroll){background:#fff}
+body:is([data-screen-id="MP-MALL-01"],[data-screen-id="MP-MALL-PRODUCT-01"],[data-screen-id="MP-MALL-CONFIRM-01"],[data-screen-id="MP-MALL-ADDRESS-01"]),
+body:is([data-screen-id="MP-MALL-01"],[data-screen-id="MP-MALL-PRODUCT-01"],[data-screen-id="MP-MALL-CONFIRM-01"],[data-screen-id="MP-MALL-ADDRESS-01"]) :is(.app-shell,.app-scroll){background:#fff}
+body[data-screen-id="MP-MALL-PRODUCT-01"] .app-header{position:absolute;inset:0 0 auto;background:transparent}
+body[data-screen-id="MP-MALL-PRODUCT-01"] .app-header__title{color:transparent}
+body[data-screen-id="MP-MALL-PRODUCT-01"] .app-shell{grid-template-rows:0 minmax(0,1fr) 142px}
+body[data-screen-id="MP-MALL-PRODUCT-01"] .app-scroll{grid-row:1/3}
+body[data-screen-id="MP-MALL-PRODUCT-01"] .app-footer{grid-row:3}
+body[data-screen-id="MP-MALL-PRODUCT-01"] .app-footer{min-height:142px;grid-template-rows:72px 70px}
 body:is([data-screen-id="MP-SERVICE-01"],[data-screen-id="MP-MEMBER-CODE-01"],[data-screen-id="MP-BENEFITS-01"],[data-screen-id="MP-MY-01"]) .app-header .app-back{display:none!important}
 body:is([data-screen-id="MP-SERVICE-01"],[data-screen-id="MP-MEMBER-CODE-01"],[data-screen-id="MP-BENEFITS-01"],[data-screen-id="MP-MY-01"]) .app-header .topbar{padding-left:0}

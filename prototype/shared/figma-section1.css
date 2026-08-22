@@ -28,6 +28,7 @@ body:is([data-screen-id="MP-POINTS-01"],[data-screen-id="MP-STORES-01"],[data-sc
 body:is([data-screen-id="MP-POINTS-01"],[data-screen-id="MP-STORES-01"],[data-screen-id="MP-STORE-DETAIL-01"]) :is(.app-shell,.app-scroll){background:#fff}
 body:is([data-screen-id="MP-MALL-01"],[data-screen-id="MP-MALL-PRODUCT-01"],[data-screen-id="MP-MALL-CONFIRM-01"],[data-screen-id="MP-MALL-ADDRESS-01"]),
 body:is([data-screen-id="MP-MALL-01"],[data-screen-id="MP-MALL-PRODUCT-01"],[data-screen-id="MP-MALL-CONFIRM-01"],[data-screen-id="MP-MALL-ADDRESS-01"]) :is(.app-shell,.app-scroll){background:#fff}
+body[data-screen-id="MP-MALL-01"]{--page-scroll-tail:88px}
 body:is([data-screen-id="MP-PRODUCTS-01"],[data-screen-id="MP-PRODUCT-DETAIL-01"]),
 body:is([data-screen-id="MP-PRODUCTS-01"],[data-screen-id="MP-PRODUCT-DETAIL-01"]) :is(.app-shell,.app-scroll){background:#fff}
 body[data-screen-id="MP-MALL-PRODUCT-01"] .app-header{position:absolute;inset:0 0 auto;background:transparent}
@@ -41,8 +42,10 @@ body[data-screen-id="MP-PRODUCT-DETAIL-01"] .app-footer{min-height:164px;grid-te
 
 /* Section 1 referral frames: preserve runtime selectors while matching the approved visual hierarchy. */
 body:is([data-screen-id="MP-REFERRAL-01"],[data-screen-id="MP-REFERRAL-02"],[data-screen-id="MP-REFERRAL-03"],[data-screen-id="MP-REFERRAL-04"]) :is(.app-shell,.app-scroll){background:#fff}
+body[data-screen-id="MP-MY-01"]{--page-scroll-tail:176px}
 body:is([data-screen-id="MP-REFERRAL-01"],[data-screen-id="MP-REFERRAL-02"],[data-screen-id="MP-REFERRAL-03"],[data-screen-id="MP-REFERRAL-04"]) .topbar{display:none!important}
 body:is([data-screen-id="MP-REFERRAL-01"],[data-screen-id="MP-REFERRAL-02"],[data-screen-id="MP-REFERRAL-03"],[data-screen-id="MP-REFERRAL-04"]) .app-header{background:#fff}
+body[data-screen-id="MP-REFERRAL-03"] .app-header__title{display:none!important}
 body:is([data-screen-id="MP-REFERRAL-01"],[data-screen-id="MP-REFERRAL-02"],[data-screen-id="MP-REFERRAL-04"]) .app-header :is(.ptitle,.app-header__title){display:grid;min-height:56px;place-items:center;padding:0 56px;color:#171719;font-size:17px;font-weight:700}
 body:is([data-screen-id="MP-REFERRAL-02"],[data-screen-id="MP-REFERRAL-04"]) .back2{display:none!important}
 body[data-screen-id="MP-REFERRAL-03"] .app-header{min-height:54px}

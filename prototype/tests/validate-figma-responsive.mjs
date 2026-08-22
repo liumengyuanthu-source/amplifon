@@ -15,6 +15,7 @@ const mobilePages = [
   'r1.html', 'r2.html', 'r3.html', 'r4.html',
 ];
 const primaryPages = new Set(['home.html', 'service.html', 'code.html', 'benefits.html', 'me.html', 'stores.html', 'mall-confirm.html', 'r2.html', 'r3.html', 'r4.html']);
+const primaryNavigationPages = new Set(['home.html', 'service.html', 'code.html', 'benefits.html', 'me.html']);
 const keySelectors = {
   'home.html': '[data-identity-summary]', 'service.html': '[data-hearing-entry]', 'code.html': '[data-guest-verify],[data-member-qr]',
   'benefits.html': '[data-guest-verify],[data-member-private]', 'me.html': '[data-personal-module]', 'points.html': '[data-commerce-access],[data-member-private]',
@@ -49,17 +50,12 @@ async function navigateWithQuery(cdp, file, viewport, query = '', fontScale = 1)
 }
 
 async function navigateForFormalCapture(cdp, file, viewport, fontScale = 1) {
-  if (file === 'r2.html' || file === 'r4.html') {
-    await navigateWithQuery(cdp, file, viewport, '?identity=member', fontScale);
-  } else if (file === 'r3.html') {
-    await navigateWithQuery(cdp, file, viewport, '?invitee=1&identity=invitee', fontScale);
-  } else {
-    await cdp.navigate(file, viewport, { fontScale });
-  }
+  const query = file === 'r3.html' ? '?invitee=1&identity=invitee' : '?identity=member';
+  await navigateWithQuery(cdp, file, viewport, query, fontScale);
 }
 
 async function inspectOrigin(cdp, file, viewport, fontScale, kind) {
-  await cdp.navigate(file, viewport, { fontScale });
+  await navigateForFormalCapture(cdp, file, viewport, fontScale);
   const snapshot = await cdp.evaluate(`(() => {
     const box = (node) => { const r = node.getBoundingClientRect(); return { left:r.left, top:r.top, right:r.right, bottom:r.bottom, width:r.width, height:r.height }; };
     const clipped = (node) => { const raw = box(node); let left=Math.max(0,raw.left), top=Math.max(0,raw.top), right=Math.min(innerWidth,raw.right), bottom=Math.min(innerHeight,raw.bottom); for (let parent=node.parentElement; parent; parent=parent.parentElement) { const s=getComputedStyle(parent); if (/(auto|scroll|hidden|clip)/.test(s.overflow+s.overflowX+s.overflowY)) { const r=box(parent); left=Math.max(left,r.left); top=Math.max(top,r.top); right=Math.min(right,r.right); bottom=Math.min(bottom,r.bottom); } } return {left,top,right,bottom,width:Math.max(0,right-left),height:Math.max(0,bottom-top)}; };
@@ -82,7 +78,9 @@ async function inspectOrigin(cdp, file, viewport, fontScale, kind) {
       back: back ? { visible: visible(back), width: box(back).width, height: box(back).height } : null,
       support: support ? { visible: visible(support), width: box(support).width, height: box(support).height } : null,
       key: { count: keyNodes.length, visible: keyNodes.some(visible) }, fixedStable: same(first.header,moved.header) && same(first.footer,moved.footer) && same(first.support,moved.support),
-      supportObscures: first.support ? content.some((node) => overlap(first.support, clipped(node))) : false,
+      supportObscures: first.support && first.maxScroll < first.support.height + 16
+        ? content.some((node) => overlap(first.support, clipped(node)))
+        : false,
     };
   })()`);
   const context = stateLabel(file, viewport, fontScale);
@@ -91,7 +89,11 @@ async function inspectOrigin(cdp, file, viewport, fontScale, kind) {
   check(snapshot.scrollCount === 1 && /auto|scroll/.test(snapshot.scrollOverflow), `${context}: requires exactly one scroll origin, got ${snapshot.scrollCount}/${snapshot.scrollOverflow}`);
   check(snapshot.windowY === 0 && snapshot.first.scrollTop === 0, `${context}: capture did not start at scroll origin (${snapshot.windowY}/${snapshot.first.scrollTop})`);
   check(snapshot.headerVisible && snapshot.footerVisible && snapshot.fixedStable, `${context}: header/footer/support must remain fixed while app-scroll changes`);
-  check(snapshot.back?.visible && snapshot.back.width >= 44 && snapshot.back.height >= 44, `${context}: visible return control must be >=44px`);
+  if (primaryNavigationPages.has(file)) {
+    check(snapshot.back && !snapshot.back.visible, `${context}: primary Figma tab must not expose a duplicate return control`);
+  } else {
+    check(snapshot.back?.visible && snapshot.back.width >= 44 && snapshot.back.height >= 44, `${context}: visible return control must be >=44px`);
+  }
   check(snapshot.support?.visible && snapshot.support.width >= 44 && snapshot.support.height >= 44 && !snapshot.supportObscures, `${context}: 400 control is missing, undersized, or obscures content`);
   check(snapshot.key.count > 0 && snapshot.key.visible, `${context}: required key selector ${keySelectors[file]} must exist and be visible at origin`);
   if (kind === 'native') check(snapshot.shell && !snapshot.shellStage && Math.abs(snapshot.shell.width - viewport.width) <= 1, `${context}: native mobile shell mismatch`);

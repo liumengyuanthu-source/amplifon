@@ -297,4 +297,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log('PASS Figma Section 1 homepage and primary-tab fidelity at 375×812');
+console.log('PASS Figma Section 1 fidelity across 19 mobile frames at 375×812/390×844');

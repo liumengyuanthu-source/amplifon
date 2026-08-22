@@ -317,6 +317,7 @@
   }
 
   function ensureHeaderTitle(header) {
+    if (document.body?.dataset?.suppressShellTitle === 'true') return;
     if (header.querySelector('h1,.ptitle,.ft,[data-shell-title]')) return;
     const entry = currentManifestEntry();
     if (!entry?.title) return;

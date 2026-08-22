@@ -26,7 +26,7 @@ PASS 19 mobile pages
 PASS 10 PC pages
 PASS index mobile/pc grouping
 PASS local QR
-PASS no missing local href/src (351 refs checked)
+PASS no missing local href/src (357 refs checked)
 PASS broken local links 0
 PASS external URLs 0
 [exit 0] validate-inventory.mjs
@@ -76,6 +76,10 @@ PASS 19 mobile pages at 390x844, 430x932, desktop 390x844 stage, and 125% font s
 PASS 375x812 primary-route acceptance, origin-only one-scroll validation, fixed shell, visible return, and non-obscuring 400 control
 PASS formal screenshots: mobile baseline/font125 plus explicit product identity, referral, commerce, store-action, HQ, and store-dashboard states
 [exit 0] validate-figma-responsive.mjs
+
+$ node prototype/tests/validate-figma-fidelity.mjs
+PASS Figma Section 1 fidelity across 19 mobile frames at 375×812/390×844
+[exit 0] validate-figma-fidelity.mjs
 
 $ node prototype/tests/validate-commerce-runtime.mjs
 INFO Chrome system Chrome

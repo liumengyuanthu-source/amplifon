@@ -16,7 +16,7 @@ const BACK_TARGETS = {
   'hearing-test.html': 'service.html',
   'stores.html': 'service.html',
   'store-detail.html': 'stores.html',
-  'mall.html': 'me.html',
+  'mall.html': 'benefits.html',
   'mall-product.html': 'mall.html',
   'mall-confirm.html': 'mall-product.html',
   'mall-address.html': 'mall-confirm.html',

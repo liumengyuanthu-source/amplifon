@@ -1,0 +1,51 @@
+# Figma Section 1 逐图校准台账
+
+本台账以 Figma `2026打标合集 / Section 1`（节点 `2813:4527`）和本地留存的 `outputs/figma-section1-20260821/section1-overview.png` 为唯一视觉基线。交互原型可以用本地 DemoStore 补足状态，但不得自行改变页面层级、文案、图标语义和信息密度。
+
+## 校准规则
+
+- 先逐图还原默认态，再验证身份态、弹层态和业务完成态。
+- 移动端以 375px 为主基线，同时验收 390px、430px；关键页面补 125% 字体。
+- 固定头部、底部五 Tab、400 悬浮按钮和单一滚动区必须按真机行为校验。
+- Phase 1 没有门店预约同步；任何无接口能力均引导联系门店或拨打 400。
+- 页面显示值必须来自 DemoStore 或明确的展示规则，不得在同一场景维护第二套事实。
+
+## 21 张图逐图状态
+
+| 顺序 | 页面 / 状态 | Figma 节点 | HTML | 当前结论 | 下一步验收重点 |
+|---:|---|---|---|---|---|
+| 01 | 会员首页 | `2801:24` | `screens/home.html?identity=member` | RED | 状态栏、Logo、问候、门店卡、推荐三指标、积分、400、五 Tab |
+| 02 | 服务与听力 | `2807:2374` | `screens/service.html?identity=member` | 待校准 | 模块顺序、卡片高度、二级文案、门店引导 |
+| 03 | 会员码 | `2807:2957` | `screens/code.html?identity=member` | 待校准 | 会员信息、二维码、返回路径、底部 Tab |
+| 04 | 权益 | `2813:3301` | `screens/benefits.html?identity=member` | 待校准 | 权益卡层级、积分信息、可用/不可用状态 |
+| 05 | 我的 | `2815:4562` | `screens/me.html?identity=member` | 待校准 | 订单区、12 个模块、图标、公共/会员权限 |
+| 06 | 积分明细 | `2827:762` | `screens/points.html?identity=member` | 待校准 | 余额、到期提醒、流水语义、推荐奖励 |
+| 07 | 听力测试 | `2827:96` | `screens/hearing-test.html` | 待校准 | 3 题流程、结果、免责声明、门店 CTA |
+| 08 | 寻找门店 | `2827:1315` | `screens/stores.html` | 待校准 | 城市切换、排序、门店卡、电话/选择/详情 |
+| 09 | 门店详情 | `2827:2019` | `screens/store-detail.html` | 待校准 | 联系门店、地图意图、无预约入口 |
+| 10 | 积分商城 | `2829:2993` | `screens/mall.html?identity=member` | 待校准 | 余额、商品卡、会员权限、库存待确认 |
+| 11 | 商品详情 | `2829:2523` | `screens/mall-product.html?identity=member` | 待校准 | 商品信息、兑换 CTA、积分不足态 |
+| 12 | 兑换确认 | `2831:3375` | `screens/mall-confirm.html?identity=member` | 待校准 | 地址、余额前后、幂等提交、确认态 |
+| 13 | 收货地址 | `2831:3704` | `screens/mall-address.html?identity=member` | 待校准 | 脱敏地址、返回确认页、非会员保护 |
+| 14 | 我的产品 | `2835:4070` | `screens/products.html?identity=member` | 待校准 | 产品卡、会员权限、详情入口 |
+| 15 | 产品详情 | `2835:4633` | `screens/product-detail.html?identity=member` | 待校准 | 产品字段、服务 CTA、IT 待提供字段 |
+| 16 | R1 推荐首页 | `2835:4904` | `screens/r1.html?identity=member` | 待校准 | 邀请人身份、规则说明、海报/进度分叉 |
+| 17 | R2 邀请海报 | `2838:5624` | `screens/r2.html?identity=member` | 待校准 | 海报比例、三利益点、四种分享方式、关闭返回 |
+| 18 | R3 受邀落地 | `2844:86` | `screens/r3.html?identity=invitee` | 待校准 | 上善若水/李伯伯、验证码、绑定、完成后去听力测试 |
+| 19 | R4 推荐进度 | `2844:711` | `screens/r4.html?identity=member` | 待校准 | 单一记录、阶段推进、+500 奖励、前后台一致 |
+| 20 | 总部 PC 看板 | `2851:1961` | `screens/dashboard.html` | 待校准 | 5 级下钻、KPI/漏斗/证据同范围、无跳级 |
+| 21 | 门店 PC 看板 | `2851:2695` | `screens/dashboard_store.html` | 待校准 | 单门店权限、无总部入口、推荐/奖励证据同步 |
+
+## 首页首轮差异（Figma 对照当前 HTML）
+
+| 区域 | Figma Section 1 | 当前偏差 | 验收结论 |
+|---|---|---|---|
+| 顶部 | iOS 状态栏 + 大留白 Logo | 出现返回按钮、问号按钮，Logo 区过矮 | 必须重构 |
+| 问候 | `上午好，王阿姨` | `您好，王阿姨`，且带会员等级 | 必须重构 |
+| 服务卡 | 两行标题 + `查看门店` | 多出解释段落、比例和高度错误 | 必须重构 |
+| 推荐卡 | 标题、礼物图形、三档指标、海报 CTA | 只有一段说明和单一 CTA | 必须重构 |
+| 积分卡 | `2,680` + `500分 · 30天后到期` | `1,260` + `查看明细` | 必须重构 |
+| 400 | 右下黑色电话图标按钮 | 共享控件曾显示文本 `400` | 必须保证图标态 |
+| 底栏 | 5 个 SVG Tab，中间会员码凸起 | 结构已有，但需按 Figma 比例、颜色、间距重校 | 必须校准 |
+
+`首页-2 / 2807:1892` 含预约信息，不进入 Phase 1 主链，因为本期门店预约无法同步到小程序。

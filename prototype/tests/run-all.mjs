@@ -19,6 +19,7 @@ const validators = [
   'validate-shell-runtime.mjs',
   'validate-responsive.mjs',
   'validate-figma-responsive.mjs',
+  'validate-figma-fidelity.mjs',
   'validate-commerce-runtime.mjs',
   'validate-referral-runtime.mjs',
   'validate-dashboard-drilldown.mjs',

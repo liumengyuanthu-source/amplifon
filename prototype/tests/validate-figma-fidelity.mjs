@@ -252,6 +252,41 @@ try {
       await cdp.screenshot(path.join(root, 'artifacts', 'screenshots', `figma-${contract.file.replace('.html','')}-member-375x812.png`));
     }
   }
+
+  const productPages = [
+    { file:'products.html', title:'我的产品', required:['在保产品 1','已过保 0','在保','演示：助听设备','保修至','待 IT 接口确认'], forbidden:['型号、序列号、保修和验配门店等未知字段'], selectors:['[data-product-tab="current"]','[data-product-card]','[data-product-field="warranty"]'] },
+    { file:'product-detail.html', title:'产品详情', required:['演示：耳背式助听设备','设备绑定时间：2023-11-24','产品型号','序列号','保修截止','验配门店','服务状态','建议本月做一次清洁保养','联系验配门店'], forbidden:[], selectors:['[data-product-id="PRODUCT-DEMO-001"]','[data-product-field="model"]','[data-product-service-state]','a.cta[href="store-detail.html"]'], footerSelectors:['a.cta[href="store-detail.html"]','.tabbar'] },
+  ];
+  for (const contract of productPages) {
+    await navigatePage(cdp, contract.file, 'member', true);
+    const result=await cdp.evaluate(`(()=>{const visible=(node)=>{if(!node)return false;const r=node.getBoundingClientRect(),s=getComputedStyle(node);return !node.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return{text:document.body.innerText.replace(/\\s+/g,' ').trim(),title:document.querySelector('.app-header :is(h1,.ft,.ptitle,[data-shell-title])')?.innerText?.trim()||'',back:visible(document.querySelector('[data-back-control]')),selectors:${JSON.stringify(contract.selectors)}.map(s=>visible(document.querySelector(s))),footerBounds:${JSON.stringify(contract.footerSelectors||[])}.map(s=>{const n=document.querySelector(s),r=n?.getBoundingClientRect();return{s,visible:visible(n),bottom:r?.bottom||0,viewport:innerHeight}}),scrollWidth:document.scrollingElement.scrollWidth}})()`);
+    if(result.title!==contract.title)fail(`${contract.file} 顶部标题应为“${contract.title}”，实际为“${result.title}”`);
+    if(!result.back)fail(`${contract.file} 必须显示返回按钮`);
+    for(const copy of contract.required)if(!result.text.includes(copy))fail(`${contract.file} 缺少 Figma 文案：${copy}`);
+    for(const copy of contract.forbidden)if(result.text.includes(copy))fail(`${contract.file} 仍显示非 Figma 文案：${copy}`);
+    contract.selectors.forEach((selector,index)=>{if(!result.selectors[index])fail(`${contract.file} 缺少可见结构：${selector}`)});
+    result.footerBounds.forEach((item)=>{if(!item.visible||item.bottom>item.viewport+1)fail(`${contract.file} 固定底部控件超出视口：${item.s} bottom=${item.bottom}/${item.viewport}`)});
+    if(result.scrollWidth!==MOBILE_375.width)fail(`${contract.file} 375px 横向溢出：${result.scrollWidth}`);
+  }
+  if(!failures.length){for(const contract of productPages){await navigatePage(cdp,contract.file,'member',true);await cdp.screenshot(path.join(root,'artifacts','screenshots',`figma-${contract.file.replace('.html','')}-member-375x812.png`));}}
+
+  const referralPages=[
+    {file:'r1.html',identity:'member',title:'推荐有礼',required:['邀亲友免费检查听力','金卡会员 · 奖励 ×1.5 倍','好友完成测听','+7,500','好友购机','最高+45,000','生成我的邀请海报','复制邀请码','活动规则'],selectors:['.hero','.give','[data-nav="r2.html"]','[data-nav="r4.html"]']},
+    {file:'r2.html',identity:'member',title:'推荐有礼',required:['王阿姨 邀请您','免费做一次','专业听力检查','约 30 分钟','无需设备','专属邀请','AMP 8826','发送演示海报'],selectors:['[data-referral-poster]','[data-action="share"]','[data-invitee-demo-link]']},
+    {file:'r3.html',identity:'invitee',title:'',required:['王阿姨 邀请您','免费做一次','专业听力检查','免费听力检查','购机享 10,000 积分','手机号一键授权 · 接受邀请','李伯伯','上善若水'],selectors:['[data-invitee-landing]','[data-referral-verify]']},
+    {file:'r4.html',identity:'member',title:'我的邀请进度',required:['已邀请','已绑定','已到店','已测听','已购机','REF-DEMO-001','李伯伯','等待受邀人完成验证'],selectors:['[data-referral-progress]','[data-referral-record]','[data-referral-advance]']},
+  ];
+  for(const contract of referralPages){
+    await cdp.evaluate(`window.AmplifonDemoStore.reset()`);
+    await navigatePage(cdp,contract.file,contract.identity,true);
+    const result=await cdp.evaluate(`(()=>{const visible=(n)=>{if(!n)return false;const r=n.getBoundingClientRect(),s=getComputedStyle(n);return !n.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return{text:document.body.innerText.replace(/\\s+/g,' ').trim(),title:document.querySelector('.app-header :is(h1,.ft,.ptitle,[data-shell-title])')?.innerText?.trim()||'',back:visible(document.querySelector('[data-back-control]')),selectors:${JSON.stringify(contract.selectors)}.map(s=>visible(document.querySelector(s))),scrollWidth:document.scrollingElement.scrollWidth}})()`);
+    if(result.title!==contract.title)fail(`${contract.file} 顶部标题应为“${contract.title}”，实际为“${result.title}”`);
+    if(!result.back)fail(`${contract.file} 必须显示返回按钮`);
+    for(const copy of contract.required)if(!result.text.includes(copy))fail(`${contract.file} 缺少 Figma 文案：${copy}`);
+    contract.selectors.forEach((selector,index)=>{if(!result.selectors[index])fail(`${contract.file} 缺少可见结构：${selector}`)});
+    if(result.scrollWidth!==MOBILE_375.width)fail(`${contract.file} 375px 横向溢出：${result.scrollWidth}`);
+  }
+  if(!failures.length){for(const contract of referralPages){await cdp.evaluate(`window.AmplifonDemoStore.reset()`);await navigatePage(cdp,contract.file,contract.identity,true);await cdp.screenshot(path.join(root,'artifacts','screenshots',`figma-${contract.file.replace('.html','')}-${contract.identity}-375x812.png`));}}
 } finally {
   await cdp.close();
 }

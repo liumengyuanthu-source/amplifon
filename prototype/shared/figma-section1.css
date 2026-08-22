@@ -28,11 +28,75 @@ body:is([data-screen-id="MP-POINTS-01"],[data-screen-id="MP-STORES-01"],[data-sc
 body:is([data-screen-id="MP-POINTS-01"],[data-screen-id="MP-STORES-01"],[data-screen-id="MP-STORE-DETAIL-01"]) :is(.app-shell,.app-scroll){background:#fff}
 body:is([data-screen-id="MP-MALL-01"],[data-screen-id="MP-MALL-PRODUCT-01"],[data-screen-id="MP-MALL-CONFIRM-01"],[data-screen-id="MP-MALL-ADDRESS-01"]),
 body:is([data-screen-id="MP-MALL-01"],[data-screen-id="MP-MALL-PRODUCT-01"],[data-screen-id="MP-MALL-CONFIRM-01"],[data-screen-id="MP-MALL-ADDRESS-01"]) :is(.app-shell,.app-scroll){background:#fff}
+body:is([data-screen-id="MP-PRODUCTS-01"],[data-screen-id="MP-PRODUCT-DETAIL-01"]),
+body:is([data-screen-id="MP-PRODUCTS-01"],[data-screen-id="MP-PRODUCT-DETAIL-01"]) :is(.app-shell,.app-scroll){background:#fff}
 body[data-screen-id="MP-MALL-PRODUCT-01"] .app-header{position:absolute;inset:0 0 auto;background:transparent}
 body[data-screen-id="MP-MALL-PRODUCT-01"] .app-header__title{color:transparent}
 body[data-screen-id="MP-MALL-PRODUCT-01"] .app-shell{grid-template-rows:0 minmax(0,1fr) 142px}
 body[data-screen-id="MP-MALL-PRODUCT-01"] .app-scroll{grid-row:1/3}
 body[data-screen-id="MP-MALL-PRODUCT-01"] .app-footer{grid-row:3}
 body[data-screen-id="MP-MALL-PRODUCT-01"] .app-footer{min-height:142px;grid-template-rows:72px 70px}
+body[data-screen-id="MP-PRODUCT-DETAIL-01"] .app-shell{grid-template-rows:auto minmax(0,1fr) 164px}
+body[data-screen-id="MP-PRODUCT-DETAIL-01"] .app-footer{min-height:164px;grid-template-rows:94px 70px}
+
+/* Section 1 referral frames: preserve runtime selectors while matching the approved visual hierarchy. */
+body:is([data-screen-id="MP-REFERRAL-01"],[data-screen-id="MP-REFERRAL-02"],[data-screen-id="MP-REFERRAL-03"],[data-screen-id="MP-REFERRAL-04"]) :is(.app-shell,.app-scroll){background:#fff}
+body:is([data-screen-id="MP-REFERRAL-01"],[data-screen-id="MP-REFERRAL-02"],[data-screen-id="MP-REFERRAL-03"],[data-screen-id="MP-REFERRAL-04"]) .topbar{display:none!important}
+body:is([data-screen-id="MP-REFERRAL-01"],[data-screen-id="MP-REFERRAL-02"],[data-screen-id="MP-REFERRAL-03"],[data-screen-id="MP-REFERRAL-04"]) .app-header{background:#fff}
+body:is([data-screen-id="MP-REFERRAL-01"],[data-screen-id="MP-REFERRAL-02"],[data-screen-id="MP-REFERRAL-04"]) .app-header :is(.ptitle,.app-header__title){display:grid;min-height:56px;place-items:center;padding:0 56px;color:#171719;font-size:17px;font-weight:700}
+body:is([data-screen-id="MP-REFERRAL-02"],[data-screen-id="MP-REFERRAL-04"]) .back2{display:none!important}
+body[data-screen-id="MP-REFERRAL-03"] .app-header{min-height:54px}
+body:is([data-screen-id="MP-REFERRAL-01"],[data-screen-id="MP-REFERRAL-02"],[data-screen-id="MP-REFERRAL-03"],[data-screen-id="MP-REFERRAL-04"]) .bgfx{display:none}
+
+body[data-screen-id="MP-REFERRAL-01"] .hero{margin-top:10px;background:radial-gradient(circle at 86% 20%,rgba(197,22,50,.08),transparent 34%),linear-gradient(145deg,#fff7f0,#fff1f2);box-shadow:none;border:1px solid #f5e7e8}
+body[data-screen-id="MP-REFERRAL-01"] .hero h2{color:#25161a}
+body[data-screen-id="MP-REFERRAL-01"] .hero .mult{background:#fff7e6;color:#b87010;border:1px solid #f1d8a7}
+body[data-screen-id="MP-REFERRAL-01"] .give{margin-top:12px;border:1px solid #eee8e9;box-shadow:none}
+body[data-screen-id="MP-REFERRAL-01"] .cta .btn-primary{height:54px}
+body[data-screen-id="MP-REFERRAL-01"] .prog{margin-right:90px}
+
+body[data-screen-id="MP-REFERRAL-02"] .poster{margin:10px 38px 0;background:radial-gradient(circle at 88% 10%,rgba(197,22,50,.09),transparent 28%),linear-gradient(180deg,#fff4f1,#fff0f2);box-shadow:0 12px 30px rgba(95,30,43,.12)}
+body[data-screen-id="MP-REFERRAL-02"] .poster::before{border-color:rgba(197,22,50,.11);box-shadow:0 0 0 24px rgba(197,22,50,.035),0 0 0 48px rgba(197,22,50,.02)}
+body[data-screen-id="MP-REFERRAL-02"] .poster-brand{color:#c51632}
+body[data-screen-id="MP-REFERRAL-02"] .poster h2{color:#25161a}
+body[data-screen-id="MP-REFERRAL-02"] .poster h2 em{color:#c51632}
+body[data-screen-id="MP-REFERRAL-02"] .poster .fe{color:#746b6d}
+body[data-screen-id="MP-REFERRAL-02"] .poster .benefit-strip span{border-color:#f2cdd3;background:#fff;color:#c51632}
+body[data-screen-id="MP-REFERRAL-02"] .poster .qr2{margin-top:18px}
+body[data-screen-id="MP-REFERRAL-02"] .share .btn-primary{height:52px;background:#d32f2f}
+body[data-screen-id="MP-REFERRAL-02"] .tip{padding-right:74px}
+
+body[data-screen-id="MP-REFERRAL-03"] .inv{margin-top:8px;box-shadow:none;border:1px solid #f5e7e8}
+body[data-screen-id="MP-REFERRAL-03"] .bene{box-shadow:none;border:1px solid #eee8e9}
+body[data-screen-id="MP-REFERRAL-03"] [data-invitee-landing]{display:grid;gap:8px;margin:8px 0 0;padding:12px 0 4px;border-top:1px solid #f3eeec}
+body[data-screen-id="MP-REFERRAL-03"] [data-invitee-landing] label,
+body[data-screen-id="MP-REFERRAL-03"] [data-referral-phone]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+body[data-screen-id="MP-REFERRAL-03"].needs-referral-code [data-invitee-landing] label{position:static;width:auto;height:auto;overflow:visible;clip:auto;clip-path:none;white-space:normal}
+body[data-screen-id="MP-REFERRAL-03"].needs-referral-code [data-referral-phone]{position:static;width:100%;height:46px;overflow:visible;clip:auto;clip-path:none;white-space:normal}
+body[data-screen-id="MP-REFERRAL-03"] [data-referral-verify]{min-height:54px;background:#d32f2f}
+body[data-screen-id="MP-REFERRAL-03"] .protect{margin-top:10px}
+
+body[data-screen-id="MP-REFERRAL-04"] .sum{margin-top:10px;padding:0;background:transparent;overflow:visible}
+body[data-screen-id="MP-REFERRAL-04"] .sum::after{display:none}
+body[data-screen-id="MP-REFERRAL-04"] .referral-live-card{display:grid;gap:12px;padding:0;color:#25161a}
+body[data-screen-id="MP-REFERRAL-04"] .referral-summary-grid{display:grid;grid-template-columns:repeat(4,1fr);padding:14px 10px;border-radius:18px;background:#fff1f2}
+body[data-screen-id="MP-REFERRAL-04"] .referral-summary-grid div{text-align:center}
+body[data-screen-id="MP-REFERRAL-04"] .referral-summary-grid b{display:block;color:#c51632;font-size:22px}
+body[data-screen-id="MP-REFERRAL-04"] .referral-summary-grid span{color:#8a8284;font-size:12px}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-card{padding:16px;border:1px solid #eee8e9;border-radius:18px;background:#fff;box-shadow:0 8px 22px rgba(37,22,26,.05)}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-head{display:flex;align-items:center;gap:10px}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-head i{display:grid;width:38px;height:38px;place-items:center;border-radius:50%;background:#fff1f2;color:#c51632;font-style:normal;font-weight:800}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-head div{flex:1}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-head b{display:block}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-head small{color:#8a8284}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-head strong{color:#26825b}
+body[data-screen-id="MP-REFERRAL-04"] .referral-stage-list{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:14px 0 8px;padding:0;list-style:none}
+body[data-screen-id="MP-REFERRAL-04"] .referral-stage-list li{position:relative;padding-top:20px;color:#9a9294;font-size:11px;text-align:center}
+body[data-screen-id="MP-REFERRAL-04"] .referral-stage-list li::before{content:"";position:absolute;top:5px;left:50%;width:10px;height:10px;transform:translateX(-50%);border:2px solid #d9d2d4;border-radius:50%;background:#fff}
+body[data-screen-id="MP-REFERRAL-04"] .referral-stage-list li.is-done{color:#27825a;font-weight:800}
+body[data-screen-id="MP-REFERRAL-04"] .referral-stage-list li.is-done::before{border-color:#27825a;background:#27825a}
+body[data-screen-id="MP-REFERRAL-04"] .referral-evidence{color:#8a8284;font-size:14px!important}
+body[data-screen-id="MP-REFERRAL-04"] [data-referral-reward]{margin:8px 0 0;color:#746b6d!important;font-size:14px!important}
+body[data-screen-id="MP-REFERRAL-04"] .referral-live-card .remind{min-height:46px;margin-top:10px;border:1px solid #f0cbd1;background:#fff1f2;color:#c51632}
 body:is([data-screen-id="MP-SERVICE-01"],[data-screen-id="MP-MEMBER-CODE-01"],[data-screen-id="MP-BENEFITS-01"],[data-screen-id="MP-MY-01"]) .app-header .app-back{display:none!important}
 body:is([data-screen-id="MP-SERVICE-01"],[data-screen-id="MP-MEMBER-CODE-01"],[data-screen-id="MP-BENEFITS-01"],[data-screen-id="MP-MY-01"]) .app-header .topbar{padding-left:0}

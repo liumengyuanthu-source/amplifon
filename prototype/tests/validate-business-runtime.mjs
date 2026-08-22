@@ -254,11 +254,11 @@ try {
   check(
     JSON.stringify(productFields) === JSON.stringify({
       model: '待 IT 接口确认',
-      serial: '待 IT 接口确认',
+      serial: 'SN-****-8826',
       warranty: '待 IT 接口确认',
-      store: '待 IT 接口确认',
+      store: '演示：徐汇门店',
     }),
-    `all named product fields should use the approved IT placeholder (got ${JSON.stringify(productFields)})`,
+    `product fields should separate approved demo values from IT placeholders (got ${JSON.stringify(productFields)})`,
   );
   check(await visible(cdp, 'img[src="../assets/figma-section1/product-device.png"]'), 'product detail should render the semantic device asset');
   check(await visible(cdp, '[data-service-recommendation] a[href="store-detail.html"]'), 'maintenance recommendation should contact the fitting store');

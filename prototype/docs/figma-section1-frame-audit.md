@@ -27,14 +27,16 @@
 | 11 | 商品详情 | `2829:2523` | `screens/mall-product.html?identity=member` | GREEN · 2026-08-22 | 商品信息、兑换 CTA、积分不足态 |
 | 12 | 兑换确认 | `2831:3375` | `screens/mall-confirm.html?identity=member` | GREEN · 2026-08-22 | 地址、余额前后、幂等提交、确认态 |
 | 13 | 收货地址 | `2831:3704` | `screens/mall-address.html?identity=member` | GREEN · 2026-08-22 | 脱敏地址、返回确认页、非会员保护 |
-| 14 | 我的产品 | `2835:4070` | `screens/products.html?identity=member` | 待校准 | 产品卡、会员权限、详情入口 |
-| 15 | 产品详情 | `2835:4633` | `screens/product-detail.html?identity=member` | 待校准 | 产品字段、服务 CTA、IT 待提供字段 |
-| 16 | R1 推荐首页 | `2835:4904` | `screens/r1.html?identity=member` | 待校准 | 邀请人身份、规则说明、海报/进度分叉 |
-| 17 | R2 邀请海报 | `2838:5624` | `screens/r2.html?identity=member` | 待校准 | 海报比例、三利益点、四种分享方式、关闭返回 |
-| 18 | R3 受邀落地 | `2844:86` | `screens/r3.html?identity=invitee` | 待校准 | 上善若水/李伯伯、验证码、绑定、完成后去听力测试 |
-| 19 | R4 推荐进度 | `2844:711` | `screens/r4.html?identity=member` | 待校准 | 单一记录、阶段推进、+500 奖励、前后台一致 |
-| 20 | 总部 PC 看板 | `2851:1961` | `screens/dashboard.html` | 待校准 | 5 级下钻、KPI/漏斗/证据同范围、无跳级 |
-| 21 | 门店 PC 看板 | `2851:2695` | `screens/dashboard_store.html` | 待校准 | 单门店权限、无总部入口、推荐/奖励证据同步 |
+| 14 | 我的产品 | `2835:4070` | `screens/products.html?identity=member` | GREEN · 2026-08-22 | 产品卡、会员权限、详情入口 |
+| 15 | 产品详情 | `2835:4633` | `screens/product-detail.html?identity=member` | GREEN · 2026-08-22 | 产品字段、服务 CTA、IT 待提供字段 |
+| 16 | R1 推荐首页 | `2835:4904` | `screens/r1.html?identity=member` | GREEN · 2026-08-22 | 邀请人身份、规则说明、海报/进度分叉 |
+| 17 | R2 邀请海报 | `2838:5624` | `screens/r2.html?identity=member` | GREEN · 2026-08-22 | 海报比例、三利益点、四种分享方式、关闭返回 |
+| 18 | R3 受邀落地 | `2844:86` | `screens/r3.html?identity=invitee` | GREEN · 2026-08-22 | 上善若水/李伯伯、一键授权失败回退验证码、绑定后去听力测试 |
+| 19 | R4 推荐进度 | `2844:711` | `screens/r4.html?identity=member` | GREEN · 2026-08-22 | 单一记录、阶段推进、+500 奖励、前后台一致 |
+| 20 | 总部 PC 看板 | `2851:1961` | `screens/dashboard.html` | GREEN · 2026-08-22 | 5 级下钻、KPI/漏斗/证据同范围、无跳级 |
+| 21 | 门店 PC 看板 | `2851:2695` | `screens/dashboard_store.html` | GREEN · 2026-08-22 | 单门店权限、无总部入口、推荐/奖励证据同步 |
+
+PC 看板沿用 Section 1 的双视角信息架构和版式，但数值由当前 DemoStore 与权限范围实时计算，不复制 Figma 旧稿中的静态样例数字；这是为保证 R4、积分流水和门店证据只有一个事实源。
 
 ## 首页首轮差异（Figma 对照当前 HTML）
 

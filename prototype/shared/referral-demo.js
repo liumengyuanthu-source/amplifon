@@ -65,10 +65,10 @@
   function bindInvitee(phoneLast4) {
     var feedback = document.querySelector('[data-referral-feedback]');
     return global.AmplifonMockApi.request('identity.verify', { phoneLast4: phoneLast4 }, { delay: 0 }).then(function (verified) {
-      if (!verified.ok) { if (feedback) feedback.textContent = '未找到会员，请联系门店；当前仍停留在本地演示页。'; analytics('referral_phone_verify_failed', { phoneLast4: phoneLast4 }); return verified; }
+      if (!verified.ok) { document.body.classList.add('needs-referral-code'); if (feedback) feedback.textContent = '未找到会员，请联系门店；当前仍停留在本地演示页。'; analytics('referral_phone_verify_failed', { phoneLast4: phoneLast4 }); return verified; }
       return global.AmplifonMockApi.request('referral.bind', { referralId: store().getState().referral.referralId }, { delay: 0 }).then(function (bound) {
         stage('AUTHORIZED'); store().bindInviteeLead(bound.leadId); stage('BOUND'); analytics('referral_phone_verified', { phoneLast4: phoneLast4 }); analytics('referral_bound', { leadId: bound.leadId });
-        if (feedback) feedback.textContent = '验证并绑定成功（本地演示）；可继续体验听力测试与到店服务。'; renderInvitee(); return bound;
+        document.body.classList.remove('needs-referral-code'); if (feedback) feedback.textContent = '验证并绑定成功（本地演示）；可继续体验听力测试与到店服务。'; renderInvitee(); return bound;
       });
     }).catch(function (error) {
       if (feedback) feedback.textContent = '本地演示未能完成验证，请重试或联系门店。';
@@ -81,10 +81,14 @@
     var currentState = store().getState(); if (currentState.identity.mode !== 'MEMBER') { root.innerHTML = ''; return; } var referral = currentState.referral; var labels = { BOUND: '已绑定', ARRIVED: '已到店', TESTED: '已测听', PURCHASED: '已成交' }; var next = NEXT_STAGE[referral.currentStage]; var order = ['BOUND', 'ARRIVED', 'TESTED', 'PURCHASED'];
     var reward = currentState.points.transactions.find(function (entry) { return entry.referralId === referral.referralId && entry.reason === 'referral_reward'; });
     var rewardPoints = reward ? reward.points : referral.rewardPoints;
-    root.innerHTML = '<div class="referral-live-card" data-referral-record data-referral-id="' + referral.referralId + '" data-store-id="' + referral.storeId + '"><p>受邀人：' + referral.inviteeDisplaySalutation + '（微信昵称：' + referral.inviteeWechatNickname + '）</p><h3>当前进度：' + (labels[referral.currentStage] || '等待受邀人验证') + '</h3><p>关系 ID：' + referral.referralId + ' · 介绍人：' + referral.inviterMemberId + '</p><ol class="referral-stage-list">'
-      + order.map(function (item) { return '<li class="' + (order.indexOf(item) <= order.indexOf(referral.currentStage) ? 'is-done' : '') + '">' + labels[item] + '</li>'; }).join('')
-      + '</ol><p data-referral-reward>' + (referral.rewardStatus === 'ISSUED' ? '奖励已发放：+' + rewardPoints + ' 积分，已写入同一积分流水。' : '完成成交后将发放 +' + rewardPoints + ' 演示积分。') + '</p>'
-      + (next ? '<button type="button" class="remind" data-referral-advance>推进演示阶段：' + labels[next] + '</button>' : referral.currentStage === 'PURCHASED' ? '<button type="button" class="remind" data-referral-advance disabled>演示阶段已完成</button>' : '<button type="button" class="remind" data-referral-advance disabled>等待受邀人完成验证</button>') + '</div>';
+    var stageIndex = order.indexOf(referral.currentStage);
+    var counts = [1, stageIndex >= 0 ? 1 : 0, stageIndex >= 1 ? 1 : 0, stageIndex >= 3 ? 1 : 0];
+    root.innerHTML = '<div class="referral-live-card" data-referral-record data-referral-id="' + referral.referralId + '" data-store-id="' + referral.storeId + '"><div class="referral-summary-grid">'
+      + ['已邀请','已绑定','已到店','已购机'].map(function (label, index) { return '<div><b>' + counts[index] + '</b><span>' + label + '</span></div>'; }).join('')
+      + '</div><section class="referral-record-card"><div class="referral-record-head"><i>' + referral.inviteeDisplaySalutation.slice(0, 1) + '</i><div><b>' + referral.inviteeDisplaySalutation + ' · ' + (labels[referral.currentStage] || '待验证') + '</b><small>微信昵称：' + referral.inviteeWechatNickname + '</small></div><strong>' + (referral.rewardStatus === 'ISSUED' ? '+' + rewardPoints : '待奖励') + '</strong></div><ol class="referral-stage-list">'
+      + order.map(function (item) { return '<li class="' + (order.indexOf(item) <= stageIndex ? 'is-done' : '') + '">' + labels[item] + '</li>'; }).join('')
+      + '</ol><p class="referral-evidence">关系 ' + referral.referralId + ' · 门店 ' + referral.storeId + '</p><p data-referral-reward>' + (referral.rewardStatus === 'ISSUED' ? '奖励已发放：+' + rewardPoints + ' 积分，已写入同一积分流水。' : '完成成交后将发放 +' + rewardPoints + ' 演示积分。') + '</p>'
+      + (next ? '<button type="button" class="remind" data-referral-advance>推进演示阶段：' + labels[next] + '</button>' : referral.currentStage === 'PURCHASED' ? '<button type="button" class="remind" data-referral-advance disabled>演示阶段已完成</button>' : '<button type="button" class="remind" data-referral-advance disabled>等待受邀人完成验证</button>') + '</section></div>';
   }
   function advanceProgress() { var next = NEXT_STAGE[store().getState().referral.currentStage]; if (!next) return store().getState(); stage(next); analytics('referral_stage_advanced', { referralStage: next }); if (next === 'PURCHASED') store().issueReferralReward(500); renderProgress(); return store().getState(); }
   function bindEvents() {

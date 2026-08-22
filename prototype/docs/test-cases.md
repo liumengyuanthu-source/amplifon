@@ -10,10 +10,10 @@
 | TC-04 | LOCAL PASS | 三身份 fixture | 访问商城/确认页 | 访客/受邀人只能浏览，不能见余额/地址或点击兑换 | local | `validate-commerce-runtime.mjs` |
 | TC-05 | LOCAL PASS | member fixture | 打开产品、门店、听测并返回 | 现有入口可达，页面不发生外部网络跳转 | local | `validate-business-runtime.mjs` |
 | TC-06 | LOCAL PASS | 王阿姨在 R2 | 点击 `data-action="share"` | 焦点进入分享弹层，Escape/Tab 循环可用 | local | `validate-referral-runtime.mjs` |
-| TC-07 | LOCAL PASS | R2 分享弹层 | 依次选择四渠道 | `WECHAT_FRIEND/MOMENTS_POSTER/SAVE_POSTER/COPY_CODE` 各一条本地记录，阶段 SHARED | local | `validate-referral-runtime.mjs` |
+| TC-07 | LOCAL PASS | R2 分享弹层 | 依次选择四渠道，再点“查看邀请进度” | 四渠道各一条本地记录，阶段 SHARED；会员进入 R4 | local | `validate-referral-runtime.mjs` |
 | TC-08 | LOCAL PASS | 李伯伯在 R3 | 输入非 `8826`，提交 | 显示联系门店，无绑定关系写入 | local | `validate-referral-runtime.mjs` |
 | TC-09 | LOCAL PASS | 李伯伯在 R3 | 输入 `8826`，提交 | SHARED→VIEWED→AUTHORIZED→BOUND；`LEAD-DEMO-001` 写入 | local | `validate-referral-runtime.mjs` |
-| TC-10 | LOCAL PASS | 已绑定 referral | R4 逐步推进 | ARRIVED、TESTED、PURCHASED 顺序推进，不能跳级 | local | `validate-referral-runtime.mjs` |
+| TC-10 | LOCAL PASS | 已绑定 referral；会员从 R1 或“我的推荐”进入 | R4 逐步推进 | 两入口均到同一 R4；ARRIVED、TESTED、PURCHASED 顺序推进，不能跳级；访客入口隐藏 | local | `validate-referral-runtime.mjs` |
 | TC-11 | LOCAL PASS | referral 到 PURCHASED | 重复推进/刷新/打开 points & rewards | 仅一条 +500 演示奖励，在移动/PC 关联 ID 一致 | local | `validate-referral-runtime.mjs` |
 | TC-12 | LOCAL PASS | member，余额 2680 | 商城→商品→地址→确认 | SKU `SKU-DRYBOX-001` 可见，确认后 2680→1480 | local | `validate-commerce-runtime.mjs` |
 | TC-13 | LOCAL PASS | member，低余额 fixture | 确认兑换 | 显示积分不足，不写订单/流水 | local | `validate-commerce-runtime.mjs` |

@@ -104,6 +104,34 @@ try {
   const shared = await state(cdp);
   check(shared.referral.referralId === 'REF-DEMO-001', 'sharing must preserve the canonical referral ID');
   check(shared.referral.currentStage === 'SHARED', 'any share should advance the referral to SHARED');
+  check(await visible(cdp, '[data-share-progress]'), 'sharing must reveal a direct invitation progress action');
+  check(await text(cdp, '[data-share-progress]') === '查看邀请进度', 'post-share progress action should use the approved customer-facing label');
+  check(await cdp.evaluate(`(() => {
+    const action = document.querySelector('[data-share-progress]')?.getBoundingClientRect();
+    const overlays = Array.from(document.body.children).filter((node) => {
+      const style = getComputedStyle(node);
+      return node !== document.querySelector('[data-share-sheet]') && style.position === 'fixed' && Number(style.opacity) > 0;
+    }).map((node) => node.getBoundingClientRect());
+    return !action || overlays.every((toast) => action.right <= toast.left || toast.right <= action.left || action.bottom <= toast.top || toast.bottom <= action.top);
+  })()`), 'post-share feedback must not obscure the invitation progress action');
+  await cdp.clickAndWaitForFile('[data-share-progress]', 'r4.html');
+  check(await visible(cdp, '[data-referral-progress]'), 'post-share progress action must open member-owned R4 progress');
+
+  await cdp.navigate('r1.html', MOBILE_390);
+  await cdp.evaluate(`window.AmplifonDemoStore.setIdentity('MEMBER')`);
+  check(await visible(cdp, '[data-referral-progress-entry]'), 'R1 must expose a visible member progress entry');
+  check((await text(cdp, '[data-referral-progress-entry]')).includes('我的邀请进度'), 'R1 progress entry should use the approved label');
+  check(await cdp.evaluate(`Boolean(document.querySelector('[data-referral-progress-entry]')?.closest('.cta'))`), 'R1 progress entry must form a dual-CTA group directly with the poster action');
+
+  await cdp.navigate('me.html', MOBILE_390);
+  await cdp.evaluate(`window.AmplifonDemoStore.setIdentity('MEMBER')`);
+  check(await visible(cdp, '[data-referral-progress-entry]'), 'member profile must expose a persistent referral progress entry');
+  check((await text(cdp, '[data-referral-progress-entry]')).includes('我的推荐'), 'member profile progress entry should be named 我的推荐');
+  await cdp.clickAndWaitForFile('[data-referral-progress-entry]', 'r4.html');
+  check(await visible(cdp, '[data-referral-progress]'), 'profile referral entry must open member-owned R4 progress');
+  await cdp.navigate('me.html', MOBILE_390);
+  await cdp.evaluate(`window.AmplifonDemoStore.setIdentity('GUEST')`);
+  check(!(await visible(cdp, '[data-referral-progress-entry]')), 'guest profile must not expose the member referral progress entry');
 
   await cdp.send('Page.navigate', { url: pathToFileURL(path.join(root, 'screens', 'r3.html')).href + '?invitee=1' });
   await cdp.waitFor(`location.pathname.endsWith('/r3.html') && location.search === '?invitee=1'`, 'invitee referral landing route');

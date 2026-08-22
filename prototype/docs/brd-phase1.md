@@ -21,8 +21,8 @@
 | BRD-01 | 访客「上善若水」浏览首页 | 打开 `MP-HOME-01`；`identity.mode=GUEST` | `?identity=guest` 渲染昵称；可去服务、听测、门店和商城浏览 | 会员私有模块由 `[data-member-private]` 隐藏；不可见积分/订单/地址 | LOCAL PASS / I-01 | TC-01；`validate-identity-states.mjs` |
 | BRD-02 | 已绑定会员「王阿姨」查看会员体验 | `mode=MEMBER`、`memberId=MEM-WANG-001` | 首页/我的的 `[data-display-salutation]` textContent 为王阿姨，等级和私有模块可见 | `wechatNickname` 与 CRM 名称不可混用；真实资料以后台授权结果为准 | LOCAL PASS / I-01 | TC-02；`validate-identity-states.mjs` |
 | BRD-03 | 受邀新客「李伯伯」接受邀请 | R3 带 `?invitee=1`；尚未绑定 | 展示受邀称呼和昵称，输入手机号后四位；本地 `8826` 通过，推进 AUTHORIZED→BOUND | 非 `8826` 显示“联系门店”；真实资格、保护期、撤回、手机号授权由服务端判断 | INTEGRATION REQUIRED / I-04 | TC-08/TC-09/TC-25；`validate-referral-runtime.mjs` |
-| BRD-04 | 会员发起推荐 | 会员进入 R1/R2 | R1→R2，`data-action="share"` 打开四渠道本地分享；同一 referral 记录推进到 SHARED | 分享、海报、相册、剪贴板均不调用外部能力；真实微信/海报服务为联调项 | LOCAL PASS / I-04 | TC-06/TC-07；`validate-referral-runtime.mjs` |
-| BRD-05 | 推荐进度与奖励 | 已绑定的 referral；R4 | 手动推进 ARRIVED→TESTED→PURCHASED；一次性写入 +500 演示积分 | 到店、测听、购机、奖励、退机扣回必须由真实 CRM/门店/群脉事实事件驱动，前端不得推断 | INTEGRATION REQUIRED / I-04 | TC-10/TC-11/TC-26；`validate-referral-runtime.mjs` |
+| BRD-04 | 会员发起推荐 | 会员进入 R1/R2 | R1→R2，`data-action="share"` 打开四渠道本地分享；分享后显示“查看邀请进度”；同一 referral 记录推进到 SHARED | 分享、海报、相册、剪贴板均不调用外部能力；真实微信/海报服务为联调项 | LOCAL PASS / I-04 | TC-06/TC-07；`validate-referral-runtime.mjs` |
+| BRD-05 | 推荐进度与奖励 | 已绑定的 referral；R1“我的邀请进度”、R2 分享后入口或“我的”→“我的推荐”进入 R4 | 手动推进 ARRIVED→TESTED→PURCHASED；一次性写入 +500 演示积分 | 入口仅会员可见；受邀人不得进入推荐人的 R4。到店、测听、购机、奖励、退机扣回必须由真实 CRM/门店/群脉事实事件驱动，前端不得推断 | INTEGRATION REQUIRED / I-04 | TC-07/TC-10/TC-11/TC-26；`validate-referral-runtime.mjs` |
 | BRD-06 | 积分兑换 | 已验证会员、SKU 可用、余额足够 | 地址→确认；`data-confirm` 调用本地 `redeemPoints`，2680→1480，生成本地订单 | 非会员、余额不足、重复提交分别禁用/提示/幂等；真实库存、订单、积分账本和地址不写入 | LOCAL PASS / I-03 | TC-12/TC-13/TC-14/TC-15；`validate-commerce-runtime.mjs` |
 | BRD-07 | 门店/服务诉求 | 任何身份进入服务、门店、听力测试 | 浏览现有产品/门店/听力测试入口；选择徐汇门店统一写入 canonical `STORE-XUHUI-001`，并与会员、推荐范围和 PC 门店一致 | 电话/导航仅记录本地意图；预约不在本期且不可同步；旧 `STORE-XH-001` 仅由状态迁移 crosswalk 接受 | OUT OF SCOPE / scope | TC-16/TC-17；`validate-business-runtime.mjs` |
 | BRD-08 | 门店员工处理本店 | 打开 `PC-DASHBOARD-STORE` | 读取同一 referral 记录，按 `STORE-XUHUI-001` 范围渲染 | 无总部入口、无跨店切换；服务端是最终权限控制点 | LOCAL PASS / I-05 | TC-19/TC-20；`validate-dashboard-drilldown.mjs` |
@@ -38,7 +38,7 @@
 | FR-04 | 商城兑换 | 商城、商品、地址、确认兑换 | 会员可完成本地一次兑换，余额/流水/订单一致；重复点击不重复扣分。|
 | FR-05 | 推荐邀请 | R1、R2 | 可查看规则、海报和四种分享意图；四渠道均有本地事件证据。|
 | FR-06 | 被介绍人绑定 | R3 | 先校验后绑定；错误不产生关系；真实授权、保护期、重复规则不由客户端判断。|
-| FR-07 | 进度与奖励 | R4、积分、PC 奖励/分析 | 关系 ID、阶段、奖励在三端演示一致；真实奖励金额、时效、扣回待确认。|
+| FR-07 | 进度与奖励 | R1、R2 分享反馈、“我的”、R4、积分、PC 奖励/分析 | 会员可从三个移动端入口回到同一 R4；关系 ID、阶段、奖励在三端演示一致；真实奖励金额、时效、扣回待确认。|
 | FR-08 | PC 权限与下钻 | HQ/Store dashboard、PC 模块页 | 总部只直接下钻，门店锁定；所有真实审核、异常、导出均需服务端鉴权/审计。|
 | FR-09 | 运营模块入口 | `PC-STORE-01`、异常、分析、奖励、会员、迁移、报告、规则 | 模块可达且标记演示；报告只按需生成，绝无定期推送。|
 

@@ -56,7 +56,7 @@ body[data-screen-id="MP-REFERRAL-01"] .hero h2{color:#25161a}
 body[data-screen-id="MP-REFERRAL-01"] .hero .mult{background:#fff7e6;color:#b87010;border:1px solid #f1d8a7}
 body[data-screen-id="MP-REFERRAL-01"] .give{margin-top:12px;border:1px solid #eee8e9;box-shadow:none}
 body[data-screen-id="MP-REFERRAL-01"] .cta .btn-primary{height:54px}
-body[data-screen-id="MP-REFERRAL-01"] .prog{margin-right:90px}
+body[data-screen-id="MP-REFERRAL-01"] .cta .prog{margin:10px 70px 0 0}
 
 body[data-screen-id="MP-REFERRAL-02"] .poster{margin:10px 38px 0;background:radial-gradient(circle at 88% 10%,rgba(197,22,50,.09),transparent 28%),linear-gradient(180deg,#fff4f1,#fff0f2);box-shadow:0 12px 30px rgba(95,30,43,.12)}
 body[data-screen-id="MP-REFERRAL-02"] .poster::before{border-color:rgba(197,22,50,.11);box-shadow:0 0 0 24px rgba(197,22,50,.035),0 0 0 48px rgba(197,22,50,.02)}

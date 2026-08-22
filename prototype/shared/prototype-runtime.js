@@ -289,7 +289,7 @@
         e.preventDefault();
         requestStoreIntent(act, type);
       }
-      else if (type === 'share') { toast('演示环境：将调起分享面板'); }
+      else if (type === 'share' && document.body.dataset.screenId !== 'MP-REFERRAL-02') { toast('演示环境：将调起分享面板'); }
       return;
     }
 

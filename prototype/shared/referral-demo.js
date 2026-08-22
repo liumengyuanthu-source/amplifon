@@ -23,7 +23,7 @@
     sheet.setAttribute('data-share-sheet', ''); sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'referral-share-title');
     sheet.innerHTML = '<div class="referral-share-sheet__panel"><div class="referral-share-sheet__handle" aria-hidden="true"></div><h2 id="referral-share-title">演示分享</h2><p>本地演示：记录分享意图，不会调用微信、相册、剪贴板或任何外部服务。</p><div class="referral-share-sheet__actions">'
       + Object.keys(CHANNELS).map(function (channel) { return '<button type="button" data-share-channel="' + channel + '">' + CHANNELS[channel] + '</button>'; }).join('')
-      + '</div><p class="referral-share-feedback" data-share-feedback aria-live="polite"></p><button type="button" class="referral-share-sheet__close" data-share-close>取消</button></div>';
+      + '</div><p class="referral-share-feedback" data-share-feedback aria-live="polite"></p><a class="referral-share-sheet__progress" data-share-progress href="r4.html" hidden>查看邀请进度</a><button type="button" class="referral-share-sheet__close" data-share-close>取消</button></div>';
     document.body.appendChild(sheet); return sheet;
   }
   function focusables(sheet) { return Array.prototype.slice.call(sheet.querySelectorAll('button:not([disabled]),[href],input:not([disabled])')); }
@@ -35,7 +35,8 @@
     store().recordShare(channel);
     analytics('share_click', { channel: channel, inviteCode: 'AMP8826' });
     var feedback = document.querySelector('[data-share-feedback]'); if (feedback) feedback.textContent = CHANNELS[channel] + '意图已记录（本地演示）';
-    global.AmplifonToast && global.AmplifonToast('已记录' + CHANNELS[channel] + '意图（演示）'); return store().getState();
+    var progress = document.querySelector('[data-share-progress]'); if (progress) progress.hidden = false;
+    return store().getState();
   }
   function prepareInviteeLanding() {
     var current = store().getState().referral.currentStage;
@@ -47,7 +48,7 @@
     var summary = document.querySelector('[data-referral-summary]'); if (!summary) return;
     var referral = store().getState().referral;
     var label = referral.rewardStatus === 'ISSUED' ? '奖励已发放 +500 积分' : (referral.currentStage === 'CREATED' ? '生成海报，邀请亲友免费测听' : '当前进度：' + referral.currentStage);
-    summary.innerHTML = '本地邀请关系 <b>' + referral.referralId + '</b> · ' + label;
+    summary.innerHTML = '我的邀请进度<small>' + label + '</small>';
   }
   function renderPoster() {
     var identity = store().getDisplayIdentity(); var posterName = document.querySelector('[data-poster-name]'); var code = document.querySelector('[data-invite-code]');

@@ -72,6 +72,10 @@ check(/data-display-salutation/.test(meHtml), 'member summary should render the 
 check(/data-tier-label/.test(meHtml), 'member summary should render the tier label from state');
 check(/data-demo-balance/.test(meHtml), 'member summary should render the points balance from state');
 check(
+  /<a\b[^>]*data-referral-progress-entry[^>]*data-member-private="referral-progress"[^>]*href="r4\.html"[^>]*>[\s\S]*?我的推荐[\s\S]*?查看邀请进度/.test(meHtml),
+  'member profile should expose a persistent member-private referral progress entry',
+);
+check(
   /<div\b[^>]*class="[^"]*\bsection-title\b[^"]*"[^>]*data-member-private="orders"[^>]*>/.test(meHtml),
   'order heading should be member-private',
 );

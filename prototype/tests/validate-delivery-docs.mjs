@@ -265,4 +265,41 @@ assert.doesNotMatch(mobileSrt.map((entry) => entry.text).join('\n'), /听力测�
 assert.match(pcSrt.map((entry) => entry.text).join('\n'), /BOUND/, 'PC subtitles show the BOUND record');
 assert.doesNotMatch(pcSrt.map((entry) => entry.text).join('\n'), /PURCHASED|ISSUED|奖励已发放/, 'PC subtitles exclude reward issuance');
 
+// The external delivery mirror must remain an exact byte-for-byte copy, and
+// both subtitle files must tell the explicitly ordered, separate stories.
+const mirrorVoiceoverPath = path.join(demoRoot, 'docs', 'demo_voiceover_script.md');
+assert.ok(readFileSync(voiceoverPath).equals(readFileSync(mirrorVoiceoverPath)), 'external voiceover mirror is byte-identical to tracked source');
+function assertOrderedMarkers(source, markers, label) {
+  let cursor = -1;
+  for (const marker of markers) {
+    const next = source.indexOf(marker, cursor + 1);
+    assert.notEqual(next, -1, `${label} contains ${marker}`);
+    assert.ok(next > cursor, `${label} orders ${marker}`);
+    cursor = next;
+  }
+}
+assertOrderedMarkers(mobileSrt.map((entry) => entry.text).join('\n'), [
+  '王阿姨进入推荐有礼', '生成旧版邀请海报', '王阿姨将海报发给微信好友', '上善若水',
+  '李伯伯确认邀请来源', '接受邀请后，选择服务门店', '选择徐汇门店', '进入门店预约页面',
+  '返回王阿姨会员端', '李伯伯已绑定', '浏览门店服务', '查看会员权益', '查看可用积分',
+  '在积分商城选择商品', '查看商品详情', '确认兑换', '兑换完成，余额已更新',
+], 'mobile SRT');
+assertOrderedMarkers(pcSrt.map((entry) => entry.text).join('\n'), [
+  '总部查看推荐数量与绑定情况', '五级组织范围逐级下钻', '徐汇门店账号只查看本店范围',
+  'REF-DEMO-001 记录停在 BOUND', '生产数据、权限和接口',
+], 'PC SRT');
+
+const capturePath = path.join(demoRoot, 'tools', 'capture_v3_keyframes.mjs');
+const captureSource = readFileSync(capturePath, 'utf8');
+for (const selector of [
+  '[data-referral-verify]', '[data-referral-store-entry]', '[data-store-action="select"]',
+  '[data-appointment-entry]', '[data-confirm]', '[data-evidence-referral-id="REF-DEMO-001"]',
+  '[data-evidence-body]',
+]) assert.ok(captureSource.includes(selector), `capture uses live selector ${selector}`);
+for (const deadSelector of [
+  'AmplifonReferralDemo.advanceReferral', 'hearing-test.html', 'hearing_', '[data-referral-id="REF-DEMO-001"]',
+  '[data-invitee-completion]',
+]) assert.ok(!captureSource.includes(deadSelector), `capture excludes retired selector/path ${deadSelector}`);
+assert.match(readFileSync(path.join(root, 'shared', 'ops-runtime.js'), 'utf8'), /dataset\.evidenceReferralId/, 'ops runtime exposes a visible evidence referral selector');
+
 console.log(`PASS ${files.length} Phase 1 handoff documents; PASS field/API/test/traceability gates`);

@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { MOBILE_390, launchBrowser } from './browser-harness.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const pageUrl = (file, query = '') => pathToFileURL(path.join(root, 'screens', file)).href + query;
+const failures = [];
+const check = (condition, message) => { if (!condition) failures.push(message); };
+const visible = (node) => {
+  if (!node || node.hidden) return false;
+  const style = getComputedStyle(node); const rect = node.getBoundingClientRect();
+  return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+};
+
+const cdp = await launchBrowser(root);
+const navigate = async (target, viewport = MOBILE_390) => {
+  const [file, query = ''] = target.split('?');
+  await cdp.navigate(file, viewport);
+  if (query) {
+    await cdp.send('Page.navigate', { url: pageUrl(file, `?${query}`) });
+    await cdp.waitFor(`location.search === ${JSON.stringify(`?${query}`)}`, `${file} query`);
+    await cdp.waitFor('Boolean(window.AmplifonDemoStore)', `${file} runtime`);
+  }
+};
+try {
+  // R1 → R2 → R3 → stores → appointment is the new boundary contract.
+  try {
+    await navigate('r1.html?identity=member');
+    await cdp.click('[data-nav="r2.html"]');
+    await cdp.click('[data-share-channel="WECHAT_FRIEND"]');
+    await cdp.click('[data-invitee-demo-link]');
+    await cdp.evaluate("document.querySelector('[data-referral-phone]').value='8826'");
+    await cdp.click('[data-referral-verify]');
+    await cdp.waitFor("window.AmplifonDemoStore.getState().referral.currentStage==='BOUND'", 'invitee bound');
+    await cdp.click('[data-referral-store-entry]');
+    await cdp.click('[data-store-id="STORE-XUHUI-001"] [data-store-action="select"]');
+    await cdp.waitFor("location.pathname.endsWith('/appointment.html')", 'appointment entry');
+
+    const state = await cdp.evaluate(`window.AmplifonDemoStore.getState()`);
+    const events = await cdp.evaluate(`window.AmplifonDemoStore.getEvents()`);
+    assert.equal(state.referral.currentStage, 'BOUND');
+    assert.equal(state.referral.inviteeLeadId, 'LEAD-DEMO-001');
+    assert.equal(state.referral.storeId, 'STORE-XUHUI-001');
+    assert.equal(Object.hasOwn(state, 'appointment'), false);
+    assert.equal(events.filter((event) => event.eventName === 'appointment_page_view').length, 1);
+    assert.equal(events.some((event) => /^appointment_(submit|confirmed|synced)$/.test(event.eventName)), false);
+  } catch (error) {
+    failures.push(`referral → appointment journey: ${error.message}`);
+  }
+
+  // Guest and invitee R4 views must not disclose inviter-owned relationship facts.
+  for (const identity of ['guest', 'invitee']) {
+    try {
+      await navigate(`r4.html?identity=${identity}`);
+      const privacy = await cdp.evaluate(`(() => {
+        const visible = ${visible.toString()};
+        const text = document.querySelector('.app-scroll')?.innerText || '';
+        return {
+          mode: window.AmplifonDemoStore.getState().identity.mode,
+          privateVisible: Array.from(document.querySelectorAll('[data-member-private="referral-progress"]')).some(visible),
+          records: Array.from(document.querySelectorAll('[data-referral-record]')).filter(visible).length,
+          forbiddenFacts: ['REF-DEMO-001', 'MEM-WANG-001', '李伯伯', '+500', '已到店', '已测听', '已成交'].some((token) => text.includes(token)),
+          accessVisible: Array.from(document.querySelectorAll('[data-referral-access]')).some(visible),
+          verify: Boolean(document.querySelector('[data-referral-access] [data-verify-member]')),
+        };
+      })()`);
+      check(privacy.mode === identity.toUpperCase() && !privacy.privateVisible && privacy.records === 0 && !privacy.forbiddenFacts && privacy.accessVisible && privacy.verify,
+        `R4 ${identity} privacy boundary (got ${JSON.stringify(privacy)})`);
+    } catch (error) {
+      failures.push(`R4 ${identity} privacy runtime: ${error.message}`);
+    }
+  }
+
+  // Ordinary store selection remains isolated from the referral flow.
+  try {
+    await navigate('stores.html?identity=member');
+    const before = await cdp.evaluate(`({ path: location.pathname, referral: window.AmplifonDemoStore.getState().referral })`);
+    await cdp.click('[data-store-id="STORE-XUHUI-001"] [data-store-action="select"]');
+    const after = await cdp.evaluate(`({ path: location.pathname, store: window.AmplifonDemoStore.getState().store.selectedStoreId, referral: window.AmplifonDemoStore.getState().referral })`);
+    check(before.path.endsWith('/stores.html') && after.path.endsWith('/stores.html') && after.store === 'STORE-XUHUI-001' && after.referral.storeId === before.referral.storeId,
+      `normal store selection must not enter referral appointment flow (got ${JSON.stringify({ before, after })})`);
+  } catch (error) {
+    failures.push(`normal store selection isolation: ${error.message}`);
+  }
+
+  // Appointment confirmation is feedback-only and cannot mutate DemoStore.
+  try {
+    await cdp.send('Page.navigate', { url: pageUrl('appointment.html', '?flow=referral&store=STORE-XUHUI-001') });
+    await cdp.waitFor("location.pathname.endsWith('/appointment.html')", 'appointment page');
+    const before = await cdp.evaluate(`JSON.stringify(window.AmplifonDemoStore.getState())`);
+    await cdp.click('[data-appointment-confirm]');
+    const feedback = await cdp.evaluate(`document.querySelector('[data-appointment-feedback]')?.textContent.trim() || ''`);
+    const after = await cdp.evaluate(`JSON.stringify(window.AmplifonDemoStore.getState())`);
+    check(feedback.includes('本次原型不提交预约') && before === after, `appointment confirmation must be local feedback without state change (got ${JSON.stringify({ feedback, changed: before !== after })})`);
+  } catch (error) {
+    failures.push(`appointment confirmation boundary: ${error.message}`);
+  }
+
+  // Any visible R4 controls must not advance the referral beyond BOUND.
+  try {
+    await navigate('r4.html?identity=member');
+    await cdp.evaluate(`(() => { const store = window.AmplifonDemoStore; store.reset(); store.setIdentity('MEMBER'); for (const stage of ['SHARED', 'VIEWED', 'AUTHORIZED', 'BOUND']) store.advanceReferral(stage); })()`);
+    await cdp.waitFor(`window.AmplifonDemoStore.getState().referral.currentStage === 'BOUND'`, 'R4 BOUND fixture');
+    const initialStage = await cdp.evaluate(`window.AmplifonDemoStore.getState().referral.currentStage`);
+    const controls = await cdp.evaluate(`Array.from(document.querySelectorAll('[data-referral-advance]')).filter((node) => { const r = node.getBoundingClientRect(); return !node.hidden && !node.disabled && getComputedStyle(node).display !== 'none' && r.width > 0 && r.height > 0; }).length`);
+    for (let index = 0; index < controls; index += 1) await cdp.click('[data-referral-advance]');
+    const finalStage = await cdp.evaluate(`window.AmplifonDemoStore.getState().referral.currentStage`);
+    check(initialStage === 'BOUND' && finalStage === 'BOUND', `R4 visible controls must not advance beyond BOUND (got ${JSON.stringify({ initialStage, finalStage, controls })})`);
+  } catch (error) {
+    failures.push(`R4 control boundary: ${error.message}`);
+  }
+} finally {
+  await cdp.close();
+}
+
+assert.equal(failures.length, 0, `Referral appointment boundary violations (${failures.length}):\n${failures.map((failure) => `- ${failure}`).join('\n')}`);
+console.log('PASS referral → appointment boundary, privacy, store isolation, and no-submit contracts');

@@ -28,6 +28,34 @@ async function dashboardState(cdp) {
   })()`);
 }
 
+async function dashboardEvidenceModel(cdp) {
+  return cdp.evaluate(`(() => ({
+    records: Array.from(document.querySelectorAll('[data-evidence-referral-id]')).map((row) => ({
+      referralId: row.dataset.evidenceReferralId,
+      currentStage: row.querySelector('[data-stage]')?.textContent.trim(),
+    })),
+    rewardPoints: Number(document.querySelector('[data-dashboard-kpi="reward-points"]')?.textContent.trim().replace(/\\s*积分$/, '')),
+    rewardStatus: document.querySelector('[data-dashboard-kpi="reward-status"]')?.textContent.trim(),
+    renderedText: document.body.innerText,
+  }))()`);
+}
+
+async function seedBoundReferral(cdp) {
+  return cdp.evaluate(`(() => {
+    const store = window.AmplifonDemoStore;
+    store.reset();
+    ['SHARED', 'VIEWED', 'AUTHORIZED', 'BOUND'].forEach((stage) => store.advance(stage));
+    return store.getState().referral;
+  })()`);
+}
+
+function assertBoundOnlyEvidence(model, surface) {
+  assert.deepEqual(model.records.map((record) => [record.referralId, record.currentStage]), [['REF-DEMO-001', 'BOUND']], `${surface} must bind the one DemoStore referral at BOUND`);
+  assert.equal(model.rewardPoints, 0, `${surface} must show zero issued referral points at BOUND`);
+  assert.equal(model.rewardStatus, 'NOT_ELIGIBLE', `${surface} must retain the non-eligible reward status at BOUND`);
+  assert.doesNotMatch(model.renderedText, /预约已提交|已到店|PURCHASED|ISSUED|\\+500/, `${surface} must not claim an appointment, arrival, purchase, issued reward, or +500 points`);
+}
+
 async function visibleStoreActions(cdp) {
   return cdp.evaluate(`(() => Array.from(document.querySelectorAll('a[href],button,[data-dashboard-action],[role="button"]'))
     .filter((node) => {
@@ -43,12 +71,14 @@ try {
   await mkdir(screenshots, { recursive: true });
 
   await cdp.navigate('dashboard.html', DESKTOP_1440);
-  await cdp.screenshot(path.join(screenshots, 'dashboard-hq-default-1440x900.png'));
+  await seedBoundReferral(cdp);
+  await cdp.screenshot(path.join(screenshots, 'figma-dashboard-hq-1440x900-default.png'));
   const initial = await dashboardState(cdp);
   check(
     JSON.stringify(initial) === JSON.stringify({ view: 'hq', scope: 'hq', node: 'CN', level: 'HQ', path: 'CN', records: '1', rows: 1, count: '1', purchase: '0' }),
     `HQ default must render one scoped DemoStore record and a derived funnel (got ${JSON.stringify(initial)})`,
   );
+  assertBoundOnlyEvidence(await dashboardEvidenceModel(cdp), 'HQ dashboard');
 
   for (const [nodeId, level] of hierarchy) {
     await cdp.click(`[data-org-node="${nodeId}"]`);
@@ -65,7 +95,6 @@ try {
   check((await dashboardState(cdp))?.node === 'EAST-1', 'breadcrumb click must return CITY → REGION');
   await cdp.click('[data-org-node="SHANGHAI"]');
   check((await dashboardState(cdp))?.level === 'CITY', 'direct-child control must allow REGION → CITY again after breadcrumb return');
-  await cdp.screenshot(path.join(screenshots, 'dashboard-hq-city-1440x900.png'));
 
   await cdp.navigate('dashboard.html', DESKTOP_1440);
   const sibling = await cdp.evaluate(`(() => ({ children: window.AmplifonOps.getAllowedChildren('CN'), result: window.AmplifonOps.drillTo('SOUTH') }))()`);
@@ -77,12 +106,13 @@ try {
   );
 
   await cdp.navigate('dashboard_store.html', DESKTOP_1440);
-  await cdp.screenshot(path.join(screenshots, 'dashboard-store-1440x900-default.png'));
+  await cdp.screenshot(path.join(screenshots, 'figma-dashboard-store-1440x900-default.png'));
   const storeDefault = await dashboardState(cdp);
   check(
     JSON.stringify(storeDefault) === JSON.stringify({ view: 'store', scope: 'store', node: 'STORE-XUHUI-001', level: 'STORE', path: 'STORE-XUHUI-001', records: '1', rows: 1, count: '1', purchase: '0' }),
     `store default must expose only its authorized store and its scoped default record (got ${JSON.stringify(storeDefault)})`,
   );
+  assertBoundOnlyEvidence(await dashboardEvidenceModel(cdp), 'Store dashboard');
   const actions = await visibleStoreActions(cdp);
   check(actions.every((entry) => !/dashboard\.html|总部|select-hq|setDashboardView/i.test(`${entry.href} ${entry.action} ${entry.text}`)), `store dashboard must not render HQ href/action/promotion (got ${JSON.stringify(actions)})`);
   for (const action of actions) {
@@ -94,22 +124,17 @@ try {
     );
   }
 
-  await cdp.evaluate(`(() => {
-    const store = window.AmplifonDemoStore;
-    store.reset();
-    store.advance('SHARED'); store.advance('VIEWED'); store.advance('AUTHORIZED'); store.advance('BOUND');
-    store.advance('ARRIVED'); store.advance('TESTED'); store.advance('PURCHASED'); store.issueReferralReward(500);
-  })()`);
   await cdp.navigate('dashboard.html', DESKTOP_1440);
   await cdp.click('[data-org-node="EAST"]');
-  const postR4Hq = await dashboardState(cdp);
-  check(postR4Hq?.records === '1' && postR4Hq?.rows === 1 && postR4Hq?.purchase === '1', `HQ descendant scope must derive post-R4 record and purchase funnel from DemoStore (got ${JSON.stringify(postR4Hq)})`);
+  const boundHq = await dashboardState(cdp);
+  check(boundHq?.records === '1' && boundHq?.rows === 1 && boundHq?.purchase === '0', `HQ descendant scope must derive the BOUND DemoStore record with no purchase funnel (got ${JSON.stringify(boundHq)})`);
+  assertBoundOnlyEvidence(await dashboardEvidenceModel(cdp), 'HQ descendant dashboard');
   const referralScope = await cdp.evaluate(`window.AmplifonDemoStore.getState().referral.storeId`);
   check(referralScope === 'STORE-XUHUI-001', `DemoStore referral must persist explicit store scope (got ${JSON.stringify(referralScope)})`);
   await cdp.navigate('dashboard_store.html', DESKTOP_1440);
-  const postR4Store = await dashboardState(cdp);
-  check(postR4Store?.records === '1' && postR4Store?.rows === 1 && postR4Store?.purchase === '1', `authorized store must retain post-R4 scoped evidence after reload (got ${JSON.stringify(postR4Store)})`);
-  await cdp.screenshot(path.join(screenshots, 'dashboard-store-1440x900-post-r4-persistence.png'));
+  const boundStore = await dashboardState(cdp);
+  check(boundStore?.records === '1' && boundStore?.rows === 1 && boundStore?.purchase === '0', `authorized store must retain BOUND-only scoped evidence after reload (got ${JSON.stringify(boundStore)})`);
+  assertBoundOnlyEvidence(await dashboardEvidenceModel(cdp), 'Store dashboard after reload');
 } catch (error) {
   failures.push(`browser runtime: ${error.stack || error.message}`);
 } finally {
@@ -120,4 +145,4 @@ assert.equal(failures.length, 0, `Dashboard drilldown violations (${failures.len
 console.log('PASS HQ/store desktop scope roots and no store-to-HQ promotion path');
 console.log('PASS direct-child drilldown, CITY → REGION breadcrumb click, and return to CITY');
 console.log('PASS scoped DemoStore record, KPI, funnel, and empty sibling behavior');
-console.log('PASS reset-default and post-R4 persistence screenshots are separately captured');
+console.log('PASS BOUND-only HQ/store evidence is captured in the approved desktop screenshots');

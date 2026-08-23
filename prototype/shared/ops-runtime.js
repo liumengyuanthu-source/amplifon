@@ -46,7 +46,7 @@
       count: records.length,
       stage: referral?.currentStage || '待 IT 接口确认',
       rewardStatus: referral?.rewardStatus || '待 IT 接口确认',
-      rewardPoints: pointsEntry?.points ?? null,
+      rewardPoints: pointsEntry?.points ?? 0,
       funnel: {
         invite: records.filter(function (record) { return stageAtLeast(record.currentStage, 'CREATED'); }).length,
         bind: records.filter(function (record) { return stageAtLeast(record.currentStage, 'BOUND'); }).length,

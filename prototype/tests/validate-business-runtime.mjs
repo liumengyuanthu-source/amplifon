@@ -117,6 +117,34 @@ async function checkLocalIntegrationSurface(cdp, pageName) {
   );
 }
 
+async function seedBoundReferral(cdp) {
+  return cdp.evaluate(`(() => {
+    const store = window.AmplifonDemoStore;
+    store.reset();
+    ['SHARED', 'VIEWED', 'AUTHORIZED', 'BOUND'].forEach((stage) => store.advance(stage));
+    return store.getState().referral;
+  })()`);
+}
+
+async function dashboardEvidenceModel(cdp) {
+  return cdp.evaluate(`(() => ({
+    records: Array.from(document.querySelectorAll('[data-evidence-referral-id]')).map((row) => ({
+      referralId: row.dataset.evidenceReferralId,
+      currentStage: row.querySelector('[data-stage]')?.textContent.trim(),
+    })),
+    rewardPoints: Number(document.querySelector('[data-dashboard-kpi="reward-points"]')?.textContent.trim().replace(/\\s*积分$/, '')),
+    rewardStatus: document.querySelector('[data-dashboard-kpi="reward-status"]')?.textContent.trim(),
+    renderedText: document.body.innerText,
+  }))()`);
+}
+
+function assertBoundOnlyEvidence(model, surface) {
+  assert.deepEqual(model.records.map((record) => [record.referralId, record.currentStage]), [['REF-DEMO-001', 'BOUND']], `${surface} must bind the one DemoStore referral at BOUND`);
+  assert.equal(model.rewardPoints, 0, `${surface} must show zero issued referral points at BOUND`);
+  assert.equal(model.rewardStatus, 'NOT_ELIGIBLE', `${surface} must retain the non-eligible reward status at BOUND`);
+  assert.doesNotMatch(model.renderedText, /预约已提交|已到店|PURCHASED|ISSUED|\\+500/, `${surface} must not claim an appointment, arrival, purchase, issued reward, or +500 points`);
+}
+
 const cdp = await launchBrowser(root);
 try {
   console.log('INFO Chrome system Chrome');
@@ -137,23 +165,25 @@ try {
   await cdp.clickAndWaitForFile('[data-nav="r1.html"]', 'r1.html');
   await cdp.clickAndWaitForFile('[data-nav="r2.html"]', 'r2.html');
   check(await visible(cdp, '[data-referral-poster]'), 'R1 -> R2 should render the invitation poster');
-  await cdp.click('[data-action="share"]');
-  check(await visible(cdp, '[data-share-sheet]'), 'R2 share action should open a visible share sheet');
-  check((await bodyText(cdp)).includes('演示分享'), 'share sheet should disclose demo-only behavior');
-
-  await cdp.navigate('r1.html', MOBILE_390);
-  await cdp.clickAndWaitForFile('[data-nav="r4.html"]', 'r4.html');
-  check(/积分|到账|奖励/.test(await bodyText(cdp)), 'R1 progress should open R4 mock reward progress/results');
-  await cdp.navigate('r2.html', MOBILE_390);
+  await cdp.click('[data-share-channel="WECHAT_FRIEND"]');
+  check((await bodyText(cdp)).includes('本地演示，不会实际发送或保存'), 'R2 share action should disclose local-only behavior');
+  check(await visible(cdp, '[data-invitee-demo-link]'), 'R2 share action should reveal the simulated invitee entry');
   await cdp.clickAndWaitForFile('[data-invitee-demo-link]', 'r3.html');
   const r3Text = await bodyText(cdp);
   check(r3Text.includes('王阿姨'), 'R3 should show 王阿姨 mock referral context');
   check(/手机号|听力检查/.test(r3Text), 'R3 should show invitee verification and hearing-service copy');
-  await cdp.evaluate(`document.querySelector('[data-referral-phone]').value = '8826'`);
   await cdp.click('[data-referral-verify]');
-  await cdp.waitFor(`AmplifonDemoStore.getState().identity.mode === 'INVITEE' && AmplifonDemoStore.getState().identity.bindingStatus === 'BOUND'`, 'invitee remains bound outside member mode');
-  await cdp.clickAndWaitForFile('[data-invitee-completion] a[href="hearing-test.html"]', 'hearing-test.html');
-  check((await cdp.evaluate(`AmplifonDemoStore.getState().identity.mode`)) === 'INVITEE', 'R3 completion should keep the recipient in INVITEE mode');
+  await cdp.waitFor(`AmplifonDemoStore.getState().identity.mode === 'INVITEE' && AmplifonDemoStore.getState().identity.bindingStatus === 'BOUND' && AmplifonDemoStore.getState().referral.currentStage === 'BOUND'`, 'invitee remains bound outside member mode');
+  await cdp.clickAndWaitForFile('[data-referral-store-entry]', 'stores.html');
+  check((await bodyText(cdp)).includes('选择服务门店'), 'bound invitee should continue to the referral store selection context');
+  await cdp.clickAndWaitForFile('[data-store-card][data-store-id="STORE-XUHUI-001"] [data-store-action="select"]', 'appointment.html');
+  check((await cdp.evaluate(`AmplifonDemoStore.getState().referral.currentStage`)) === 'BOUND', 'arriving at the appointment entry must retain the BOUND referral stage');
+  check((await bodyText(cdp)).includes('本次原型演示到预约页面'), 'appointment entry should state the no-submit boundary');
+  check((await cdp.evaluate(`AmplifonDemoStore.getState().appointments`)) === undefined, 'appointment entry must not create an appointment object');
+
+  await navigateWithIdentity(cdp, 'r4.html', 'member');
+  const progressText = await bodyText(cdp);
+  check(progressText.includes('李伯伯 · 已绑定') && progressText.includes('待测听'), 'R4 should show the BOUND record as 李伯伯已绑定 / 待测听');
 
   await cdp.navigate('stores.html', MOBILE_390);
   const storesText = await bodyText(cdp);
@@ -274,6 +304,9 @@ try {
   check(await visible(cdp, '[data-loyalty-summary]'), 'benefits should expose the Section 1 loyalty summary');
   check(await visible(cdp, '[data-demo-balance]'), 'benefits should expose the data-driven points balance');
 
+  await seedBoundReferral(cdp);
+  await cdp.navigate('dashboard.html', DESKTOP_1440);
+  assertBoundOnlyEvidence(await dashboardEvidenceModel(cdp), 'HQ dashboard');
   await cdp.navigate('dashboard_store.html', DESKTOP_1440);
   const storeDashboard = await cdp.evaluate(`(() => {
     const root = document.querySelector('[data-dashboard-root]');
@@ -289,6 +322,7 @@ try {
     JSON.stringify(storeDashboard) === JSON.stringify({ scope: 'store', node: 'STORE-XUHUI-001', hierarchyControls: 0, referralId: 'REF-DEMO-001' }),
     `store dashboard must bind the same local referral record without HQ controls (got ${JSON.stringify(storeDashboard)})`,
   );
+  assertBoundOnlyEvidence(await dashboardEvidenceModel(cdp), 'Store dashboard');
 } catch (error) {
   failures.push(`browser runtime: ${error.stack || error.message}`);
 } finally {
@@ -304,4 +338,4 @@ console.log('PASS runtime stable service, QR, tier, and balance selectors');
 console.log('PASS runtime member can use private products, points, and order entries');
 console.log('PASS runtime hearing completion analytics, store.intent actions, and maintenance -> store journey');
 console.log('PASS runtime store actions make zero new-context calls and request zero external targets');
-console.log('PASS store dashboard reuses DemoStore evidence and remains locked to its authorized store');
+console.log('PASS HQ/store dashboards reuse BOUND-only DemoStore evidence and Store remains authorization-locked');

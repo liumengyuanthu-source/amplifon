@@ -6,7 +6,7 @@
 ## 线上验收（2026-08-22）
 
 - 公开目录：[prototype/](index.html)
-- 手机入口：[常规首页](screens/home.html)
+- 手机入口：[推荐有礼演示](screens/r1.html?identity=member)
 - PC 入口：[总部驾驶舱](screens/dashboard.html) · [门店驾驶舱](screens/dashboard_store.html)
 - 线上功能验收来源提交：`6b3bae6745f857a0e4ddac4e89300cf7d60bffa5`
 - 验收时间：`2026-08-22 06:42 CST (+0800)`

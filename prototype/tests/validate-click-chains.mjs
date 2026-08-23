@@ -151,8 +151,8 @@ if (!readFileSync(join(screensRoot, 'r2.html'), 'utf8').includes('data-poster-na
 if (!r3Html.includes('data-referral-phone')) failures.push('r3.html should expose invitee phone-last-four verification');
 if (!r3Html.includes('data-referral-bound-state')) failures.push('r3.html should expose the bound invitee state');
 if (!r3Html.includes('data-referral-store-entry')) failures.push('r3.html should expose the referral store entry');
-if (!prototypeRuntime.includes("location.href = 'appointment.html?flow=referral&store='")) failures.push('referral store selection should navigate to appointment entry');
-if (!prototypeRuntime.includes("+ '&invitee=' + encodeURIComponent(referralContext.inviteeLeadId || '')")) failures.push('appointment entry should preserve invitee lead context');
+const referralAppointmentRoute = /if \(action === 'select' && referralContext\.active\)\s*\{\s*location\.href = 'appointment\.html\?flow=referral&store=' \+ encodeURIComponent\(storeId\)\s*\+ '&invitee=' \+ encodeURIComponent\(referralContext\.inviteeLeadId \|\| ''\);/s;
+if (!referralAppointmentRoute.test(prototypeRuntime)) failures.push('referral-context store selection should navigate to appointment.html with store and invitee query parameters');
 if (graph['r3.html'].has('r4.html')) failures.push('r3.html must not route an INVITEE into member-owned R4 progress');
 assert.equal(graph['r3.html'].has('hearing-test.html'), false);
 assert.equal(graph['r3.html'].has('stores.html'), true);

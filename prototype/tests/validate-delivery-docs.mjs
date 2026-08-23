@@ -222,4 +222,47 @@ for (const [label, source] of [
   }
 }
 
+// The recording package is deliberately split into a portrait mobile journey
+// and a short desktop operations journey.  These checks keep the narration,
+// subtitles and capture plan aligned with the appointment-entry boundary.
+const demoRoot = path.resolve(root, '..', '..', '..', 'demo');
+const voiceoverPath = path.join(docs, 'demo-voiceover-script.md');
+assert.ok(existsSync(voiceoverPath), 'tracked dual-video voiceover script exists');
+const voiceover = readFileSync(voiceoverPath, 'utf8');
+const mobileSection = voiceover.match(/## 视频一：移动端[\s\S]*?(?=## 视频二：PC Dashboard)/)?.[0] || '';
+const pcSection = voiceover.match(/## 视频二：PC Dashboard[\s\S]*/)?.[0] || '';
+assert.match(voiceover, /王阿姨/, 'voiceover names Wang');
+assert.match(voiceover, /李伯伯/, 'voiceover names Li');
+assert.match(voiceover, /上善若水/, 'voiceover retains Li’s WeChat nickname');
+assert.match(voiceover, /进入现有门店预约流程/, 'voiceover names the appointment-entry boundary');
+assert.match(voiceover, /本次演示到预约页面/, 'voiceover stops the invitee at appointment entry');
+assert.doesNotMatch(mobileSection, /继续.*听力测试|已到店|已购机|推荐奖励.*到账/, 'mobile narration excludes hearing progression and referral reward issuance');
+assert.doesNotMatch(pcSection, /积分奖励已发放|PURCHASED|ISSUED/, 'PC narration excludes issued reward and purchased claims');
+assert.match(mobileSection, /105[–-]120\s*秒/, 'mobile target duration is 105–120 seconds');
+assert.match(pcSection, /45[–-]60\s*秒/, 'PC target duration is 45–60 seconds');
+
+function parseSrt(source, label) {
+  const entries = source.trim().split(/\n\s*\n/).map((block) => {
+      const match = block.match(/^(\d+)\n(\d\d):(\d\d):(\d\d),(\d\d\d) --> (\d\d):(\d\d):(\d\d),(\d\d\d)\n([\s\S]+)$/);
+      assert.ok(match, `${label} cue is valid SRT`);
+      const toSeconds = (offset) => Number(match[offset]) * 3600 + Number(match[offset + 1]) * 60 + Number(match[offset + 2]) + Number(match[offset + 3]) / 1000;
+      return { index: Number(match[1]), start: toSeconds(2), end: toSeconds(6), text: match[10] };
+    });
+  assert.ok(entries.length > 0, `${label} has cues`);
+  entries.forEach((entry, index) => {
+    assert.equal(entry.index, index + 1, `${label} cue numbering is sequential`);
+    assert.ok(entry.end > entry.start, `${label} cue ${entry.index} has positive duration`);
+    if (index) assert.ok(entry.start >= entries[index - 1].end, `${label} cue ${entry.index} does not overlap`);
+  });
+  return entries;
+}
+const mobileSrt = parseSrt(readFileSync(path.join(demoRoot, 'mobile', 'amplifon_referral2_mobile_demo.srt'), 'utf8'), 'mobile SRT');
+const pcSrt = parseSrt(readFileSync(path.join(demoRoot, 'pc', 'amplifon_referral2_pc_dashboard.srt'), 'utf8'), 'PC SRT');
+assert.ok(mobileSrt.at(-1).end >= 105 && mobileSrt.at(-1).end <= 120, 'mobile SRT is 105–120 seconds');
+assert.ok(pcSrt.at(-1).end >= 45 && pcSrt.at(-1).end <= 60, 'PC SRT is 45–60 seconds');
+assert.match(mobileSrt.map((entry) => entry.text).join('\n'), /门店预约/, 'mobile subtitles reach appointment entry');
+assert.doesNotMatch(mobileSrt.map((entry) => entry.text).join('\n'), /听力测试|已到店|已购机|奖励到账/, 'mobile subtitles respect the appointment-entry boundary');
+assert.match(pcSrt.map((entry) => entry.text).join('\n'), /BOUND/, 'PC subtitles show the BOUND record');
+assert.doesNotMatch(pcSrt.map((entry) => entry.text).join('\n'), /PURCHASED|ISSUED|奖励已发放/, 'PC subtitles exclude reward issuance');
+
 console.log(`PASS ${files.length} Phase 1 handoff documents; PASS field/API/test/traceability gates`);

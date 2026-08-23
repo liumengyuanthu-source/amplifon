@@ -38,3 +38,13 @@ All eight named captures were inspected once in a combined reference/implementat
 - Responsive/Figma-responsive matrices and run-all registration.
 - Exact R3 selector, appointment staged 400 geometry, and shared PC KPI typography fixes.
 - Verified pre-existing QR integration: `prototype/assets/demo-qr.svg`, `prototype/screens/code.html`, and `prototype/tests/validate-qr-integrity.mjs`.
+
+## Fix Round 1 — Review Gate Strengthening
+
+- Tightened PC overflow to require both `documentClientWidth <= innerWidth` and `scrollWidth <= documentClientWidth`, with no pixel tolerance.
+- Strengthened the legacy gate at both origin and scroll end to enumerate visible app content, require non-empty content and persistent-shell regions, and compare that content with the fixed header, footer, and support control. The sole named overlay exclusion is the appointment support control over the safe hero-photo corner; CTAs and other content remain protected.
+- Mutation RED proof: temporarily moved the appointment support control over the form/CTA region. The strengthened gate failed with four explicit support-vs-content overlaps across 390px and 430px appointment states. The mutation was then removed.
+- Restored `node prototype/tests/validate-referral-legacy-fidelity.mjs` — PASS; overflow 0, overlap 0, fixed shell stable, eight named PNGs refreshed.
+- `node prototype/tests/validate-responsive.mjs` — PASS under the strict PC comparison; viewport overflow 0 and no source defect exposed.
+- `node prototype/tests/validate-figma-responsive.mjs` — PASS; 20 mobile pages plus 375/390/430 acceptance, desktop stage, and 125% font scale. The initial sandboxed Chrome-debugger launch was unavailable; the same focused validator passed when rerun with browser-launch permission.
+- No production source change was required in this fix round. Full suite remains intentionally deferred to Task 11.

@@ -67,11 +67,28 @@ async function inspectPosition(cdp, route, name, selectors, viewport, fontScale,
       const rect = node.getBoundingClientRect();
       return { left:rect.left, top:rect.top, right:rect.right, bottom:rect.bottom, width:rect.width, height:rect.height };
     };
+    const clipped = (node) => {
+      const raw = box(node);
+      if (!raw) return null;
+      const rect = {
+        left:Math.max(0,raw.left), top:Math.max(0,raw.top),
+        right:Math.min(innerWidth,raw.right), bottom:Math.min(innerHeight,raw.bottom),
+      };
+      for (let parent=node.parentElement; parent; parent=parent.parentElement) {
+        const style=getComputedStyle(parent);
+        if (/(auto|scroll|hidden|clip)/.test(style.overflow + style.overflowX + style.overflowY)) {
+          const parentRect=box(parent);
+          rect.left=Math.max(rect.left,parentRect.left); rect.top=Math.max(rect.top,parentRect.top);
+          rect.right=Math.min(rect.right,parentRect.right); rect.bottom=Math.min(rect.bottom,parentRect.bottom);
+        }
+      }
+      return { ...rect, width:Math.max(0,rect.right-rect.left), height:Math.max(0,rect.bottom-rect.top) };
+    };
     const visible = (node) => {
       if (!node || node.hidden) return false;
-      const style = getComputedStyle(node); const rect = box(node);
+      const style = getComputedStyle(node); const rect = clipped(node);
       return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) !== 0
-        && rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.left < innerWidth && rect.bottom > 0 && rect.top < innerHeight;
+        && rect.width > 0 && rect.height > 0;
     };
     const overlap = (a, b) => a && b && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
     const scroll = document.querySelector('.app-scroll');
@@ -87,6 +104,34 @@ async function inspectPosition(cdp, route, name, selectors, viewport, fontScale,
         fixedControls[index].getAttribute('aria-label') || fixedControls[index].textContent.trim(),
         fixedControls[next].getAttribute('aria-label') || fixedControls[next].textContent.trim(),
       ]);
+    }
+    const contentSelector = 'a,button,input,label,h1,h2,h3,p,b,strong,small,img';
+    const contentCandidates = Array.from(scroll?.querySelectorAll(contentSelector) ?? []).filter((node) => {
+      if (!visible(node)) return false;
+      if (node.matches('img,input,a,button,label')) return true;
+      return Array.from(node.childNodes).some((child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim());
+    });
+    const persistentRegions = [
+      ['header',header], ['footer',footer], ['support',support],
+    ].filter(([,node]) => visible(node));
+    const intentionalOverlayExclusions = [
+      { persistent:'support', selector:'.appointment-hero', reason:'appointment 400 may occupy the safe hero-photo corner' },
+    ];
+    const fixedContentOverlaps = [];
+    const appliedOverlayExclusions = [];
+    for (const [persistentName,persistentNode] of persistentRegions) for (const node of contentCandidates) {
+      if (!overlap(box(persistentNode),clipped(node))) continue;
+      const exclusion=intentionalOverlayExclusions.find((item) => item.persistent === persistentName && node.matches(item.selector));
+      if (exclusion) { appliedOverlayExclusions.push(exclusion); continue; }
+      fixedContentOverlaps.push({
+        persistent:persistentName,
+        selector:node.matches('[data-appointment-confirm]') ? '[data-appointment-confirm]'
+          : node.matches('[data-referral-verify]') ? '[data-referral-verify]'
+          : node.matches('[data-share-channel]') ? '[data-share-channel]'
+          : node.tagName.toLowerCase() + (node.className ? '.' + String(node.className).trim().split(/\s+/).join('.') : ''),
+        text:node.getAttribute('aria-label') || node.textContent.trim().replace(/\s+/g,' ').slice(0,60),
+        persistentRect:box(persistentNode), contentRect:clipped(node),
+      });
     }
     const majorControls = Array.from(document.querySelectorAll([
       '[data-back-control]', '[data-share-channel]', '[data-referral-verify]', '[data-referral-store-entry]',
@@ -121,6 +166,10 @@ async function inspectPosition(cdp, route, name, selectors, viewport, fontScale,
       footer:box(footer),
       support:visible(support) ? box(support) : null,
       fixedControlOverlaps,
+      fixedContentOverlaps,
+      contentCandidateCount:contentCandidates.length,
+      persistentRegionCount:persistentRegions.length,
+      appliedOverlayExclusions,
       majorControls,
       textNodes,
       key,
@@ -147,6 +196,9 @@ async function inspectPosition(cdp, route, name, selectors, viewport, fontScale,
   check(snapshot.header && snapshot.header.top >= -1 && snapshot.header.bottom <= snapshot.height + 1, `${context}: header escaped fixed shell ${JSON.stringify(snapshot.header)}`);
   check(snapshot.footer && snapshot.footer.top >= -1 && snapshot.footer.bottom <= snapshot.height + 1, `${context}: footer escaped fixed shell ${JSON.stringify(snapshot.footer)}`);
   check(snapshot.fixedControlOverlaps.length === 0, `${context}: fixed controls overlap ${JSON.stringify(snapshot.fixedControlOverlaps)}`);
+  check(snapshot.contentCandidateCount > 0, `${context}: fixed/content overlap gate is vacuous (no visible app content)`);
+  check(snapshot.persistentRegionCount >= 2, `${context}: fixed/content overlap gate is vacuous (only ${snapshot.persistentRegionCount} persistent region)`);
+  check(snapshot.fixedContentOverlaps.length === 0, `${context}: fixed header/footer/400 obscures visible app content ${JSON.stringify(snapshot.fixedContentOverlaps)}`);
   for (const item of snapshot.key) check(item.count > 0 && item.visible, `${context}: required selector ${item.selector} missing or unreachable ${JSON.stringify(item)}`);
   for (const control of snapshot.majorControls) check(control.width >= 44 && control.height >= 44, `${context}: control below 44x44 ${JSON.stringify(control)}`);
   if (fontScale === 1.25) {

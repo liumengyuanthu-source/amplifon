@@ -252,7 +252,7 @@ async function inspect(cdp, file, viewport, fontScale, kind) {
   check(result.innerWidth === viewport.width && result.innerHeight === viewport.height,
     `${context}: viewport mismatch ${result.innerWidth}x${result.innerHeight}`);
   if (kind === 'pc') {
-    check(result.scrollWidth <= result.innerWidth && result.scrollWidth <= result.documentClientWidth + 1,
+    check(result.documentClientWidth <= result.innerWidth && result.scrollWidth <= result.documentClientWidth,
       `${context}: PC document horizontal overflow ${result.scrollWidth}/${result.documentClientWidth}/${result.innerWidth}`);
   } else {
     check(result.scrollWidth === result.innerWidth,

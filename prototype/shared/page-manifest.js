@@ -9,6 +9,7 @@
     { file: 'hearing-test.html', kind: 'mobile', title: '听力测试', backTarget: 'service.html', screenId: 'MP-HEARING-TEST-01', figmaNode: '2827:96', sourceLevel: 'node-context' },
     { file: 'stores.html', kind: 'mobile', title: '门店列表', backTarget: 'service.html', screenId: 'MP-STORES-01', figmaNode: '2827:1315', sourceLevel: 'node-context' },
     { file: 'store-detail.html', kind: 'mobile', title: '门店详情', backTarget: 'stores.html', screenId: 'MP-STORE-DETAIL-01', figmaNode: '2827:2019', sourceLevel: 'node-context' },
+    { file: 'appointment.html', kind: 'mobile', title: '门店预约', backTarget: 'stores.html?flow=referral&invitee=LEAD-DEMO-001', screenId: 'MP-APPOINTMENT-ENTRY-01', figmaNode: 'legacy:store-appointment-entry', sourceLevel: 'legacy-screenshot' },
     { file: 'mall.html', kind: 'mobile', title: '积分商城', backTarget: 'benefits.html', screenId: 'MP-MALL-01', figmaNode: '2829:2993', sourceLevel: 'node-context' },
     { file: 'mall-product.html', kind: 'mobile', title: '商品详情', backTarget: 'mall.html', screenId: 'MP-MALL-PRODUCT-01', figmaNode: '2829:2523', sourceLevel: 'node-context' },
     { file: 'mall-confirm.html', kind: 'mobile', title: '确认兑换', backTarget: 'mall-product.html', screenId: 'MP-MALL-CONFIRM-01', figmaNode: '2831:3375', sourceLevel: 'node-context' },

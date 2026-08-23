@@ -34,17 +34,64 @@ try {
     await cdp.click('[data-referral-verify]');
     await cdp.waitFor("window.AmplifonDemoStore.getState().referral.currentStage==='BOUND'", 'invitee bound');
     await cdp.click('[data-referral-store-entry]');
+    await cdp.waitFor("document.body.dataset.referralFlow === 'true'", 'referral store list');
+    const storeList = await cdp.evaluate(`({
+      title: document.querySelector('header h1')?.textContent.trim(),
+      stage: window.AmplifonDemoStore.getState().referral.currentStage,
+      views: window.AmplifonDemoStore.getEvents().filter((event) => event.eventName === 'store_list_view'),
+    })`);
+    check(storeList.title === '选择服务门店' && storeList.stage === 'BOUND'
+      && storeList.views.length === 1 && storeList.views[0].source === 'referral',
+    `referral store list must identify its source without advancing stage (got ${JSON.stringify(storeList)})`);
     await cdp.click('[data-store-id="STORE-XUHUI-001"] [data-store-action="select"]');
     await cdp.waitFor("location.pathname.endsWith('/appointment.html')", 'appointment entry');
 
     const state = await cdp.evaluate(`window.AmplifonDemoStore.getState()`);
     const events = await cdp.evaluate(`window.AmplifonDemoStore.getEvents()`);
+    const appointmentSurface = await cdp.evaluate(`(() => {
+      const entry = document.querySelector('[data-appointment-entry]');
+      const fields = Object.fromEntries(Array.from(document.querySelectorAll('[data-appointment-field]'))
+        .map((node) => [node.dataset.appointmentField, node.textContent.trim()]));
+      return {
+        search: location.search,
+        storeId: entry?.dataset.storeId,
+        name: document.querySelector('input[name="name"]')?.value,
+        phone: document.querySelector('input[name="phone"]')?.value,
+        readonly: Array.from(document.querySelectorAll('[data-appointment-entry] input')).every((node) => node.readOnly),
+        fields,
+        boundary: document.querySelector('[data-appointment-boundary]')?.textContent.trim(),
+        tabbar: Boolean(document.querySelector('.tabbar')),
+        support: (${visible.toString()})(document.querySelector('[data-support-button]')),
+        backTarget: document.body.dataset.backTarget,
+      };
+    })()`);
     assert.equal(state.referral.currentStage, 'BOUND');
     assert.equal(state.referral.inviteeLeadId, 'LEAD-DEMO-001');
     assert.equal(state.referral.storeId, 'STORE-XUHUI-001');
+    assert.equal(state.store.selectedStoreId, 'STORE-XUHUI-001');
     assert.equal(Object.hasOwn(state, 'appointment'), false);
-    assert.equal(events.filter((event) => event.eventName === 'appointment_page_view').length, 1);
+    assert.deepEqual(events.filter((event) => event.eventName === 'store_selected').map((event) => ({
+      referralId: event.referralId,
+      inviteeLeadId: event.inviteeLeadId,
+      storeId: event.storeId,
+    })), [{ referralId: 'REF-DEMO-001', inviteeLeadId: 'LEAD-DEMO-001', storeId: 'STORE-XUHUI-001' }]);
+    assert.deepEqual(events.filter((event) => event.eventName === 'appointment_page_view').map((event) => ({
+      source: event.source,
+      storeId: event.storeId,
+    })), [{ source: 'referral', storeId: 'STORE-XUHUI-001' }]);
     assert.equal(events.some((event) => /^appointment_(submit|confirmed|synced)$/.test(event.eventName)), false);
+    assert.deepEqual(appointmentSurface, {
+      search: '?flow=referral&store=STORE-XUHUI-001&invitee=LEAD-DEMO-001',
+      storeId: 'STORE-XUHUI-001',
+      name: '李伯伯',
+      phone: '152****6755',
+      readonly: true,
+      fields: { date: '请选择日期', time: '请选择时间', staff: '请选择服务店员' },
+      boundary: '本次原型演示到预约页面；后续沿用现有门店预约流程。',
+      tabbar: false,
+      support: true,
+      backTarget: 'stores.html?flow=referral&invitee=LEAD-DEMO-001',
+    });
   } catch (error) {
     failures.push(`referral → appointment journey: ${error.message}`);
   }
@@ -75,10 +122,10 @@ try {
   // Ordinary store selection remains isolated from the referral flow.
   try {
     await navigate('stores.html?identity=member');
-    const before = await cdp.evaluate(`({ path: location.pathname, referral: window.AmplifonDemoStore.getState().referral })`);
+    const before = await cdp.evaluate(`({ path: location.pathname, stage: window.AmplifonDemoStore.getState().referral.currentStage })`);
     await cdp.click('[data-store-id="STORE-XUHUI-001"] [data-store-action="select"]');
-    const after = await cdp.evaluate(`({ path: location.pathname, store: window.AmplifonDemoStore.getState().store.selectedStoreId, referral: window.AmplifonDemoStore.getState().referral })`);
-    check(before.path.endsWith('/stores.html') && after.path.endsWith('/stores.html') && after.store === 'STORE-XUHUI-001' && after.referral.storeId === before.referral.storeId,
+    const after = await cdp.evaluate(`({ path: location.pathname, store: window.AmplifonDemoStore.getState().store.selectedStoreId, stage: window.AmplifonDemoStore.getState().referral.currentStage })`);
+    check(before.path.endsWith('/stores.html') && after.path.endsWith('/stores.html') && after.store === 'STORE-XUHUI-001' && after.stage === before.stage,
       `normal store selection must not enter referral appointment flow (got ${JSON.stringify({ before, after })})`);
   } catch (error) {
     failures.push(`normal store selection isolation: ${error.message}`);
@@ -87,17 +134,20 @@ try {
   // Appointment confirmation is feedback-only and cannot mutate DemoStore.
   try {
     await cdp.evaluate(`window.AmplifonDemoStore.reset()`);
-    await cdp.send('Page.navigate', { url: pageUrl('appointment.html', '?flow=referral&store=STORE-XUHUI-001') });
+    await cdp.send('Page.navigate', { url: pageUrl('appointment.html', '?flow=referral&store=STORE-XUHUI-001&invitee=LEAD-DEMO-001') });
     await cdp.waitFor("location.pathname.endsWith('/appointment.html')", 'appointment page');
+    await cdp.waitFor('Boolean(window.AmplifonDemoStore)', 'appointment runtime');
     const before = await cdp.evaluate(`JSON.stringify(window.AmplifonDemoStore.getState())`);
+    const beforeEventCount = await cdp.evaluate(`window.AmplifonDemoStore.getEvents().length`);
     await cdp.click('[data-appointment-confirm]');
-    const feedback = await cdp.evaluate(`document.querySelector('[data-appointment-feedback]')?.textContent.trim() || ''`);
+    const feedback = await cdp.evaluate(`document.querySelector('[data-appointment-boundary]')?.textContent.trim() || ''`);
     const after = await cdp.evaluate(`JSON.stringify(window.AmplifonDemoStore.getState())`);
     const events = await cdp.evaluate(`window.AmplifonDemoStore.getEvents()`);
-    check(feedback.includes('本次原型不提交预约') && before === after
+    check(feedback === '后续沿用现有门店预约流程，本次原型不提交预约' && before === after
+      && events.length === beforeEventCount
       && events.filter((event) => event.eventName === 'appointment_page_view').length === 1
       && !events.some((event) => /^appointment_(submit|confirmed|synced)$/.test(event.eventName)),
-    `appointment confirmation must be local feedback without state/event mutation (got ${JSON.stringify({ feedback, changed: before !== after, appointmentPageViews: events.filter((event) => event.eventName === 'appointment_page_view').length, forbidden: events.filter((event) => /^appointment_(submit|confirmed|synced)$/.test(event.eventName)).map((event) => event.eventName) })})`);
+    `appointment confirmation must be local feedback without state/event mutation (got ${JSON.stringify({ feedback, changed: before !== after, eventCountChanged: events.length !== beforeEventCount, appointmentPageViews: events.filter((event) => event.eventName === 'appointment_page_view').length, forbidden: events.filter((event) => /^appointment_(submit|confirmed|synced)$/.test(event.eventName)).map((event) => event.eventName) })})`);
   } catch (error) {
     failures.push(`appointment confirmation boundary: ${error.message}`);
   }

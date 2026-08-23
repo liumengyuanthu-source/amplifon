@@ -30,6 +30,16 @@
     'STORE-SZ-003': { name: '演示：苏州工业园门店', address: '苏州市工业园区演示路 8 号', hours: '09:30–18:30' }
   };
 
+  function referralFlowContext() {
+    var params = new URLSearchParams(location.search);
+    return {
+      active: params.get('flow') === 'referral',
+      inviteeLeadId: params.get('invitee') || null
+    };
+  }
+
+  var referralContext = referralFlowContext();
+
   function trackLocal(eventName, payload) {
     if (window.AmplifonAnalytics && typeof window.AmplifonAnalytics.track === 'function') {
       return window.AmplifonAnalytics.track(eventName, payload || {});
@@ -125,6 +135,14 @@
     var descending = false;
     var feedback = list.querySelector('[data-store-feedback]');
 
+    if (referralContext.active) {
+      document.body.dataset.referralFlow = 'true';
+      document.body.dataset.pageTitle = '选择服务门店';
+      var title = document.querySelector('[data-store-list-title]');
+      if (title) title.textContent = '选择服务门店';
+      trackLocal('store_list_view', { source: 'referral' });
+    }
+
     function applyFilters() {
       var cards = Array.from(list.querySelectorAll('[data-store-card]'));
       cards.sort(function (a, b) {
@@ -178,6 +196,37 @@
     });
   }
 
+  function setupAppointmentEntry() {
+    var entry = document.querySelector('[data-appointment-entry]');
+    if (!entry || entry.dataset.appointmentReady === 'true') return;
+    entry.dataset.appointmentReady = 'true';
+
+    var params = new URLSearchParams(location.search);
+    var requestedStoreId = params.get('store');
+    var storeId = STORE_FIXTURES[requestedStoreId] ? requestedStoreId : 'STORE-XUHUI-001';
+    entry.dataset.storeId = storeId;
+
+    var fixture = STORE_FIXTURES[storeId];
+    var storeName = document.querySelector('[data-appointment-store-name]');
+    var storeAddress = document.querySelector('[data-appointment-store-address]');
+    if (storeName) storeName.textContent = fixture.name.replace(/^演示：/, '');
+    if (storeAddress) storeAddress.textContent = fixture.address;
+
+    trackLocal('appointment_page_view', { source: 'referral', storeId: storeId });
+
+    var confirm = document.querySelector('[data-appointment-confirm]');
+    var boundary = document.querySelector('[data-appointment-boundary]');
+    if (confirm && boundary) {
+      confirm.addEventListener('click', function () {
+        boundary.textContent = '后续沿用现有门店预约流程，本次原型不提交预约';
+      });
+    }
+
+    window.addEventListener('load', function () {
+      document.querySelector('.app-footer .tabbar')?.remove();
+    }, { once: true });
+  }
+
   function setupProductTabs() {
     var product = document.querySelector('[data-product-card]');
     var empty = document.querySelector('[data-product-empty]');
@@ -215,12 +264,25 @@
     if (!storeId) return;
     var message = storeFeedback(action, storeId);
     if (action === 'select') {
+      if (referralContext.active && referralContext.inviteeLeadId
+        && window.AmplifonDemoStore && typeof window.AmplifonDemoStore.bindInviteeLead === 'function'
+        && window.AmplifonDemoStore.getState().referral.inviteeLeadId !== referralContext.inviteeLeadId) {
+        window.AmplifonDemoStore.bindInviteeLead(referralContext.inviteeLeadId);
+      }
       if (window.AmplifonDemoStore && typeof window.AmplifonDemoStore.selectServiceStore === 'function') {
         window.AmplifonDemoStore.selectServiceStore(storeId);
       }
       document.querySelectorAll('[data-store-action="select"]').forEach(function (button) {
         button.classList.toggle('on', button === actionNode);
       });
+      if (referralContext.active) {
+        var selectedState = window.AmplifonDemoStore && window.AmplifonDemoStore.getState();
+        trackLocal('store_selected', {
+          referralId: selectedState?.referral?.referralId || null,
+          inviteeLeadId: referralContext.inviteeLeadId,
+          storeId: storeId
+        });
+      }
     }
     trackLocal('store_intent', { storeId: storeId, action: action, demoOnly: true });
     if (window.AmplifonMockApi && typeof window.AmplifonMockApi.request === 'function') {
@@ -232,6 +294,10 @@
       });
     }
     if (message) toast(message);
+    if (action === 'select' && referralContext.active) {
+      location.href = 'appointment.html?flow=referral&store=' + encodeURIComponent(storeId)
+        + '&invitee=' + encodeURIComponent(referralContext.inviteeLeadId || '');
+    }
   }
 
   /* Prototype-only identity fixtures write through the shared demo store. */
@@ -242,6 +308,7 @@
   setupHearingFlow();
   setupStoreList();
   setupStoreDetail();
+  setupAppointmentEntry();
   setupProductTabs();
 
   /* ---------- 标记含 tabbar 的页面（用于底部留白） ---------- */

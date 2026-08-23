@@ -167,8 +167,11 @@ try {
   await cdp.click('[data-distance-sort]');
   const sortedStoreIds = await cdp.evaluate("Array.from(document.querySelectorAll('[data-store-card]:not([hidden])')).map(node => node.dataset.storeId)");
   check(sortedStoreIds[0] === 'STORE-PD-003', `distance sorting should alter the display to far-first (got ${JSON.stringify(sortedStoreIds)})`);
+  const normalStoreStage = await cdp.evaluate('window.AmplifonDemoStore.getState().referral.currentStage');
   await beginStoreIntentCapture(cdp);
   await exerciseStoreActions(cdp, '[data-store-card][data-store-id="STORE-XUHUI-001"]', 'STORE-XUHUI-001', 'stores.html');
+  check((await cdp.evaluate('window.AmplifonDemoStore.getState().referral.currentStage')) === normalStoreStage,
+    'ordinary store actions should not advance the referral stage');
   await checkNoNewContextRequests(cdp, 'stores.html');
   await checkLocalIntegrationSurface(cdp, 'stores.html');
   await cdp.clickAndWaitForFile('a[href="store-detail.html?store=STORE-XUHUI-001"]', 'store-detail.html');

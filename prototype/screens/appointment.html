@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>门店预约</title>
+  <style>
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;background:#f5f5f5;color:#313033;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+    button,input{font:inherit}
+    .appointment-page{min-height:100%;background:#f5f5f5}
+    .appointment-page .tabbar{display:none!important}
+    .appointment-page.appointment-page .support-fab{position:fixed;top:6px;right:10px;bottom:auto;width:44px;height:44px;min-width:44px;min-height:44px;box-shadow:none}
+    .appointment-hero{display:block;width:100%;height:auto;aspect-ratio:512/279;object-fit:cover}
+    .appointment-store{padding:17px 20px 16px;background:#ef2a67;color:#fff}
+    .appointment-store__head{display:flex;align-items:baseline;gap:12px}
+    .appointment-store h2{margin:0;font-size:19px;line-height:1.3}
+    .appointment-store strong{margin-left:auto;font-size:17px;letter-spacing:.02em}
+    .appointment-store p{margin:7px 0 0;color:#fff;font-size:14px!important;line-height:1.35}
+    .appointment-form{padding:19px 18px 24px}
+    .appointment-form h1{margin:0 6px 15px;font-size:21px;line-height:1.35}
+    .appointment-field{display:grid;grid-template-columns:52px minmax(0,1fr);min-height:54px;align-items:center;width:100%;margin:0 0 11px;padding:0 18px;border:0;border-radius:28px;background:#fff;color:#313033;text-align:left}
+    .appointment-field--muted{background:#ebebeb}
+    .appointment-field__label{padding-right:13px;border-right:1px solid #d6d6d6;color:#d51048;font-size:12px;font-weight:800;text-align:center}
+    .appointment-field input{min-width:0;width:100%;height:52px;padding:0 0 0 15px;border:0;outline:0;background:transparent;color:#313033;font-size:16px}
+    .appointment-field__button{height:52px;padding:0 0 0 15px;border:0;background:transparent;color:#89878a;font-size:16px;text-align:left}
+    .appointment-confirm{display:block;width:100%;min-height:56px;margin:23px 0 0;border:0;border-radius:6px;background:#e4003b;color:#fff;font-size:18px;font-weight:800;letter-spacing:.04em}
+    .appointment-boundary{min-height:38px;margin:10px 8px 0;color:#777174;font-size:12px!important;line-height:1.45;text-align:center}
+    @media (max-width:350px){.appointment-form{padding-inline:14px}.appointment-store{padding-inline:16px}}
+  </style>
+  <link rel="stylesheet" href="../shared/delivery.css">
+  <link rel="stylesheet" href="../shared/mobile-fix.css">
+  <link rel="stylesheet" href="../shared/figma-section1.css">
+  <link rel="stylesheet" href="../shared/prototype-shell.css">
+</head>
+<body class="appointment-page" data-screen-id="MP-APPOINTMENT-ENTRY-01" data-page-title="门店预约" data-back-target="stores.html?flow=referral&amp;invitee=LEAD-DEMO-001">
+  <div class="app-shell" data-app-shell>
+    <div class="app-header">
+      <button class="app-back" type="button" data-back-control aria-label="返回上一页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+    </div>
+    <main class="app-scroll">
+      <section data-appointment-entry data-store-id="STORE-XUHUI-001">
+        <img class="appointment-hero" src="../assets/figma-section1/home-service-hero.png" alt="安湃声门店服务场景">
+        <div class="appointment-store">
+          <div class="appointment-store__head">
+            <h2 data-appointment-store-name>徐汇门店</h2>
+            <strong>1.8 km</strong>
+          </div>
+          <p data-appointment-store-address>上海市徐汇区演示路 1 号</p>
+          <p>联系电话：400 演示客服</p>
+        </div>
+        <div class="appointment-form">
+          <h1>填写预约信息</h1>
+          <label class="appointment-field"><span class="appointment-field__label">姓名</span><input name="name" value="李伯伯" readonly aria-readonly="true"></label>
+          <label class="appointment-field appointment-field--muted"><span class="appointment-field__label">手机</span><input name="phone" value="152****6755" readonly aria-readonly="true"></label>
+          <div class="appointment-field"><span class="appointment-field__label">日期</span><button class="appointment-field__button" type="button" data-appointment-field="date">请选择日期</button></div>
+          <div class="appointment-field"><span class="appointment-field__label">时间</span><button class="appointment-field__button" type="button" data-appointment-field="time">请选择时间</button></div>
+          <div class="appointment-field"><span class="appointment-field__label">店员</span><button class="appointment-field__button" type="button" data-appointment-field="staff">请选择服务店员</button></div>
+          <button class="appointment-confirm" type="button" data-appointment-confirm>确认预约</button>
+          <p class="appointment-boundary" data-appointment-boundary aria-live="polite">本次原型演示到预约页面；后续沿用现有门店预约流程。</p>
+        </div>
+      </section>
+    </main>
+    <div class="app-footer"></div>
+  </div>
+  <script src="../shared/demo-store.js"></script>
+  <script src="../shared/figma-state.js"></script>
+  <script src="../shared/analytics-demo.js"></script>
+  <script src="../shared/contracts.js"></script>
+  <script src="../shared/mock-api.js"></script>
+  <script src="../shared/prototype-runtime.js"></script>
+  <script src="../shared/page-manifest.js"></script>
+  <script src="../shared/prototype-shell.js"></script>
+</body>
+</html>

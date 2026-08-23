@@ -4,6 +4,7 @@
 
   var CHANNELS = { WECHAT_FRIEND: '发给微信好友', MOMENTS_POSTER: '生成朋友圈海报', SAVE_POSTER: '保存到相册', COPY_CODE: '复制邀请码' };
   var NEXT_STAGE = { BOUND: 'ARRIVED', ARRIVED: 'TESTED', TESTED: 'PURCHASED' };
+  var inviteeBindPromise = null;
   function store() { return global.AmplifonDemoStore; }
   if (!global.AmplifonAnalytics) {
     global.AmplifonAnalytics = {
@@ -44,26 +45,37 @@
   }
   function renderInvitee() {
     var identity = store().getState().identity;
-    var isBound = identity.bindingStatus === 'BOUND';
+    var isBound = identity.mode === 'INVITEE' && identity.bindingStatus === 'BOUND';
     var inviteeName = document.querySelector('[data-invitee-name]'); var nickname = document.querySelector('[data-invitee-nickname]'); var binding = document.querySelector('[data-referral-bind-status]');
     if (inviteeName) inviteeName.textContent = identity.displaySalutation; if (nickname) nickname.textContent = identity.wechatNickname;
     if (binding) binding.textContent = isBound ? '已绑定本地演示线索' : '待手机号验证';
     document.body.classList.toggle('is-invitee-bound', isBound);
-    var completion = document.querySelector('[data-invitee-completion]'); if (completion) { completion.hidden = !isBound; completion.setAttribute('aria-hidden', isBound ? 'false' : 'true'); }
+    var verification = document.querySelector('[data-referral-verification-controls]'); if (verification) { verification.hidden = isBound; verification.setAttribute('aria-hidden', isBound ? 'true' : 'false'); }
+    var boundState = document.querySelector('[data-referral-bound-state]'); if (boundState) { boundState.hidden = !isBound; boundState.setAttribute('aria-hidden', isBound ? 'false' : 'true'); }
   }
   function bindInvitee(phoneLast4) {
     var feedback = document.querySelector('[data-referral-feedback]');
-    return global.AmplifonMockApi.request('identity.verify', { phoneLast4: phoneLast4 }, { delay: 0 }).then(function (verified) {
+    var currentState = store().getState();
+    if (currentState.identity.mode === 'INVITEE' && currentState.identity.bindingStatus === 'BOUND' && currentState.referral.currentStage === 'BOUND') {
+      renderInvitee();
+      return global.Promise.resolve({ ok: true, referralId: currentState.referral.referralId, leadId: currentState.referral.inviteeLeadId });
+    }
+    if (inviteeBindPromise) return inviteeBindPromise;
+    inviteeBindPromise = global.AmplifonMockApi.request('identity.verify', { phoneLast4: phoneLast4 }, { delay: 0 }).then(function (verified) {
       if (!verified.ok) { document.body.classList.add('needs-referral-code'); if (feedback) feedback.textContent = '未找到会员，请联系门店；当前仍停留在本地演示页。'; analytics('referral_phone_verify_failed', { phoneLast4: phoneLast4 }); return verified; }
       return global.AmplifonMockApi.request('referral.bind', { referralId: store().getState().referral.referralId }, { delay: 0 }).then(function (bound) {
         stage('AUTHORIZED'); store().bindInviteeLead(bound.leadId); stage('BOUND'); analytics('referral_phone_verified', { phoneLast4: phoneLast4 }); analytics('referral_bound', { leadId: bound.leadId });
-        document.body.classList.remove('needs-referral-code'); if (feedback) feedback.textContent = '验证并绑定成功（本地演示）；可继续体验听力测试与到店服务。'; renderInvitee(); return bound;
+        document.body.classList.remove('needs-referral-code'); if (feedback) feedback.textContent = '验证并绑定成功（本地演示）；请选择服务门店。'; renderInvitee(); return bound;
       });
     }).catch(function (error) {
       if (feedback) feedback.textContent = '本地演示未能完成验证，请重试或联系门店。';
       analytics('referral_phone_verify_failed', { reason: error && error.message || 'UNKNOWN' });
       return { ok: false, error: { code: error && error.message || 'LOCAL_DEMO_ERROR' } };
+    }).then(function (result) {
+      inviteeBindPromise = null;
+      return result;
     });
+    return inviteeBindPromise;
   }
   function renderProgress() {
     var root = document.querySelector('[data-referral-progress]'); if (!root) return;

@@ -8,12 +8,16 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
 const channels = ['WECHAT_FRIEND', 'MOMENTS_POSTER', 'SAVE_POSTER', 'COPY_CODE'];
 const r2Html = readFileSync(path.join(root, 'screens', 'r2.html'), 'utf8');
+const r3Html = readFileSync(path.join(root, 'screens', 'r3.html'), 'utf8');
 
 assert.match(r2Html, /data-share-channel="WECHAT_FRIEND"[^>]*>[^<]*发给微信好友/);
 assert.match(r2Html, /data-share-channel="MOMENTS_POSTER"[^>]*>[^<]*生成朋友圈海报/);
 assert.match(r2Html, /data-share-channel="SAVE_POSTER"[^>]*>[^<]*保存到相册/);
 assert.match(r2Html, /含报告解读[^<]*约 30 分钟/);
 assert.doesNotMatch(r2Html, /无需设备|专属邀请|发送演示海报/);
+assert.match(r3Html, /data-referral-bound-state[^>]*hidden/);
+assert.match(r3Html, /data-referral-store-entry[^>]*href="stores\.html\?flow=referral&amp;invitee=LEAD-DEMO-001"/);
+assert.doesNotMatch(r3Html, /hearing-test\.html|继续本地听力测试/);
 
 function check(condition, message) {
   if (!condition) failures.push(message);
@@ -130,6 +134,7 @@ try {
   check(await text(cdp, '[data-invitee-name]') === '李伯伯', 'invitee landing must identify the recipient as 李伯伯');
   check(await text(cdp, '[data-invitee-nickname]') === '上善若水', 'invitee landing must retain the WeChat nickname 上善若水');
   check(await cdp.evaluate(`document.querySelectorAll('[data-referral-verify]').length === 1 && !Array.from(document.querySelectorAll('div')).some((node) => node.textContent.trim() === '手机号一键授权 · 接受邀请')`), 'R3 must expose one non-duplicated, real verification CTA');
+  await cdp.evaluate(`document.querySelector('[data-referral-phone]').value = '';`);
   await cdp.click('[data-referral-verify]');
   check((await text(cdp, '[data-referral-feedback]')).includes('联系门店'), 'invalid phone verification should remain local and offer store contact');
   await cdp.evaluate(`document.querySelector('[data-referral-phone]').value = '8826';`);
@@ -139,10 +144,21 @@ try {
   check(bound.identity.mode === 'INVITEE' && bound.identity.bindingStatus === 'BOUND', 'binding must not expose inviter member data to invitee');
   check(bound.referral.inviteeLeadId === 'LEAD-DEMO-001', 'bind must use the canonical invitee lead ID');
   check(bound.referral.stages.map((entry) => entry.stage).join(',') === 'SHARED,VIEWED,AUTHORIZED,BOUND', 'invitee stages must be ordered and retained');
+  check(!(await visible(cdp, '[data-referral-verify]')), 'successful binding must hide the verification CTA');
+  check(!(await visible(cdp, '[data-referral-phone]')), 'successful binding must hide the phone input');
+  check(await visible(cdp, '[data-referral-bound-state]'), 'successful binding must reveal the bound state');
+  check(await text(cdp, '[data-referral-bound-state] p') === '邀请已接受，下一步选择服务门店', 'bound state must direct the invitee to store selection');
+  check(await cdp.evaluate(`document.querySelector('[data-referral-store-entry]')?.getAttribute('href') === 'stores.html?flow=referral&invitee=LEAD-DEMO-001'`), 'bound store entry must preserve the canonical referral invitee route');
+  check(!(await text(cdp, '[data-referral-feedback]')).includes('听力测试'), 'successful binding feedback must not mention the online hearing test');
+  check(await cdp.evaluate(`window.AmplifonAnalytics.getEvents().filter((event) => event.eventName === 'referral_phone_verified').length === 1`), 'successful binding must emit referral_phone_verified exactly once');
+  check(await cdp.evaluate(`window.AmplifonAnalytics.getEvents().filter((event) => event.eventName === 'referral_bound').length === 1`), 'successful binding must emit referral_bound exactly once');
+  await cdp.evaluate(`window.AmplifonReferralDemo.bindInvitee('8826')`);
+  check((await state(cdp)).referral.stages.map((entry) => entry.stage).join(',') === 'SHARED,VIEWED,AUTHORIZED,BOUND', 'repeated binding must not advance or duplicate the BOUND stage');
+  check(await cdp.evaluate(`window.AmplifonAnalytics.getEvents().filter((event) => event.eventName === 'referral_phone_verified').length === 1 && window.AmplifonAnalytics.getEvents().filter((event) => event.eventName === 'referral_bound').length === 1`), 'repeated binding must not duplicate successful binding events');
   await cdp.screenshot(path.join(root, 'artifacts', 'screenshots', 'r3-invitee-bound-390x844.png'));
   check(!(await cdp.evaluate(`Array.from(document.querySelectorAll('a[href],[data-nav]')).some((node) => (node.getAttribute('href') || node.dataset.nav || '').split('?')[0].endsWith('r4.html'))`)), 'bound invitee must have no route to member-owned R4');
-  await cdp.clickAndWaitForFile('[data-invitee-completion] a[href="hearing-test.html"]', 'hearing-test.html');
-  check((await state(cdp)).identity.mode === 'INVITEE', 'local invitee completion must retain INVITEE mode');
+  await cdp.clickAndWaitForFile('[data-referral-store-entry]', 'stores.html');
+  check((await state(cdp)).identity.mode === 'INVITEE', 'referral store entry must retain INVITEE mode');
   await cdp.navigate('points.html', MOBILE_390);
   check((await cdp.evaluate('document.body.innerText')).includes('请先验证会员身份'), 'invitee points route must remain private before member switch');
   check(!(await cdp.evaluate('document.body.innerText')).includes('REF-DEMO-001'), 'invitee points route must not disclose inviter reward relationship details');

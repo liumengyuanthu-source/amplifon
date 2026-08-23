@@ -41,7 +41,7 @@ const requiredEdges = [
   ['r1.html', 'r2.html'],
   ['r1.html', 'r4.html'],
   ['r2.html', 'r3.html'],
-  ['r3.html', 'hearing-test.html'],
+  ['r3.html', 'stores.html'],
   ['mall.html', 'mall-product.html'],
   ['mall-product.html', 'mall-confirm.html'],
   ['mall-confirm.html', 'mall-address.html'],
@@ -117,6 +117,7 @@ const graph = buildGraph();
 const storeDetail = readFileSync(join(screensRoot, 'store-detail.html'), 'utf8');
 const productDetail = readFileSync(join(screensRoot, 'product-detail.html'), 'utf8');
 const referralRuntime = readFileSync(join(root, 'shared', 'referral-demo.js'), 'utf8');
+const r3Html = readFileSync(join(screensRoot, 'r3.html'), 'utf8');
 const referralPages = ['r1.html', 'r2.html', 'r3.html', 'r4.html']
   .map((file) => [file, readFileSync(join(screensRoot, file), 'utf8')]);
 const failures = [
@@ -145,9 +146,13 @@ for (const [file, html] of referralPages) {
   if (!html.includes('../shared/referral-demo.js')) failures.push(`${file} should load the shared referral runtime`);
 }
 if (!readFileSync(join(screensRoot, 'r2.html'), 'utf8').includes('data-poster-name')) failures.push('r2.html should expose the poster display-name boundary');
-if (!readFileSync(join(screensRoot, 'r3.html'), 'utf8').includes('data-referral-phone')) failures.push('r3.html should expose invitee phone-last-four verification');
-if (!readFileSync(join(screensRoot, 'r3.html'), 'utf8').includes('data-invitee-completion')) failures.push('r3.html should expose a local invitee completion route');
+if (!r3Html.includes('data-referral-phone')) failures.push('r3.html should expose invitee phone-last-four verification');
+if (!r3Html.includes('data-referral-bound-state')) failures.push('r3.html should expose the bound invitee state');
+if (!r3Html.includes('data-referral-store-entry')) failures.push('r3.html should expose the referral store entry');
 if (graph['r3.html'].has('r4.html')) failures.push('r3.html must not route an INVITEE into member-owned R4 progress');
+assert.equal(graph['r3.html'].has('hearing-test.html'), false);
+assert.equal(graph['r3.html'].has('stores.html'), true);
+assert.match(r3Html, /邀请已接受，下一步选择服务门店/);
 if (!readFileSync(join(screensRoot, 'r4.html'), 'utf8').includes('data-referral-progress')) failures.push('r4.html should expose store-driven invitation progress');
 
 assert.equal(

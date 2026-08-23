@@ -1,6 +1,6 @@
 # Figma、HTML、状态、契约与测试追溯
 
-Figma section is `2813:4527`; selected asset provenance is in `prototype/assets/figma-section1/source-map.json`. The obsolete `首页-2` node `2807:1892` is excluded because appointment is out of scope and cannot synchronize. A selector marked `HTML` must exist in the named screen. A selector marked `RUNTIME` is generated/read by the named shared file; that file owns the selector after render.
+Figma section is `2813:4527`; selected asset provenance is in `prototype/assets/figma-section1/source-map.json`. R2, R3, R4 and appointment are **USER_REFERENCE**, sourced from the user-provided legacy screenshots rather than Figma; they must never be described as Figma nodes. A selector marked `HTML` must exist in the named screen. A selector marked `RUNTIME` is generated/read by the named shared file; that file owns the selector after render.
 
 | Screen ID | Selector / provenance | Figma evidence | Business state / client operation | Test evidence |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@ Figma section is `2813:4527`; selected asset provenance is in `prototype/assets/
 | MP-MY-01 | HTML `screens/me.html` `[data-display-salutation]` | node `2815:4562` | protected personal modules; no family | TC-01/TC-02/TC-30 |
 | MP-POINTS-01 | HTML `screens/points.html` `[data-points-ledger]` | node `2827:762` | ledger/reward relation | TC-04/TC-11/TC-15 |
 | MP-HEARING-TEST-01 | HTML `screens/hearing-test.html` `[data-hearing-start]` | node `2827:96` | retained hearing flow | TC-05/TC-23 |
-| MP-STORES-01 | HTML `screens/stores.html` `[data-store-action="select"]` | node `2827:1315` | retained store/intent; no appointment | TC-16/TC-23 |
+| MP-STORES-01 | HTML `screens/stores.html` `[data-store-action="select"]` | node `2827:1315` | retained normal store flow; referral context routes to appointment entry only | TC-16/TC-23/TC-31/TC-34 |
 | MP-STORE-DETAIL-01 | HTML `screens/store-detail.html` `[data-store-action="select"]` | node `2827:2019` | retained store detail | TC-16/TC-23 |
 | MP-MALL-01 | HTML `screens/mall.html` `[data-sku="SKU-DRYBOX-001"]` | node `2829:2993` | catalog/member gate | TC-04/TC-12 |
 | MP-MALL-PRODUCT-01 | HTML `screens/mall-product.html` `[data-sku]` | node `2829:2523` | SKU/stock retained domain | TC-04/TC-12/TC-24 |
@@ -20,9 +20,10 @@ Figma section is `2813:4527`; selected asset provenance is in `prototype/assets/
 | MP-PRODUCTS-01 | HTML `screens/products.html` `[data-product-card]` | node `2835:4070` | retained product list | TC-05/TC-23 |
 | MP-PRODUCT-DETAIL-01 | HTML `screens/product-detail.html` `[data-product-id="PRODUCT-DEMO-001"]` | node `2835:4633` | retained product detail/masking | TC-05/TC-15/TC-23 |
 | MP-REFERRAL-01 | HTML `screens/r1.html` `[data-referral-summary]` | node `2835:4904` | referral invitation/rules | TC-06/TC-07/TC-25 |
-| MP-REFERRAL-02 | HTML `screens/r2.html` `[data-action="share"]` | section overview `2838:5624` | local share event/display name | TC-06/TC-07/TC-22 |
-| MP-REFERRAL-03 | HTML `screens/r3.html` `[data-referral-verify]` | section overview `2844:86` | eligibility/bind/consent | TC-03/TC-08/TC-09/TC-25 |
-| MP-REFERRAL-04 | RUNTIME `shared/referral-demo.js` `[data-referral-advance]` | section overview `2844:711` | progress/reward state; runtime owner `referral-demo.js` | TC-10/TC-11/TC-26 |
+| MP-REFERRAL-02 | HTML `screens/r2.html` `[data-referral-poster]` | USER_REFERENCE; user-provided `referral-poster-legacy-target.png`; not Figma | local legacy poster/share display | TC-06/TC-07/TC-22 |
+| MP-REFERRAL-03 | HTML `screens/r3.html` `[data-referral-verify]` | USER_REFERENCE; user-provided `referral-invitee-legacy-target.png`; not Figma | eligibility/bind then referral store entry | TC-03/TC-08/TC-09/TC-25/TC-31 |
+| MP-REFERRAL-04 | RUNTIME `shared/referral-demo.js` `[data-referral-progress]` | USER_REFERENCE; user-provided `referral-progress-legacy-target.png`; not Figma | BOUND progress display; no advance/reward write | TC-10/TC-11/TC-26 |
+| MP-APPOINTMENT-ENTRY-01 | HTML `screens/appointment.html` `[data-appointment-entry]` | USER_REFERENCE; user-provided `store-appointment-entry-target.png`; not Figma | referral page arrival and display-only existing-flow fields; no appointment write | TC-31/TC-32/TC-33/TC-34 |
 | PC-DASHBOARD-HQ | HTML `screens/dashboard.html` `[data-org-children]` | section overview `2851:1961` | direct-child HQ scope | TC-18/TC-20/TC-27 |
 | PC-DASHBOARD-STORE | HTML `screens/dashboard_store.html` `[data-permission-scope="store"]` | section overview `2851:2695` | locked store scope | TC-19/TC-20/TC-27 |
 | PC-STORE-01 | HTML `screens/store-workbench.html` `[data-screen-id="PC-STORE-01"]` | APPROVED_SOURCE_MAP_EXCLUSION; reason: no supplied Section node; owner: Amplifon UX/Figma Owner; evidence: source-map approvedExclusions | binding review/audit | TC-28 |

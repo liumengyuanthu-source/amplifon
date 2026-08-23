@@ -1,16 +1,16 @@
 # Figma Section 1 逐图校准台账
 
-本台账以 Figma `2026打标合集 / Section 1`（节点 `2813:4527`）和本地留存的 `outputs/figma-section1-20260821/section1-overview.png` 为唯一视觉基线。交互原型可以用本地 DemoStore 补足状态，但不得自行改变页面层级、文案、图标语义和信息密度。
+本台账以 Figma `2026打标合集 / Section 1`（节点 `2813:4527`）和本地留存的 `outputs/figma-section1-20260821/section1-overview.png` 为既有页面视觉基线。R2、R3、R4 与预约入口例外：它们以用户提供的旧版参考图为唯一视觉来源（USER_REFERENCE），不是 Figma 来源。交互原型可以用本地 DemoStore 补足状态，但不得自行改变页面层级、文案、图标语义和信息密度。
 
 ## 校准规则
 
 - 先逐图还原默认态，再验证身份态、弹层态和业务完成态。
 - 移动端以 375px 为主基线，同时验收 390px、430px；关键页面补 125% 字体。
 - 固定头部、底部五 Tab、400 悬浮按钮和单一滚动区必须按真机行为校验。
-- Phase 1 没有门店预约同步；任何无接口能力均引导联系门店或拨打 400。
+- Phase 1 可到达门店预约入口，但没有预约提交或同步；任何无接口能力均引导联系门店或拨打 400。
 - 页面显示值必须来自 DemoStore 或明确的展示规则，不得在同一场景维护第二套事实。
 
-## 21 张图逐图状态
+## 22 张图逐图状态
 
 | 顺序 | 页面 / 状态 | Figma 节点 | HTML | 当前结论 | 下一步验收重点 |
 |---:|---|---|---|---|---|
@@ -30,11 +30,12 @@
 | 14 | 我的产品 | `2835:4070` | `screens/products.html?identity=member` | GREEN · 2026-08-22 | 产品卡、会员权限、详情入口 |
 | 15 | 产品详情 | `2835:4633` | `screens/product-detail.html?identity=member` | GREEN · 2026-08-22 | 产品字段、服务 CTA、IT 待提供字段 |
 | 16 | R1 推荐首页 | `2835:4904` | `screens/r1.html?identity=member` | GREEN · 2026-08-22 | 邀请人身份、规则说明、海报/进度分叉 |
-| 17 | R2 邀请海报 | `2838:5624` | `screens/r2.html?identity=member` | GREEN · 2026-08-22 | 海报比例、三利益点、四种分享方式、关闭返回 |
-| 18 | R3 受邀落地 | `2844:86` | `screens/r3.html?identity=invitee` | GREEN · 2026-08-22 | 上善若水/李伯伯、一键授权失败回退验证码、绑定后去听力测试 |
-| 19 | R4 推荐进度 | `2844:711` | `screens/r4.html?identity=member` | GREEN · 2026-08-22 | 单一记录、阶段推进、+500 奖励、前后台一致 |
-| 20 | 总部 PC 看板 | `2851:1961` | `screens/dashboard.html` | GREEN · 2026-08-22 | 5 级下钻、KPI/漏斗/证据同范围、无跳级 |
-| 21 | 门店 PC 看板 | `2851:2695` | `screens/dashboard_store.html` | GREEN · 2026-08-22 | 单门店权限、无总部入口、推荐/奖励证据同步 |
+| 17 | R2 邀请海报 | USER_REFERENCE；用户提供 `referral-poster-legacy-target.png`，不是 Figma | `screens/r2.html?identity=member` | LOCAL PASS · 2026-08-23 | 旧版海报比例、微信好友 CTA 与分享反馈 |
+| 18 | R3 受邀落地 | USER_REFERENCE；用户提供 `referral-invitee-legacy-target.png`，不是 Figma | `screens/r3.html?identity=invitee` | LOCAL PASS · 2026-08-23 | 上善若水/李伯伯、一键授权、BOUND 后选择门店；不去听力测试 |
+| 19 | R4 推荐进度 | USER_REFERENCE；用户提供 `referral-progress-legacy-target.png`，不是 Figma | `screens/r4.html?identity=member` | LOCAL PASS · 2026-08-23 | 李伯伯已绑定/待测听；无阶段推进或奖励写入 |
+| 20 | 门店预约入口 | USER_REFERENCE；用户提供 `store-appointment-entry-target.png`，不是 Figma | `screens/appointment.html?flow=referral` | LOCAL PASS · 2026-08-23 | R3 BOUND → 门店列表 → 预约入口；仅 display-only fields、返回与边界反馈 |
+| 21 | 总部 PC 看板 | `2851:1961` | `screens/dashboard.html` | GREEN · 2026-08-22 | 5 级下钻、KPI/漏斗/证据同范围、无跳级 |
+| 22 | 门店 PC 看板 | `2851:2695` | `screens/dashboard_store.html` | GREEN · 2026-08-22 | 单门店权限、无总部入口、推荐/奖励证据同步 |
 
 PC 看板沿用 Section 1 的双视角信息架构和版式，但数值由当前 DemoStore 与权限范围实时计算，不复制 Figma 旧稿中的静态样例数字；这是为保证 R4、积分流水和门店证据只有一个事实源。
 
@@ -50,12 +51,12 @@ PC 看板沿用 Section 1 的双视角信息架构和版式，但数值由当前
 | 400 | 右下黑色电话图标按钮 | 共享控件曾显示文本 `400` | CLOSED：只显示电话 SVG；弹层、焦点恢复和安全滚动区已验收 |
 | 底栏 | 5 个 SVG Tab，中间会员码凸起 | 结构已有，但需按 Figma 比例、颜色、间距重校 | CLOSED：19 个移动页面均使用 5 个 SVG Tab，顺序与文案固定 |
 
-`首页-2 / 2807:1892` 含预约信息，不进入 Phase 1 主链，因为本期门店预约无法同步到小程序。
+`首页-2 / 2807:1892` 的预约信息不作为本次视觉来源；本次只通过用户参考图进入 `appointment.html`，且不提交或同步预约。
 
 ## 2026-08-22 最终验收证据
 
-- Figma 视觉矩阵：19 个移动页面覆盖 375×812、390×844、430×932、桌面 390×844 舞台和 125% 字体；正式截图 73 张。
+- Figma/USER_REFERENCE 视觉矩阵：20 个移动页面覆盖 375×812、390×844、430×932、桌面 390×844 舞台和 125% 字体；预约入口单列用户参考图证据。
 - 交互与可用性：单一滚动区、固定 Header/Footer、五 Tab、二级页 44px 返回键、52px 400 电话、主 CTA ≥44px；无横向溢出。
-- 业务状态：GUEST / MEMBER / INVITEE 隐私隔离；商城幂等兑换；R1–R4 四分享与 +500 奖励；总部五级下钻与门店锁定。
-- 数据边界：Phase 1 不显示预约；未知产品、门店、库存和接口字段继续标记 `待 IT 接口确认`。
-- 人工逐图复核：移动端 01–19 和 PC 20–21 均已按本表检查；PC 数值坚持使用 DemoStore 单一事实源，不复制 Figma 静态样例数值。
+- 业务状态：GUEST / MEMBER / INVITEE 隐私隔离；商城幂等兑换；R3 BOUND → 门店列表 → 预约入口；R4 停在已绑定/待测听；总部五级下钻与门店锁定。
+- 数据边界：预约仅到达入口，提交/同步 OUT OF SCOPE；未知产品、门店、库存和接口字段继续标记 `待 IT 接口确认`。
+- 人工逐图复核：移动端 01–20 和 PC 21–22 均按本表检查；PC 数值坚持使用 DemoStore 单一事实源，不复制 Figma 静态样例数值。

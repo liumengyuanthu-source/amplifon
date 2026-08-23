@@ -12,6 +12,8 @@ const files = [
   'field-mapping.md',
   'test-cases.md',
   'figma-traceability.md',
+  'design-spec.md',
+  'figma-section1-frame-audit.md',
 ];
 
 for (const file of files) {
@@ -25,6 +27,8 @@ const contract = content['frontend-backend-contract.md'];
 const testCases = content['test-cases.md'];
 const brd = content['brd-phase1.md'];
 const traceability = content['figma-traceability.md'];
+const designSpec = content['design-spec.md'];
+const frameAudit = content['figma-section1-frame-audit.md'];
 const sourceMap = JSON.parse(readFileSync(path.join(root, 'assets', 'figma-section1', 'source-map.json'), 'utf8'));
 const hierarchyContext = vm.createContext({ window: {} });
 vm.runInContext(readFileSync(path.join(root, 'shared', 'organization-hierarchy.js'), 'utf8'), hierarchyContext, { filename: 'organization-hierarchy.js' });
@@ -70,7 +74,7 @@ for (const row of fieldRows) {
   if (row.Lifecycle === 'NEW_PHASE1') assert.notEqual(row['New field'], 'none', `new field ${row['Canonical field']} has an integration candidate`);
   else assert.equal(row['New field'], 'none', `non-new field ${row['Canonical field']} does not misuse New field`);
 }
-for (const marker of ['群脉客户直签', '预约不在本期', '不可同步', '家庭协同', '定期推送']) {
+for (const marker of ['群脉客户直签', '预约提交/同步：OUT OF SCOPE', '家庭协同', '定期推送']) {
   assert.ok(brd.includes(marker), `BRD carries Phase 1 boundary: ${marker}`);
 }
 for (const marker of ['GET / POST', 'PENDING_INTEGRATION', 'Idempotency-Key', 'IT 确认 Owner']) {
@@ -105,7 +109,7 @@ assert.match(testCases, /接口联调后验收/);
 assert.match(testCases, /Gate/);
 assert.match(traceability, /MP-REFERRAL-01/);
 assert.match(traceability, /PC-DASHBOARD-HQ/);
-assert.match(traceability, /data-action="share"/);
+assert.match(traceability, /data-referral-poster/);
 assert.match(traceability, /AmplifonDemoStore/);
 const traceRows = markdownTable(traceability, ['Screen ID', 'Selector / provenance', 'Figma evidence', 'Test evidence'], 'traceability');
 const testIds = new Set([...testCases.matchAll(/\| (TC-\d+) \|/g)].map((match) => match[1]));
@@ -144,5 +148,43 @@ for (const testId of brd.match(/TC-\d+/g) || []) assert.ok(testIds.has(testId), 
 for (const marker of ['TO' + 'DO', 'PLACE' + 'HOLDER']) {
   assert.ok(!allDocs.includes(marker), `undefined marker ${marker}`);
 }
+
+// Referral appointment-entry handoff: R3 binding stops at an existing-flow
+// appointment page.  These assertions intentionally distinguish local arrival
+// evidence from production interface evidence and from the excluded write flow.
+for (const marker of [
+  'R3 BOUND → 门店列表 → 预约入口',
+  'appointment.html?flow=referral',
+  '预约提交/同步：OUT OF SCOPE',
+]) {
+  assert.ok(brd.includes(marker), `BRD declares appointment-entry boundary: ${marker}`);
+}
+for (const field of ['referral_id', 'invitee_lead_id', 'store_id', 'source', 'identity_mode', 'binding_status']) {
+  assert.match(fieldMap, new RegExp('\\| `' + field + '` \\|'), `field mapping declares appointment handoff ${field}`);
+}
+for (const marker of [
+  '| `store_list_view` |',
+  '| `store_selected` |',
+  '| `appointment_page_view` |',
+]) {
+  assert.ok(contract.includes(marker), `event contract declares ${marker}`);
+}
+for (const excludedEvent of ['appointment_submit', 'appointment_confirmed', 'appointment_synced']) {
+  assert.doesNotMatch(contract, new RegExp('\\| `' + excludedEvent + '` \\|'), `event contract excludes ${excludedEvent}`);
+}
+for (const screenId of ['MP-REFERRAL-02', 'MP-REFERRAL-03', 'MP-REFERRAL-04', 'MP-APPOINTMENT-ENTRY-01']) {
+  const row = markdownTable(traceability, ['Screen ID', 'Selector / provenance', 'Figma evidence', 'Test evidence'], 'traceability')
+    .find((entry) => entry['Screen ID'] === screenId);
+  assert.ok(row, `traceability has ${screenId}`);
+  assert.match(row['Figma evidence'], /USER_REFERENCE/, `${screenId} is marked user-reference, not Figma`);
+}
+for (const marker of ['LOCAL PASS', 'INTEGRATION REQUIRED', 'OUT OF SCOPE', 'page arrival']) {
+  assert.ok(testCases.includes(marker), `test cases retain appointment classification ${marker}`);
+}
+assert.match(testCases, /appointment submit\/sync.*OUT OF SCOPE/i, 'test cases exclude appointment submit/sync');
+assert.match(testCases, /production appointment interface\/field evidence/i, 'test cases require IT evidence for display fields');
+assert.match(designSpec, /R3 BOUND → 门店列表 → 预约入口/, 'design spec follows R3 handoff');
+assert.match(frameAudit, /用户提供.*参考图/, 'frame audit records user-reference provenance');
+assert.match(verificationReport, /预约入口.*LOCAL PASS/, 'verification report distinguishes local appointment arrival');
 
 console.log(`PASS ${files.length} Phase 1 handoff documents; PASS field/API/test/traceability gates`);

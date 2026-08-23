@@ -13,14 +13,14 @@
 | TC-07 | LOCAL PASS | R2 分享弹层 | 依次选择四渠道，再点“查看邀请进度” | 四渠道各一条本地记录，阶段 SHARED；会员进入 R4 | local | `validate-referral-runtime.mjs` |
 | TC-08 | LOCAL PASS | 李伯伯在 R3 | 输入非 `8826`，提交 | 显示联系门店，无绑定关系写入 | local | `validate-referral-runtime.mjs` |
 | TC-09 | LOCAL PASS | 李伯伯在 R3 | 输入 `8826`，提交 | SHARED→VIEWED→AUTHORIZED→BOUND；`LEAD-DEMO-001` 写入 | local | `validate-referral-runtime.mjs` |
-| TC-10 | LOCAL PASS | 已绑定 referral；会员从 R1 或“我的推荐”进入 | R4 逐步推进 | 两入口均到同一 R4；ARRIVED、TESTED、PURCHASED 顺序推进，不能跳级；访客入口隐藏 | local | `validate-referral-runtime.mjs` |
-| TC-11 | LOCAL PASS | referral 到 PURCHASED | 重复推进/刷新/打开 points & rewards | 仅一条 +500 演示奖励，在移动/PC 关联 ID 一致 | local | `validate-referral-runtime.mjs` |
+| TC-10 | LOCAL PASS | 已 `BOUND` referral；会员从 R1 或“我的推荐”进入 | 打开 R4 | 两入口均到同一会员 R4，`REF-DEMO-001` 显示李伯伯“已绑定 / 待测听”；无人工阶段推进 | local | `validate-referral-runtime.mjs` |
+| TC-11 | OUT OF SCOPE | R4、points、PC | 搜索奖励与人工 ARRIVED/TESTED/PURCHASED 推进 | 不由本次转介绍主线写奖励、到店、测听或购机；后续事实只能等待集成事件 | scope | `validate-referral-runtime.mjs` |
 | TC-12 | LOCAL PASS | member，余额 2680 | 商城→商品→地址→确认 | SKU `SKU-DRYBOX-001` 可见，确认后 2680→1480 | local | `validate-commerce-runtime.mjs` |
 | TC-13 | LOCAL PASS | member，低余额 fixture | 确认兑换 | 显示积分不足，不写订单/流水 | local | `validate-commerce-runtime.mjs` |
 | TC-14 | LOCAL PASS | member，确认页 | 快速连续点击确认 | 只创建一笔本地订单和一次扣分 | local | `validate-commerce-runtime.mjs` |
 | TC-15 | LOCAL PASS | 任何身份 | 检查地址/手机号/序列号 UI | 只使用掩码展示；无外部资源 | local | `validate-commerce-runtime.mjs` |
 | TC-16 | LOCAL PASS | 服务/门店页 | 点击电话、导航、选择徐汇门店 | 只给本地意图/反馈，不创建预约、电话或地图调用；移动选择、member home store、referral scope 与 PC 均为 `STORE-XUHUI-001` | local | `validate-business-runtime.mjs` / `validate-final-cross-task.mjs` |
-| TC-17 | OUT OF SCOPE | 首页/服务/我的 | 搜索预约相关 UI 与状态 | 无下次预约/同步成功；预约不在本期且不可同步 | scope | `validate-business-runtime.mjs` |
+| TC-17 | OUT OF SCOPE | 首页/服务/我的 | 搜索预约相关 UI 与状态 | 无下次预约/同步成功；常规服务链不新增预约流程或同步 | scope | `validate-business-runtime.mjs` |
 | TC-18 | LOCAL PASS | HQ dashboard | 按 HQ → REGION_GROUP → REGION → CITY → STORE 逐级点击，再点面包屑 | 只显示 machine-readable contract 的直接子级，禁止跳级 | local | `validate-dashboard-drilldown.mjs` / `validate-final-cross-task.mjs` |
 | TC-19 | LOCAL PASS | Store dashboard | 尝试进入 HQ/换门店 | 无总部入口、无跨店数据；范围锁定 | local | `validate-dashboard-drilldown.mjs` |
 | TC-20 | LOCAL PASS | 手机 R4 后打开 HQ/Store | 对比 referral/奖励 | PC 与移动端消费同一 DemoStore，范围过滤正确 | local | `validate-dashboard-drilldown.mjs` |
@@ -34,6 +34,10 @@
 | TC-28 | INTEGRATION REQUIRED | PC 运营账号 | 审核、异常、按需报告/导出 | 需要 role/scope/reason/idempotency/audit；仅按需生成 | I-05/I-06 / Amplifon IT 确认 Owner | 前后值、导出访问日志、保留期策略 |
 | TC-29 | INTEGRATION REQUIRED | 事件 SDK/adapter | 发送允许和拒绝事件 | event ID、screen ID、关系 ID 受 schema 校验且可追溯 | I-06 / Amplifon IT 确认 Owner | ingestion response、dead-letter/错误证据 |
 | TC-30 | OUT OF SCOPE | 任意角色 | 验证家庭/自动触达/预约 | 不出现家庭协同、定期推送、订阅、自动报告或预约同步 | scope | 页面库存、静态/运行时扫描 |
+| TC-31 | LOCAL PASS | 李伯伯在 R3；本地授权使 `REF-DEMO-001` 为 `BOUND` | **R3 BOUND → 门店列表 → 预约入口**；选择 `STORE-XUHUI-001` | 到达 `appointment.html?flow=referral&store=STORE-XUHUI-001`；保留 `referral_id`、`invitee_lead_id`、`store_id`、`source=referral`、`identity_mode=INVITEE`、`binding_status=BOUND`；page arrival 不改变 referral 状态 | local | `validate-referral-runtime.mjs` / `validate-business-runtime.mjs` |
+| TC-32 | INTEGRATION REQUIRED | 现有预约流程测试账号与字段样本 | 将 store/name/masked phone/date/time/staff display 与预约入口逐项比对 | production appointment interface/field evidence 验证每个 display-only existing-flow field 的 SoT、授权、掩码、empty/error；不把本地显示当生产数据 | I-02 / Amplifon IT 确认 Owner | 脱敏请求/响应、字段字典、授权与 empty/error 截图 |
+| TC-33 | OUT OF SCOPE | 预约入口 | 点击“确认预约”、检查 DemoStore、事件和网络 | appointment submit/sync remains OUT OF SCOPE：只显示边界反馈；不创建预约对象、ID、状态、写字段、API 或 submit/confirmed/synced event | scope | `validate-business-runtime.mjs` / static event inventory |
+| TC-34 | LOCAL PASS | referral entry chain | 到达门店列表、选择门店、到达预约页 | 本地按顺序记录 `store_list_view`、`store_selected`、`appointment_page_view`；每项包含 referral context，且无预约写事件 | local | `validate-referral-runtime.mjs` / `validate-business-runtime.mjs` |
 
 ## 接口联调关闭规则
 

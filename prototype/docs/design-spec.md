@@ -34,11 +34,11 @@
 
 ## 3. 页面范围
 
-移动页面 19 个：`home`、`service`、`code`、`benefits`、`me`、`points`、`hearing-test`、`stores`、`store-detail`、`mall`、`mall-product`、`mall-confirm`、`mall-address`、`products`、`product-detail`、`r1`、`r2`、`r3`、`r4`。
+移动页面 20 个：`home`、`service`、`code`、`benefits`、`me`、`points`、`hearing-test`、`stores`、`store-detail`、`appointment`、`mall`、`mall-product`、`mall-confirm`、`mall-address`、`products`、`product-detail`、`r1`、`r2`、`r3`、`r4`。
 
 PC 页面 10 个：`dashboard`、`dashboard_store`、`analytics`、`members`、`ambassadors`、`rewards`、`rules`、`reports`、`exceptions`、`store-workbench`。
 
-本次不新增业务页面；重点是统一既有页面的体验壳、返回逻辑、可读性和跨端演示行为。
+除转介绍上下文的 `appointment.html` 入口外，本次不新增业务页面；重点是统一既有页面的体验壳、返回逻辑、可读性和跨端演示行为。
 
 ## 4. 设计取舍
 
@@ -129,6 +129,14 @@ PC 页面 10 个：`dashboard`、`dashboard_store`、`analytics`、`members`、`
 - 125% 字体缩放、390 x 844、430 x 932 和桌面 1440 x 900 均不得出现横向溢出；
 - 外部 API、电话、地图与微信分享仅演示，不对第三方发起真实操作。
 
+## 9.1 转介绍旧版 UI 与预约入口增补（2026-08-23）
+
+- R2、R3、R4 和 `appointment.html` 视觉来源为用户提供的四张参考截图，不是 Figma 节点；追溯在 `figma-traceability.md` 中以 `USER_REFERENCE` 标识。
+- 链路为 **R3 BOUND → 门店列表 → 预约入口**。R3 授权仅推进 `VIEWED → AUTHORIZED → BOUND`；选择门店仅透传 `referral_id`、`invitee_lead_id`、`store_id`、`source=referral` 和 `identity_mode`。
+- 预约入口是现有流程的 display-only 入口：门店、姓名、脱敏手机号、日期、时间、服务人员均需 IT 提供现有接口/字段证据。到达页面可记录本地 `appointment_page_view`，但不表示生产上报或预约成功。
+- 预约提交/同步：OUT OF SCOPE。确认按钮仅显示边界反馈；不创建预约实体、ID、状态、写字段、API 或 submit/confirmed/synced event。
+- R4 在 `BOUND` 显示“李伯伯 · 已绑定 / 待测听”；不得人工推进 ARRIVED、TESTED、PURCHASED 或奖励。
+
 ## 10. 验证 Gate
 
 - Gate A 结构与范围：19 个移动页面、10 个 PC 页面、本地资源和链接完整性。
@@ -142,7 +150,7 @@ PC 页面 10 个：`dashboard`、`dashboard_store`、`analytics`、`members`、`
 
 - 真实后端接口接入；
 - 真实电话、地图、微信分享或支付；
-- 门店预约新流程；
+- 预约提交、确认、取消、改期、持久化或同步；
 - 家庭协同；
 - 生产数据、账号权限与隐私合规的最终实现；
 - PC 后台生产化开发。

@@ -1,6 +1,6 @@
 # Amplifon Phase 1 · Figma Section 1 Verification Report
 
-版本：`figma-section1-v2026.08.22`
+版本：`referral-appointment-entry-v2026.08.23`
 验证范围：`prototype/` 的公开静态原型、本地 mock runtime、文档、截图和本地预览。
 当前资格：`ONLINE_PAGES_PASS / IOS_ANDROID_AND_PRODUCTION_INTEGRATION_PENDING`。
 验证命令：`node prototype/tests/run-all.mjs`。最终 transcript：[validation-output.txt](validation-output.txt)。
@@ -11,11 +11,11 @@
 
 | Gate | 本地覆盖与 validators | 状态 | 证据 / 口径 |
 | --- | --- | --- | --- |
-| Gate A · 发布安全与范围 | `validate-publication-safety.mjs`、`validate-outbound-scanner.mjs`、`validate-figma-source.mjs`、`validate-inventory.mjs` | LOCAL PASS | 无公开绝对路径、无外部网络资源；9 个语义资产、8 个 tokens、19 移动页、10 PC 页、359 本地引用、broken links 0、external URLs 0。 |
+| Gate A · 发布安全与范围 | `validate-publication-safety.mjs`、`validate-outbound-scanner.mjs`、`validate-figma-source.mjs`、`validate-inventory.mjs` | LOCAL PASS | 无公开绝对路径、无外部网络资源；20 移动页、10 PC 页；R2/R3/R4/预约入口采用 USER_REFERENCE 而非 Figma。 |
 | Gate B · 身份、结构与可读性 | `validate-identity-states.mjs`、`validate-mobile-contract.mjs`、`validate-me-experience.mjs` | LOCAL PASS | GUEST / MEMBER / INVITEE；首页、隐私路由和 19 页移动壳；“我的”保持 12 个服务模块，并新增仅会员可见的“我的推荐”进度入口。 |
 | Gate C · 可操作性与点击链 | `validate-click-chains.mjs`、`validate-shell-runtime.mjs`、`validate-business-runtime.mjs` | LOCAL PASS | 19 条必需移动 click edges；PC 390 x 844 手机框、中部拖动、键盘/滚轮、400 焦点闭环；门店、听测、商城和客服 fallback 的本地运行链。 |
 | Gate D · 响应式、商城与转介绍 | `validate-responsive.mjs`、`validate-figma-responsive.mjs`、`validate-commerce-runtime.mjs`、`validate-referral-runtime.mjs` | LOCAL PASS | 375 / 390 / 430、125% 字体、1440 x 900；商城 `2,680 -> 1,480`、防重放与余额不足；四种本地分享；R1 双 CTA、分享完成 CTA 和“我的推荐”均进入同一会员 R4，且即时反馈不遮挡 CTA、受邀人仍隔离。 |
-| Gate E · PC 数据范围与交付文档 | `validate-dashboard-drilldown.mjs`、`validate-delivery-docs.mjs`、`validate-final-cross-task.mjs` | LOCAL PASS | fresh public index 分别点击邀请人和受邀人路径；R2/R4 直达使用 MEMBER fixture，R4 对 GUEST/INVITEE 整页 gate；HQ 仅逐级 HQ → REGION_GROUP → REGION → CITY → STORE；canonical 徐汇 ID `STORE-XUHUI-001` 在移动、会员、推荐与 PC 一致。 |
+| Gate E · PC 数据范围与交付文档 | `validate-dashboard-drilldown.mjs`、`validate-delivery-docs.mjs`、`validate-final-cross-task.mjs` | LOCAL PASS | 交付文档本地验证覆盖 R3 BOUND → 门店列表 → 预约入口；预约入口 page arrival 为 LOCAL PASS，生产接口/字段为 INTEGRATION REQUIRED，预约提交/同步为 OUT OF SCOPE。HQ 仅逐级 HQ → REGION_GROUP → REGION → CITY → STORE；canonical 徐汇 ID `STORE-XUHUI-001` 在移动、会员、推荐与 PC 一致。 |
 | Gate F · 本地可交付入口 | `python3 -m http.server 8020 --directory prototype --bind 127.0.0.1` + HTTP / click smoke | 本次验证 | 根入口、三种身份首页、HQ/门店 PC 等关键本地 URL 返回 200；使用相对路径，适用于 file、local server 和 GitHub Pages。 |
 | Gate G · 发布与真机 | GitHub Pages HTTP、线上 browser smoke、iOS 与 Android 记录 | ONLINE PAGES PASS / DEVICE PENDING | 推荐进度入口实现提交 `de36250` 已发布；关键页面 HTTP 200，线上 390 x 844 触摸模拟点击通过。iOS / Android 均待真机验收，因此 Gate G 整体仍为 `PENDING`。 |
 
@@ -97,9 +97,19 @@ python3 -m http.server 8020 --directory prototype --bind 127.0.0.1
 
 浏览器 click smoke 覆盖：首页 → 门店 → 门店详情；首页 → 商城 → 商品 → 兑换确认 → 地址 → 兑换结果；邀请人 index → R1 → R2 与 R1 → R4；受邀人 index → R2 → R3 → 本地听测；HQ 逐级下钻及门店授权视角。所有页面和文档链接均使用相对路径。
 
+## Referral appointment-entry handoff evidence (2026-08-23)
+
+`node prototype/tests/validate-delivery-docs.mjs`、`node prototype/tests/validate-figma-source.mjs` 和 `node prototype/tests/validate-inventory.mjs` 的本地证据只支持以下分类：
+
+| Handoff item | Classification | Evidence / remaining condition |
+|---|---|---|
+| R3 BOUND → 门店列表 → 预约入口 page arrival | LOCAL PASS | 本地 routes、selectors、DemoStore context and event inventory validator evidence; no production success claim |
+| 预约入口 display-only existing-flow fields | INTEGRATION REQUIRED | production appointment interface/field evidence, auth, SoT, masking and empty/error samples are owned by Amplifon IT |
+| 预约提交/同步 | OUT OF SCOPE | no appointment entity, ID, write state/field/event/API; confirm control only gives boundary feedback |
+
 ## 范围与集成待办
 
-首页不展示预约信息；预约、改约、预约同步、家庭协同、真实支付、真实分享、真实电话、真实地图、自动规则引擎和定期推送均不在本期。电话、地图、分享和支付为明确标识的本地演示，不对第三方发起调用。
+首页不展示预约信息；转介绍可到达既有预约入口，但预约提交、确认、取消、改期和预约同步均不在本期。家庭协同、真实支付、真实分享、真实电话、真实地图、自动规则引擎和定期推送均不在本期。电话、地图、分享和支付为明确标识的本地演示，不对第三方发起调用。
 
 以下事项只能标记为“接口联调后验收”，不能因本地 mock PASS 而转为生产 PASS：CRM/SCRM/YS/微信鉴权、会员/产品/门店字段、积分交易、转介绍状态回传、奖励发放、埋点上报、微信分享回调、错误码、组织数据权限、安全、SIT、UAT 与 Pilot。
 

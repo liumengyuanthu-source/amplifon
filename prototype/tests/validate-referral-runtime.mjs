@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DESKTOP_1440, MOBILE_390, launchBrowser } from './browser-harness.mjs';
@@ -6,6 +7,13 @@ import { DESKTOP_1440, MOBILE_390, launchBrowser } from './browser-harness.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
 const channels = ['WECHAT_FRIEND', 'MOMENTS_POSTER', 'SAVE_POSTER', 'COPY_CODE'];
+const r2Html = readFileSync(path.join(root, 'screens', 'r2.html'), 'utf8');
+
+assert.match(r2Html, /data-share-channel="WECHAT_FRIEND"[^>]*>[^<]*发给微信好友/);
+assert.match(r2Html, /data-share-channel="MOMENTS_POSTER"[^>]*>[^<]*生成朋友圈海报/);
+assert.match(r2Html, /data-share-channel="SAVE_POSTER"[^>]*>[^<]*保存到相册/);
+assert.match(r2Html, /含报告解读[^<]*约 30 分钟/);
+assert.doesNotMatch(r2Html, /无需设备|专属邀请|发送演示海报/);
 
 function check(condition, message) {
   if (!condition) failures.push(message);
@@ -76,52 +84,34 @@ try {
     (await state(cdp)).identity.crmCustomerName !== '王阿姨',
     'poster display salutation must not overwrite CRM customerName',
   );
-  await cdp.click('[data-action="share"]');
-  check(
-    await cdp.evaluate(`document.activeElement?.dataset.shareChannel === 'WECHAT_FRIEND'`),
-    'share dialog must move focus to its first share action',
-  );
-  await cdp.evaluate('new Promise((resolve) => setTimeout(resolve, 2600))');
-  await cdp.screenshot(path.join(root, 'artifacts', 'screenshots', 'r2-share-modal-390x844.png'));
-  for (let index = 0; index < 4; index += 1) {
-    await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
-  }
-  check(await cdp.evaluate(`document.activeElement?.matches('[data-share-close]')`), 'Tab must reach the final dialog action');
-  await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
-  check(await cdp.evaluate(`document.activeElement?.dataset.shareChannel === 'WECHAT_FRIEND'`), 'Tab from final dialog action must wrap to first action');
-  await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
-  check(await cdp.evaluate(`document.activeElement?.matches('[data-share-close]')`), 'Shift+Tab from first dialog action must wrap to final action');
-  await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
-  await cdp.waitFor(`document.querySelector('[data-share-sheet]')?.hidden === true`, 'Escape dialog close');
-  check(await cdp.evaluate(`document.activeElement === document.querySelector('[data-action="share"]')`), 'Escape close must restore focus to the share trigger');
-
-  for (const channel of channels) {
-    await cdp.click('[data-action="share"]');
-    check(await visible(cdp, '[data-share-sheet]'), `${channel} should be available from the local share dialog`);
+  const r2Channels = channels.slice(0, 3);
+  check(await cdp.evaluate(`Array.from(document.querySelectorAll('[data-share-channel]')).filter((node) => {
+    const rect = node.getBoundingClientRect(); const style = getComputedStyle(node);
+    return !node.hidden && style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height >= 44;
+  }).map((node) => node.dataset.shareChannel).join(',') === ${JSON.stringify(r2Channels.join(','))}`), 'R2 must expose exactly three direct share actions with 44px tap targets');
+  check(!(await visible(cdp, '[data-invitee-demo-link]')), 'invitee demo link must stay hidden before sharing');
+  check(!(await cdp.evaluate(`Boolean(document.querySelector('[data-share-sheet]'))`)), 'legacy R2 must not depend on the four-option share sheet');
+  for (const channel of r2Channels) {
     await cdp.click(`[data-share-channel="${channel}"]`);
     await cdp.waitFor(`window.AmplifonAnalytics.getEvents().some((event) => event.eventName === 'share_click' && event.channel === ${JSON.stringify(channel)})`, `${channel} share event`);
+    check((await text(cdp, '[data-share-feedback]')).includes('本地演示'), `${channel} should show local-only feedback`);
   }
   const shared = await state(cdp);
   check(shared.referral.referralId === 'REF-DEMO-001', 'sharing must preserve the canonical referral ID');
   check(shared.referral.currentStage === 'SHARED', 'any share should advance the referral to SHARED');
-  check(await visible(cdp, '[data-share-progress]'), 'sharing must reveal a direct invitation progress action');
-  check(await text(cdp, '[data-share-progress]') === '查看邀请进度', 'post-share progress action should use the approved customer-facing label');
-  check(await cdp.evaluate(`(() => {
-    const action = document.querySelector('[data-share-progress]')?.getBoundingClientRect();
-    const overlays = Array.from(document.body.children).filter((node) => {
-      const style = getComputedStyle(node);
-      return node !== document.querySelector('[data-share-sheet]') && style.position === 'fixed' && Number(style.opacity) > 0;
-    }).map((node) => node.getBoundingClientRect());
-    return !action || overlays.every((toast) => action.right <= toast.left || toast.right <= action.left || action.bottom <= toast.top || toast.bottom <= action.top);
-  })()`), 'post-share feedback must not obscure the invitation progress action');
-  await cdp.clickAndWaitForFile('[data-share-progress]', 'r4.html');
-  check(await visible(cdp, '[data-referral-progress]'), 'post-share progress action must open member-owned R4 progress');
+  check(shared.shareEvents.map((event) => event.channel).join(',') === r2Channels.join(','), 'R2 direct actions must record the three approved poster channels once each');
+  check(await visible(cdp, '[data-invitee-demo-link]'), 'sharing must reveal the direct invitee demo action');
+  check(await text(cdp, '[data-invitee-demo-link]') === '模拟好友打开邀请', 'post-share invitee action should use the approved customer-facing label');
+  check(await cdp.evaluate(`document.querySelector('[data-invitee-demo-link]')?.getAttribute('href') === 'r3.html?invitee=1'`), 'post-share invitee action must preserve the local-only R3 route');
 
   await cdp.navigate('r1.html', MOBILE_390);
   await cdp.evaluate(`window.AmplifonDemoStore.setIdentity('MEMBER')`);
   check(await visible(cdp, '[data-referral-progress-entry]'), 'R1 must expose a visible member progress entry');
   check((await text(cdp, '[data-referral-progress-entry]')).includes('我的邀请进度'), 'R1 progress entry should use the approved label');
   check(await cdp.evaluate(`Boolean(document.querySelector('[data-referral-progress-entry]')?.closest('.cta'))`), 'R1 progress entry must form a dual-CTA group directly with the poster action');
+  check(await visible(cdp, '[data-share-channel="COPY_CODE"]'), 'R1 must expose its existing copy-code control as the fourth local share channel');
+  await cdp.click('[data-share-channel="COPY_CODE"]');
+  await cdp.waitFor(`window.AmplifonAnalytics.getEvents().some((event) => event.eventName === 'share_click' && event.channel === 'COPY_CODE')`, 'COPY_CODE share event');
 
   await cdp.navigate('me.html', MOBILE_390);
   await cdp.evaluate(`window.AmplifonDemoStore.setIdentity('MEMBER')`);
@@ -204,5 +194,5 @@ try {
 }
 
 assert.equal(failures.length, 0, `Referral runtime violations (${failures.length}):\n${failures.map((item) => `- ${item}`).join('\n')}`);
-console.log('PASS four local-only share channels, poster identity boundary, and dialog flow');
+console.log('PASS direct local-only poster actions, R1 copy-code channel, and poster identity boundary');
 console.log('PASS invitee binding remains isolated; explicit member progress issues one shared-ledger reward');

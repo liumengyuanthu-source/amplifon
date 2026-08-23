@@ -2,9 +2,8 @@
 (function attachReferralDemo(global) {
   'use strict';
 
-  var CHANNELS = { WECHAT_FRIEND: '微信好友', MOMENTS_POSTER: '朋友圈海报', SAVE_POSTER: '保存海报', COPY_CODE: '复制邀请码' };
+  var CHANNELS = { WECHAT_FRIEND: '发给微信好友', MOMENTS_POSTER: '生成朋友圈海报', SAVE_POSTER: '保存到相册', COPY_CODE: '复制邀请码' };
   var NEXT_STAGE = { BOUND: 'ARRIVED', ARRIVED: 'TESTED', TESTED: 'PURCHASED' };
-  var lastTrigger = null;
   function store() { return global.AmplifonDemoStore; }
   if (!global.AmplifonAnalytics) {
     global.AmplifonAnalytics = {
@@ -15,27 +14,14 @@
   function analytics(eventName, payload) { return global.AmplifonAnalytics.track(eventName, Object.assign({ localOnly: true }, payload || {})); }
   function stage(stageName) { return store().advanceReferral(stageName); }
 
-  function ensureShareSheet() {
-    var sheet = document.querySelector('[data-share-sheet]');
-    if (sheet) return sheet;
-    sheet = document.createElement('div');
-    sheet.className = 'referral-share-sheet'; sheet.hidden = true;
-    sheet.setAttribute('data-share-sheet', ''); sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'referral-share-title');
-    sheet.innerHTML = '<div class="referral-share-sheet__panel"><div class="referral-share-sheet__handle" aria-hidden="true"></div><h2 id="referral-share-title">演示分享</h2><p>本地演示：记录分享意图，不会调用微信、相册、剪贴板或任何外部服务。</p><div class="referral-share-sheet__actions">'
-      + Object.keys(CHANNELS).map(function (channel) { return '<button type="button" data-share-channel="' + channel + '">' + CHANNELS[channel] + '</button>'; }).join('')
-      + '</div><p class="referral-share-feedback" data-share-feedback aria-live="polite"></p><a class="referral-share-sheet__progress" data-share-progress href="r4.html" hidden>查看邀请进度</a><button type="button" class="referral-share-sheet__close" data-share-close>取消</button></div>';
-    document.body.appendChild(sheet); return sheet;
-  }
-  function focusables(sheet) { return Array.prototype.slice.call(sheet.querySelectorAll('button:not([disabled]),[href],input:not([disabled])')); }
-  function openShareSheet(trigger) { var sheet = ensureShareSheet(); lastTrigger = trigger || document.activeElement; sheet.hidden = false; document.body.classList.add('referral-share-open'); focusables(sheet)[0].focus(); }
-  function closeShareSheet() { var sheet = document.querySelector('[data-share-sheet]'); if (!sheet || sheet.hidden) return; sheet.hidden = true; document.body.classList.remove('referral-share-open'); if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus(); }
   function shareReferral(channel) {
     if (!CHANNELS[channel]) throw new Error('UNKNOWN_SHARE_CHANNEL');
     if (store().getState().referral.currentStage === 'CREATED') stage('SHARED');
     store().recordShare(channel);
     analytics('share_click', { channel: channel, inviteCode: 'AMP8826' });
-    var feedback = document.querySelector('[data-share-feedback]'); if (feedback) feedback.textContent = CHANNELS[channel] + '意图已记录（本地演示）';
-    var progress = document.querySelector('[data-share-progress]'); if (progress) progress.hidden = false;
+    var message = CHANNELS[channel] + '意图已记录（本地演示，不会实际发送或保存）';
+    var feedback = document.querySelector('[data-share-feedback]'); if (feedback) feedback.textContent = message; else if (global.AmplifonToast) global.AmplifonToast(message);
+    var inviteeLink = document.querySelector('[data-invitee-demo-link]'); if (inviteeLink) inviteeLink.hidden = false;
     return store().getState();
   }
   function prepareInviteeLanding() {
@@ -45,6 +31,8 @@
     store().setIdentity('INVITEE'); renderInvitee(); analytics('referral_landing_view', { channel: 'INVITE_LINK' });
   }
   function renderR1() {
+    var copyCode = Array.prototype.find.call(document.querySelectorAll('.sub .s'), function (node) { return node.textContent.trim() === '复制邀请码'; });
+    if (copyCode) { copyCode.setAttribute('data-share-channel', 'COPY_CODE'); copyCode.setAttribute('role', 'button'); copyCode.setAttribute('tabindex', '0'); }
     var summary = document.querySelector('[data-referral-summary]'); if (!summary) return;
     var referral = store().getState().referral;
     var label = referral.rewardStatus === 'ISSUED' ? '奖励已发放 +500 积分' : (referral.currentStage === 'CREATED' ? '生成海报，邀请亲友免费测听' : '当前进度：' + referral.currentStage);
@@ -94,20 +82,18 @@
   function advanceProgress() { var next = NEXT_STAGE[store().getState().referral.currentStage]; if (!next) return store().getState(); stage(next); analytics('referral_stage_advanced', { referralStage: next }); if (next === 'PURCHASED') store().issueReferralReward(500); renderProgress(); return store().getState(); }
   function bindEvents() {
     document.addEventListener('click', function (event) {
-      var trigger = event.target.closest('[data-action="share"]'); if (trigger) { event.preventDefault(); openShareSheet(trigger); return; }
       var channel = event.target.closest('[data-share-channel]'); if (channel) { event.preventDefault(); shareReferral(channel.dataset.shareChannel); return; }
-      if (event.target.closest('[data-share-close]') || event.target.matches('[data-share-sheet]')) { closeShareSheet(); return; }
       var verify = event.target.closest('[data-referral-verify]'); if (verify) { event.preventDefault(); bindInvitee((document.querySelector('[data-referral-phone]') || {}).value || ''); return; }
       if (event.target.closest('[data-referral-advance]')) { event.preventDefault(); advanceProgress(); return; }
       var remind = event.target.closest('[data-remind-friend]'); if (remind) { event.preventDefault(); remind.dataset.demoReminded = 'true'; remind.textContent = '已记录提醒（演示）'; analytics('referral_remind_click', {}); global.AmplifonToast && global.AmplifonToast('已记录提醒意图（本地演示）'); }
     });
     document.addEventListener('keydown', function (event) {
-      var sheet = document.querySelector('[data-share-sheet]'); if (event.key === 'Escape' && sheet && !sheet.hidden) { event.preventDefault(); closeShareSheet(); return; }
-      if (event.key === 'Tab' && sheet && !sheet.hidden) { var targets = focusables(sheet); var first = targets[0]; var last = targets[targets.length - 1]; if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } }
+      var channel = event.target.closest && event.target.closest('[data-share-channel]');
+      if (channel && !channel.matches('button,a,input') && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); channel.click(); }
     });
   }
-  function init() { var screen = document.body.dataset.screenId; bindEvents(); if (screen === 'MP-REFERRAL-01') renderR1(); if (screen === 'MP-REFERRAL-02') { ensureShareSheet(); renderPoster(); } if (screen === 'MP-REFERRAL-03') { if (new global.URLSearchParams(global.location.search).get('invitee') === '1') prepareInviteeLanding(); else renderInvitee(); } if (screen === 'MP-REFERRAL-04') renderProgress(); }
-  global.AmplifonReferralDemo = Object.freeze({ openShareSheet: openShareSheet, closeShareSheet: closeShareSheet, shareReferral: shareReferral, bindInvitee: bindInvitee, advanceReferral: advanceProgress, issueReward: function (points) { return store().issueReferralReward(points); } });
+  function init() { var screen = document.body.dataset.screenId; bindEvents(); if (screen === 'MP-REFERRAL-01') renderR1(); if (screen === 'MP-REFERRAL-02') renderPoster(); if (screen === 'MP-REFERRAL-03') { if (new global.URLSearchParams(global.location.search).get('invitee') === '1') prepareInviteeLanding(); else renderInvitee(); } if (screen === 'MP-REFERRAL-04') renderProgress(); }
+  global.AmplifonReferralDemo = Object.freeze({ shareReferral: shareReferral, bindInvitee: bindInvitee, advanceReferral: advanceProgress, issueReward: function (points) { return store().issueReferralReward(points); } });
   global.addEventListener('amplifon-demo-change', function () { if (document.body.dataset.screenId === 'MP-REFERRAL-01') renderR1(); if (document.body.dataset.screenId === 'MP-REFERRAL-02') renderPoster(); if (document.body.dataset.screenId === 'MP-REFERRAL-03') renderInvitee(); if (document.body.dataset.screenId === 'MP-REFERRAL-04') renderProgress(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 })(window);

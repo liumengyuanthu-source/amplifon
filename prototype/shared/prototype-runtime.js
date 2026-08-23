@@ -50,6 +50,25 @@
     return null;
   }
 
+  // Local event payloads deliberately retain the DemoStore's camelCase names.
+  // The handoff document maps these to production snake_case candidates only
+  // after IT confirms the event schema, authentication and transport.
+  function referralEventContext(storeId) {
+    var state = window.AmplifonDemoStore && typeof window.AmplifonDemoStore.getState === 'function'
+      ? window.AmplifonDemoStore.getState() : {};
+    var referral = state.referral || {};
+    var identity = state.identity || {};
+    var store = state.store || {};
+    return {
+      source: 'referral',
+      referralId: referral.referralId || null,
+      inviteeLeadId: referral.inviteeLeadId || referralContext.inviteeLeadId || null,
+      storeId: storeId || referral.storeId || store.selectedStoreId || null,
+      identityMode: identity.mode || null,
+      bindingStatus: identity.bindingStatus || null
+    };
+  }
+
   function setupHearingFlow() {
     var intro = document.querySelector('[data-hearing-intro]');
     var panel = document.querySelector('[data-hearing-question]');
@@ -140,7 +159,7 @@
       document.body.dataset.pageTitle = '选择服务门店';
       var title = document.querySelector('[data-store-list-title]');
       if (title) title.textContent = '选择服务门店';
-      trackLocal('store_list_view', { source: 'referral' });
+      trackLocal('store_list_view', referralEventContext());
     }
 
     function applyFilters() {
@@ -212,7 +231,7 @@
     if (storeName) storeName.textContent = fixture.name.replace(/^演示：/, '');
     if (storeAddress) storeAddress.textContent = fixture.address;
 
-    trackLocal('appointment_page_view', { source: 'referral', storeId: storeId });
+    if (referralContext.active) trackLocal('appointment_page_view', referralEventContext(storeId));
 
     var confirm = document.querySelector('[data-appointment-confirm]');
     var boundary = document.querySelector('[data-appointment-boundary]');
@@ -276,12 +295,7 @@
         button.classList.toggle('on', button === actionNode);
       });
       if (referralContext.active) {
-        var selectedState = window.AmplifonDemoStore && window.AmplifonDemoStore.getState();
-        trackLocal('store_selected', {
-          referralId: selectedState?.referral?.referralId || null,
-          inviteeLeadId: referralContext.inviteeLeadId,
-          storeId: storeId
-        });
+        trackLocal('store_selected', referralEventContext(storeId));
       }
     }
     trackLocal('store_intent', { storeId: storeId, action: action, demoOnly: true });

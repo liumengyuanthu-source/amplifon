@@ -32,8 +32,8 @@ For every write, client policy requires an `Idempotency-Key`; whether a given pr
 
 | Local route / direction | Required local context | Local behavior | Production interface / auth status | Boundary |
 |---|---|---|---|---|
-| R3 `BOUND` → `stores.html?flow=referral&invitee=LEAD-DEMO-001` | `referral_id=REF-DEMO-001`, `invitee_lead_id=LEAD-DEMO-001`, `identity_mode=INVITEE`, `source=referral` | render referral-context store list and record `store_list_view` | PENDING_INTEGRATION / existing production route and auth TBD | local navigation only; no appointment API |
-| selected store → `appointment.html?flow=referral&store=STORE-XUHUI-001` | preceding fields plus `store_id=STORE-XUHUI-001` | persist only existing local referral/store context, record `store_selected`, then render page and record `appointment_page_view` | PENDING_INTEGRATION / production appointment endpoint, auth, field names and source system TBD | no appointment entity, ID, state, write field or API |
+| R3 `BOUND` → `stores.html?flow=referral&invitee=LEAD-DEMO-001` | local camelCase `referralId=REF-DEMO-001`, `inviteeLeadId=LEAD-DEMO-001`, `identityMode=INVITEE`, `bindingStatus=BOUND`, `source=referral`; production candidates `referral_id`, `invitee_lead_id`, `identity_mode`, `binding_status` | render referral-context store list and record `store_list_view` | PENDING_INTEGRATION / existing production route and auth TBD | local navigation only; no appointment API |
+| selected store → `appointment.html?flow=referral&store=STORE-XUHUI-001` | preceding local context plus `storeId=STORE-XUHUI-001`; production candidate `store_id` | persist only existing local referral/store context, record `store_selected`, then render page and record `appointment_page_view` | PENDING_INTEGRATION / production appointment endpoint, auth, field names and source system TBD | no appointment entity, ID, state, write field or API |
 
 Appointment display fields (store/name/masked phone/date/time/staff) are existing-flow display-only fields. Their production interface and field evidence are **INTEGRATION REQUIRED**; the local prototype neither infers availability nor writes a value. Appointment submit/sync is **OUT OF SCOPE**.
 
@@ -51,11 +51,13 @@ Appointment display fields (store/name/masked phone/date/time/staff) are existin
 
 ## Referral appointment-entry event handoff
 
+`Local evidence` names the actual emitted DemoStore payload with camelCase (`referralId`, `inviteeLeadId`, `storeId`, `identityMode`, `bindingStatus`). `Trigger / required fields` names only production snake_case integration candidates; event endpoint, authentication, transport, source system and schema remain `PENDING_INTEGRATION`.
+
 | Event name | Trigger / required fields | Local evidence | Production status / owner | Boundary |
 |---|---|---|---|---|
-| `store_list_view` | referral store list renders; `referral_id`, `invitee_lead_id`, `source=referral`, `identity_mode` | `AmplifonAnalytics.track()` local DemoStore event | PENDING_INTEGRATION / Amplifon IT 确认 Owner | event schema/auth/transport TBD; no availability claim |
-| `store_selected` | referral-context store selection; `referral_id`, `invitee_lead_id`, `store_id`, `source=referral`, `identity_mode` | local route context and DemoStore event | PENDING_INTEGRATION / Amplifon IT 确认 Owner | selection is not an appointment write |
-| `appointment_page_view` | appointment entry renders; `referral_id`, `invitee_lead_id`, `store_id`, `source=referral`, `identity_mode`, `binding_status=BOUND` | local page-arrival event only | PENDING_INTEGRATION / Amplifon IT 确认 Owner | no appointment submit/confirmed/synced event is defined |
+| `store_list_view` | referral store list renders; `referral_id`, `invitee_lead_id`, `store_id`, `source=referral`, `identity_mode`, `binding_status=BOUND` | `AmplifonAnalytics.track()` → DemoStore local camelCase payload `{source,referralId,inviteeLeadId,storeId,identityMode,bindingStatus}` | PENDING_INTEGRATION / Amplifon IT 确认 Owner | event schema/auth/transport TBD; no availability claim |
+| `store_selected` | referral-context store selection; `referral_id`, `invitee_lead_id`, `store_id`, `source=referral`, `identity_mode`, `binding_status=BOUND` | DemoStore local camelCase payload `{source,referralId,inviteeLeadId,storeId,identityMode,bindingStatus}` | PENDING_INTEGRATION / Amplifon IT 确认 Owner | selection is not an appointment write |
+| `appointment_page_view` | appointment entry renders; `referral_id`, `invitee_lead_id`, `store_id`, `source=referral`, `identity_mode`, `binding_status=BOUND` | DemoStore local camelCase payload `{source,referralId,inviteeLeadId,storeId,identityMode,bindingStatus}` | PENDING_INTEGRATION / Amplifon IT 确认 Owner | no appointment submit/confirmed/synced event is defined |
 
 The canonical runtime hierarchy is `HQ → REGION_GROUP → REGION → CITY → STORE`, sourced from `shared/organization-hierarchy.js`. The client requires only permitted direct children; a STORE scope is locked. The canonical Xuhui node/store identifier is `STORE-XUHUI-001` across mobile intent, member home store, referral scope and PC authorization; persisted legacy `STORE-XH-001` is accepted only through the documented local migration crosswalk. Actual production authorization behavior remains PENDING_INTEGRATION.
 

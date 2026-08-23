@@ -159,15 +159,35 @@ for (const marker of [
 ]) {
   assert.ok(brd.includes(marker), `BRD declares appointment-entry boundary: ${marker}`);
 }
-for (const field of ['referral_id', 'invitee_lead_id', 'store_id', 'source', 'identity_mode', 'binding_status']) {
+const appointmentHandoffFields = ['referral_id', 'invitee_lead_id', 'store_id', 'source', 'identity_mode', 'binding_status'];
+const mandatedFieldDimensions = [
+  'Screen / use case', 'API direction', 'Owner', 'Source / SoT', 'Availability',
+  'Current field', 'New field', 'Lifecycle', 'Data type', 'Enum / format', 'Nullable',
+  'PII / masking', 'Validation', 'Update trigger', 'Failure / fallback', 'Acceptance evidence',
+];
+const handoffFieldRows = appointmentHandoffFields.map((field) => {
+  const row = fieldRows.find((entry) => entry['Canonical field'] === '`' + field + '`');
+  assert.ok(row, `field mapping has exact appointment handoff row ${field}`);
+  for (const dimension of mandatedFieldDimensions) {
+    assert.ok(row[dimension] && !/^(?:-|n\/a)$/i.test(row[dimension]), `${field} has ${dimension}`);
+  }
+  return row;
+});
+assert.equal(handoffFieldRows.length, appointmentHandoffFields.length, 'all six appointment handoff field rows are parsed');
+for (const field of appointmentHandoffFields) {
   assert.match(fieldMap, new RegExp('\\| `' + field + '` \\|'), `field mapping declares appointment handoff ${field}`);
 }
-for (const marker of [
-  '| `store_list_view` |',
-  '| `store_selected` |',
-  '| `appointment_page_view` |',
-]) {
-  assert.ok(contract.includes(marker), `event contract declares ${marker}`);
+const eventRows = markdownTable(contract, ['Event name', 'Trigger / required fields', 'Local evidence', 'Production status / owner', 'Boundary'], 'appointment event handoff');
+const appointmentHandoffEvents = ['store_list_view', 'store_selected', 'appointment_page_view'];
+assert.deepEqual(eventRows.map((row) => row['Event name'].replaceAll('`', '')).sort(), appointmentHandoffEvents.slice().sort(), 'event handoff has exactly the three allowed rows');
+for (const eventName of appointmentHandoffEvents) {
+  const row = eventRows.find((entry) => entry['Event name'] === '`' + eventName + '`');
+  assert.ok(row, `event contract declares ${eventName}`);
+  for (const field of appointmentHandoffFields) {
+    assert.match(row['Trigger / required fields'], new RegExp(field.replace('_', '[_ ]?')), `${eventName} carries ${field}`);
+  }
+  assert.match(row['Local evidence'], /camelCase|DemoStore|local/i, `${eventName} documents local payload evidence`);
+  assert.match(row['Production status / owner'], /PENDING_INTEGRATION/, `${eventName} keeps production integration pending`);
 }
 for (const excludedEvent of ['appointment_submit', 'appointment_confirmed', 'appointment_synced']) {
   assert.doesNotMatch(contract, new RegExp('\\| `' + excludedEvent + '` \\|'), `event contract excludes ${excludedEvent}`);

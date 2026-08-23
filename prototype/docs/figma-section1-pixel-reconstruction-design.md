@@ -2,11 +2,15 @@
 
 日期：2026-08-22
 
-状态：用户已确认执行
+状态：历史像素重构基线；R2/R3/R4/预约入口章节已由 2026-08-23 referral appointment-entry handoff 取代
 
 Figma 文件：`0wftIrol23XE2l6vcpYQok`
 
 Section：`2813:4527`
+
+## 0. 转介绍边界取代说明（2026-08-23）
+
+本文的 R2/R3/R4 旧 Figma 追溯、阶段、奖励和预约文字不再是当前实现或验收依据。当前权威来源为 Phase 1 handoff 文档：R2/R3/R4/预约入口为用户提供的 `USER_REFERENCE`，不是 Figma；唯一链路为 **R3 BOUND → 门店列表 → 预约入口**。受邀人不进入听力测试，R4 只显示 BOUND “已绑定 / 待测听”，没有 PURCHASED 或奖励写入，预约提交/同步 OUT OF SCOPE。
 
 ## 1. 目标
 
@@ -77,9 +81,10 @@ Figma MCP 当前因 Starter 调用额度用尽而不能重新导出节点代码�
 | 14 | 我的产品 | `2835:4070` | `products.html` | 节点上下文 | 产品卡、状态、型号和门店 |
 | 15 | 产品详情 | `2835:4633` | `product-detail.html` | 节点上下文 | 产品图、保修、序列号、保养建议和联系门店 |
 | 16 | 推荐有礼 | `2835:4904` | `r1.html` | 节点上下文 | 奖励卡、规则、邀请和进度入口 |
-| 17 | 邀请海报 | `2838:5624` | `r2.html` | 在线画布 + 全景 | 海报构图、展示名、邀请码、二维码和四种分享 |
-| 18 | 受邀落地 | `2844:86` | `r3.html` | 在线画布 + 全景 | 免费听力检查、产品图、手机号验证和完成态 |
-| 19 | 邀请进度 | `2844:711` | `r4.html` | 在线画布 + 全景 | 四阶段、关系记录、奖励状态和积分回写 |
+| 17 | 邀请海报 | USER_REFERENCE | `r2.html` | 用户提供 `referral-poster-legacy-target.png` | 旧版海报构图与分享 |
+| 18 | 受邀落地 | USER_REFERENCE | `r3.html` | 用户提供 `referral-invitee-legacy-target.png` | 手机号授权后 BOUND 并选择门店；不去听力测试 |
+| 19 | 邀请进度 | USER_REFERENCE | `r4.html` | 用户提供 `referral-progress-legacy-target.png` | BOUND “已绑定 / 待测听”；无阶段推进或奖励 |
+| 20 | 门店预约入口 | USER_REFERENCE | `appointment.html` | 用户提供 `store-appointment-entry-target.png` | display-only fields；停止于 page arrival，不提交 |
 
 `首页-2` 节点 `2807:1892` 仅用于观察共享视觉，不进入正式路由，因为一期不能同步预约信息。
 
@@ -87,8 +92,8 @@ Figma MCP 当前因 Starter 调用额度用尽而不能重新导出节点代码�
 
 | 顺序 | Figma 画板 | 节点 | HTML | 重点校对 |
 |---:|---|---|---|---|
-| 20 | data-dashboard-warm 总部 | `2851:1961` | `dashboard.html` | 1440 首屏、导航、5 KPI、漏斗、会员等级、排行和报告 |
-| 21 | data-dashboard-warm 门店 | `2851:2695` | `dashboard_store.html` | 相同视觉系统、门店锁定、无总部切换和同一事实记录 |
+| 21 | data-dashboard-warm 总部 | `2851:1961` | `dashboard.html` | 1440 首屏、导航、5 KPI、漏斗、会员等级、排行和报告 |
+| 22 | data-dashboard-warm 门店 | `2851:2695` | `dashboard_store.html` | 相同视觉系统、门店锁定、无总部切换和同一 BOUND 事实记录 |
 
 ## 6. 页面实现原则
 
@@ -117,7 +122,7 @@ Figma MCP 当前因 Starter 调用额度用尽而不能重新导出节点代码�
 
 ## 8. 业务一致性
 
-- 预约：不显示日期、时间和预约同步成功态。
+- 预约：转介绍可到达 display-only 预约入口；不提交、确认、持久化或同步。
 - 商城：余额、价格、订单、流水使用同一状态；展示基线修改时同步更新测试与文档。
 - 转介绍：营销奖励说明、邀请阶段和实际发放流水分别建模，不混成同一数字。
 - 姓名：微信昵称、CRM 姓名和展示称呼继续分离。
@@ -127,9 +132,8 @@ Figma MCP 当前因 Starter 调用额度用尽而不能重新导出节点代码�
 ## 9. 发布 Gate
 
 - 全量验证链无失败。
-- 21 个目标画面都有当前截图和逐图结论。
+- 22 个目标画面都有当前截图和逐图结论。
 - 首页在真实 390×844 浏览器中与用户截图的结构一致。
 - GitHub Pages 的移动首页、三身份入口、服务、会员码、权益、我的、转介绍和两个 PC 看板均返回 200。
 - 线上移动端完成滚动、返回、底栏、电话、门店、听力、商城和转介绍 smoke test。
 - iOS 与 Android 物理设备仍标记为待真机验收，不能用桌面模拟器替代。
-

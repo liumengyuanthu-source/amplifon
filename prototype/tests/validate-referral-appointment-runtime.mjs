@@ -47,7 +47,18 @@ try {
       views: window.AmplifonDemoStore.getEvents().filter((event) => event.eventName === 'store_list_view'),
     })`);
     check(storeList.title === '选择服务门店' && storeList.stage === 'BOUND'
-      && storeList.views.length === 1 && storeList.views[0].source === 'referral',
+      && storeList.views.length === 1
+      && JSON.stringify(storeList.views.map((event) => ({
+        source: event.source,
+        referralId: event.referralId,
+        inviteeLeadId: event.inviteeLeadId,
+        storeId: event.storeId,
+        identityMode: event.identityMode,
+        bindingStatus: event.bindingStatus,
+      }))) === JSON.stringify([{
+        source: 'referral', referralId: 'REF-DEMO-001', inviteeLeadId: 'LEAD-DEMO-001',
+        storeId: 'STORE-XUHUI-001', identityMode: 'INVITEE', bindingStatus: 'BOUND',
+      }]),
     `referral store list must identify its source without advancing stage (got ${JSON.stringify(storeList)})`);
     await cdp.click('[data-store-id="STORE-XUHUI-001"] [data-store-action="select"]');
     await cdp.waitFor("location.pathname.endsWith('/appointment.html')", 'appointment entry');
@@ -80,11 +91,24 @@ try {
       referralId: event.referralId,
       inviteeLeadId: event.inviteeLeadId,
       storeId: event.storeId,
-    })), [{ referralId: 'REF-DEMO-001', inviteeLeadId: 'LEAD-DEMO-001', storeId: 'STORE-XUHUI-001' }]);
+      source: event.source,
+      identityMode: event.identityMode,
+      bindingStatus: event.bindingStatus,
+    })), [{
+      referralId: 'REF-DEMO-001', inviteeLeadId: 'LEAD-DEMO-001', storeId: 'STORE-XUHUI-001',
+      source: 'referral', identityMode: 'INVITEE', bindingStatus: 'BOUND',
+    }]);
     assert.deepEqual(events.filter((event) => event.eventName === 'appointment_page_view').map((event) => ({
       source: event.source,
+      referralId: event.referralId,
+      inviteeLeadId: event.inviteeLeadId,
       storeId: event.storeId,
-    })), [{ source: 'referral', storeId: 'STORE-XUHUI-001' }]);
+      identityMode: event.identityMode,
+      bindingStatus: event.bindingStatus,
+    })), [{
+      source: 'referral', referralId: 'REF-DEMO-001', inviteeLeadId: 'LEAD-DEMO-001',
+      storeId: 'STORE-XUHUI-001', identityMode: 'INVITEE', bindingStatus: 'BOUND',
+    }]);
     assert.equal(events.some((event) => /^appointment_(submit|confirmed|synced)$/.test(event.eventName)), false);
     assert.deepEqual(appointmentSurface, {
       search: '?flow=referral&store=STORE-XUHUI-001&invitee=LEAD-DEMO-001',

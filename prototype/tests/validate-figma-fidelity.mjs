@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launchBrowser } from './browser-harness.mjs';
 
@@ -8,6 +9,13 @@ const failures = [];
 
 function fail(message) {
   failures.push(message);
+}
+
+const traceability = readFileSync(path.join(root, 'docs', 'figma-traceability.md'), 'utf8');
+for (const screenId of ['MP-REFERRAL-02', 'MP-REFERRAL-03']) {
+  if (!new RegExp(`\\| ${screenId} \\|[^\\n]*USER_REFERENCE`).test(traceability)) {
+    fail(`${screenId} must retain USER_REFERENCE provenance`);
+  }
 }
 
 function pageUrl(file, identity = 'member') {
@@ -272,8 +280,8 @@ try {
 
   const referralPages=[
     {file:'r1.html',identity:'member',title:'推荐有礼',required:['邀亲友免费检查听力','金卡会员 · 奖励 ×1.5 倍','好友完成测听','+7,500','好友购机','最高+45,000','生成我的邀请海报','复制邀请码','活动规则'],selectors:['.hero','.give','[data-nav="r2.html"]','[data-nav="r4.html"]']},
-    {file:'r2.html',identity:'member',title:'推荐有礼',required:['王阿姨 邀请您','免费做一次','专业听力检查','约 30 分钟','无需设备','专属邀请','AMP 8826','发送演示海报'],selectors:['[data-referral-poster]','[data-action="share"]','[data-invitee-demo-link]']},
-    {file:'r3.html',identity:'invitee',title:'',required:['王阿姨 邀请您','免费做一次','专业听力检查','免费听力检查','购机享 10,000 积分','手机号一键授权 · 接受邀请','李伯伯','上善若水'],selectors:['[data-invitee-landing]','[data-referral-verify]']},
+    {file:'r2.html',identity:'member',title:'邀请海报',required:['王阿姨 邀请您','免费做一次','专业听力检查','含报告解读 · 约 30 分钟','检查后购机再享 10,000 积分','AMP 8826','发给微信好友','生成朋友圈海报','保存到相册','好友扫码接受邀请后，将自动绑定推荐关系'],forbidden:['无需设备','专属邀请','发送演示海报'],selectors:['[data-referral-poster]','[data-share-channel="WECHAT_FRIEND"]','[data-share-channel="MOMENTS_POSTER"]','[data-share-channel="SAVE_POSTER"]'],absentSelectors:['[data-action="share"]']},
+    {file:'r3.html',identity:'invitee',title:'',requiresBack:false,required:['amplifon','安湃声','王阿姨 邀请您','免费做一次','专业听力检查','免费听力检查','购机享 10,000 积分','手机号一键授权 · 接受邀请','李伯伯','上善若水','90 天保护期','先逛逛，稍后再接受'],forbidden:['继续本地听力测试'],selectors:['.topbar .logo','.topbar .bell','[data-invitee-landing]','[data-referral-verify]'],absentSelectors:['a[href*="hearing-test.html"]']},
     {file:'r4.html',identity:'member',title:'我的邀请进度',boundFixture:true,required:['李伯伯 · 已绑定','微信昵称：上善若水','待测听','绑定','测听','购机'],forbidden:['已到店','已测听','已购机','奖励已发放'],selectors:['[data-referral-progress]','[data-referral-record]'],absentSelectors:['[data-referral-advance]']},
   ];
   for(const contract of referralPages){
@@ -282,7 +290,8 @@ try {
     if(contract.boundFixture){await cdp.evaluate(`(()=>{const store=window.AmplifonDemoStore;for(const stage of ['SHARED','VIEWED','AUTHORIZED','BOUND'])store.advanceReferral(stage)})()`);await cdp.waitFor(`window.AmplifonDemoStore.getState().referral.currentStage==='BOUND'&&document.body.innerText.includes('待测听')`,'Figma R4 BOUND fixture');}
     const result=await cdp.evaluate(`(()=>{const visible=(n)=>{if(!n)return false;const r=n.getBoundingClientRect(),s=getComputedStyle(n);return !n.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return{text:document.body.innerText.replace(/\\s+/g,' ').trim(),title:document.querySelector('.app-header :is(h1,.ft,.ptitle,[data-shell-title])')?.innerText?.trim()||'',back:visible(document.querySelector('[data-back-control]')),selectors:${JSON.stringify(contract.selectors)}.map(s=>visible(document.querySelector(s))),absentSelectors:${JSON.stringify(contract.absentSelectors||[])}.map(s=>document.querySelectorAll(s).length),stage:window.AmplifonDemoStore.getState().referral.currentStage,canonicalRecords:Array.from(document.querySelectorAll('[data-referral-record]')).filter(visible).length,backgroundRecords:Array.from(document.querySelectorAll('[data-referral-background-record]')).filter(visible).length,referralId:document.querySelector('[data-referral-record]')?.dataset.referralId||'',scrollWidth:document.scrollingElement.scrollWidth}})()`);
     if(result.title!==contract.title)fail(`${contract.file} 顶部标题应为“${contract.title}”，实际为“${result.title}”`);
-    if(!result.back)fail(`${contract.file} 必须显示返回按钮`);
+    if(contract.requiresBack!==false&&!result.back)fail(`${contract.file} 必须显示返回按钮`);
+    if(contract.requiresBack===false&&result.back)fail(`${contract.file} USER_REFERENCE 顶栏不应显示返回按钮`);
     for(const copy of contract.required)if(!result.text.includes(copy))fail(`${contract.file} 缺少 Figma 文案：${copy}`);
     for(const copy of contract.forbidden||[])if(result.text.includes(copy))fail(`${contract.file} 仍显示 post-BOUND 文案：${copy}`);
     contract.selectors.forEach((selector,index)=>{if(!result.selectors[index])fail(`${contract.file} 缺少可见结构：${selector}`)});

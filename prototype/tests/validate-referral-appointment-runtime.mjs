@@ -24,9 +24,17 @@ const navigate = async (target, viewport = MOBILE_390) => {
   const [file, query = ''] = target.split('?');
   await cdp.navigate(file, viewport);
   if (query) {
+    await cdp.evaluate(`document.documentElement.dataset.pendingQueryNavigation = 'true'`);
     await cdp.send('Page.navigate', { url: pageUrl(file, `?${query}`) });
-    await cdp.waitFor(`location.search === ${JSON.stringify(`?${query}`)}`, `${file} query`);
-    await cdp.waitFor('Boolean(window.AmplifonDemoStore)', `${file} runtime`);
+    await cdp.waitFor(
+      `location.search === ${JSON.stringify(`?${query}`)}
+        && document.documentElement.dataset.pendingQueryNavigation !== 'true'
+        && document.readyState === 'complete'
+        && document.documentElement.dataset.shellReady === 'true'
+        && Boolean(window.AmplifonDemoStore)`,
+      `${file} query runtime and shell`,
+    );
+    await cdp.stabilize({ resetScroll: true });
   }
 };
 try {

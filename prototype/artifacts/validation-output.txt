@@ -22,11 +22,11 @@ PASS prototype identity query writes through the demo store without resetting no
 [exit 0] validate-identity-states.mjs
 
 $ node prototype/tests/validate-inventory.mjs
-PASS 19 mobile pages
+PASS 20 mobile pages
 PASS 10 PC pages
 PASS index mobile/pc grouping
 PASS local QR
-PASS no missing local href/src (359 refs checked)
+PASS no missing local href/src (374 refs checked)
 PASS broken local links 0
 PASS external URLs 0
 [exit 0] validate-inventory.mjs
@@ -34,7 +34,7 @@ PASS external URLs 0
 $ node prototype/tests/validate-mobile-contract.mjs
 PASS mobile shell contract
 PASS fixed mobile backTarget map
-PASS 19 mobile page metadata and singleton runtime references
+PASS 20 mobile page metadata and singleton runtime references
 [exit 0] validate-mobile-contract.mjs
 
 $ node prototype/tests/validate-me-experience.mjs
@@ -52,6 +52,11 @@ PASS click-chain graph (19 required edges)
 PASS QR fallback and local-only referral R1–R4 contracts
 [exit 0] validate-click-chains.mjs
 
+$ node prototype/tests/validate-qr-integrity.mjs
+PASS complete demo QR module matrix (45x45, 688 dark modules)
+PASS member-code and referral-poster QR presentation
+[exit 0] validate-qr-integrity.mjs
+
 $ node prototype/tests/validate-shell-runtime.mjs
 PASS shell runtime browser=system Chrome
 PASS desktop frame 390x844 and contained tabbar/footer chrome
@@ -62,7 +67,7 @@ PASS mobile 390/430 native mode without desktop stage
 
 $ node prototype/tests/validate-responsive.mjs
 INFO Chrome system Chrome
-PASS responsive: 19 mobile pages at 390x844, 430x932, and desktop 390x844 stage
+PASS responsive: 20 mobile pages at 390x844, 430x932, and desktop 390x844 stage
 PASS responsive: 10 PC pages retain desktop layout at 1440x900
 PASS responsive: default computed typography floors (core/module >=14px, compact/order/Tab >=12px, essential under-12 audit 0)
 PASS responsive: default and 125% font geometry; viewport overflow 0; fixed overlap 0; visible primary CTA >=44px
@@ -72,7 +77,7 @@ PASS screenshots 16 written to prototype/artifacts/screenshots
 
 $ node prototype/tests/validate-figma-responsive.mjs
 INFO Chrome system Chrome
-PASS 19 mobile pages at 390x844, 430x932, desktop 390x844 stage, and 125% font scale
+PASS 20 mobile pages at 390x844, 430x932, desktop 390x844 stage, and 125% font scale
 PASS 375x812 primary-route acceptance, origin-only one-scroll validation, fixed shell, visible return, and non-obscuring 400 control
 PASS formal screenshots: mobile baseline/font125 plus explicit product identity, referral, commerce, store-action, HQ, and store-dashboard states
 [exit 0] validate-figma-responsive.mjs
@@ -90,16 +95,27 @@ PASS controlled low-balance UI blocks redemption without contaminating the norma
 
 $ node prototype/tests/validate-referral-runtime.mjs
 INFO Chrome system Chrome
-PASS four local-only share channels, poster identity boundary, and dialog flow
-PASS invitee binding remains isolated; explicit member progress issues one shared-ledger reward
+PASS direct local-only poster actions, R1 copy-code channel, and poster identity boundary
+PASS invitee binding remains isolated; member progress stops at BOUND while lower-level fixtures remain deterministic
 [exit 0] validate-referral-runtime.mjs
+
+$ node prototype/tests/validate-referral-appointment-runtime.mjs
+PASS referral → appointment boundary, privacy, store isolation, and no-submit contracts
+[exit 0] validate-referral-appointment-runtime.mjs
+
+$ node prototype/tests/validate-referral-legacy-fidelity.mjs
+PASS referral legacy geometry at origin and scroll end: overflow 0, overlap 0, fixed shell stable
+PASS referral legacy accessibility: 125% body/compact floors 14/12px and major controls >=44x44
+PASS appointment referral context and no appointment tab bar
+PASS eight named referral legacy acceptance images captured
+[exit 0] validate-referral-legacy-fidelity.mjs
 
 $ node prototype/tests/validate-dashboard-drilldown.mjs
 INFO Chrome system Chrome
 PASS HQ/store desktop scope roots and no store-to-HQ promotion path
 PASS direct-child drilldown, CITY → REGION breadcrumb click, and return to CITY
 PASS scoped DemoStore record, KPI, funnel, and empty sibling behavior
-PASS reset-default and post-R4 persistence screenshots are separately captured
+PASS BOUND-only HQ/store evidence is captured in the approved desktop screenshots
 [exit 0] validate-dashboard-drilldown.mjs
 
 $ node prototype/tests/validate-business-runtime.mjs
@@ -112,11 +128,11 @@ PASS runtime stable service, QR, tier, and balance selectors
 PASS runtime member can use private products, points, and order entries
 PASS runtime hearing completion analytics, store.intent actions, and maintenance -> store journey
 PASS runtime store actions make zero new-context calls and request zero external targets
-PASS store dashboard reuses DemoStore evidence and remains locked to its authorized store
+PASS HQ/store dashboards reuse BOUND-only DemoStore evidence and Store remains authorization-locked
 [exit 0] validate-business-runtime.mjs
 
 $ node prototype/tests/validate-delivery-docs.mjs
-PASS 5 Phase 1 handoff documents; PASS field/API/test/traceability gates
+PASS 7 Phase 1 handoff documents; PASS field/API/test/traceability gates
 [exit 0] validate-delivery-docs.mjs
 
 $ node prototype/tests/validate-final-cross-task.mjs

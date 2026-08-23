@@ -95,7 +95,13 @@ check(!/\/\* 4\) 测听答题 \*\/[\s\S]*?data-hearing-answer[\s\S]*?\/\* 5\)/.t
 check(/file: 'products\.html'[^\n]*title: '我的产品'/.test(manifest), 'products manifest title is 我的产品');
 check(/<b>我的产品<\/b><span>products<\/span>/.test(indexHtml), 'public products label is 我的产品');
 check(/<b>产品详情<\/b><span>product-detail<\/span>/.test(indexHtml), 'public product detail label is 产品详情');
-check(/19 条/.test(implementationPlan) && /73 张/.test(implementationPlan) && /Gate G/.test(implementationPlan), 'implementation plan uses 19 edges, 73 shots, and Gate G');
+check(
+  /20 个移动页/.test(implementationPlan)
+    && /10 个 PC 页/.test(implementationPlan)
+    && /正式 Figma Section 1 截图/.test(implementationPlan)
+    && /Gate G/.test(implementationPlan),
+  'implementation plan states the current 20-mobile/10-PC inventory, formal screenshot evidence, and Gate G',
+);
 
 function pageUrl(relativePath) {
   return pathToFileURL(path.join(root, relativePath)).href;

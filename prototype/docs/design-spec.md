@@ -67,7 +67,7 @@ PC 页面 10 个：`dashboard`、`dashboard_store`、`analytics`、`members`、`
 
 ## 5. 移动体验架构
 
-19 个移动页面统一为三段结构：
+20 个移动页面统一为三段结构：
 
 1. `app-header`：状态栏、返回按钮、页面标题和必要的右侧动作；
 2. `app-scroll`：唯一可滚动区域，承载页面主体内容；
@@ -139,7 +139,7 @@ PC 页面 10 个：`dashboard`、`dashboard_store`、`analytics`、`members`、`
 
 ## 10. 验证 Gate
 
-- Gate A 结构与范围：19 个移动页面、10 个 PC 页面、本地资源和链接完整性。
+- Gate A 结构与范围：20 个移动页面、10 个 PC 页面、本地资源和链接完整性。
 - Gate B 返回与固定结构：移动页面元数据、返回控件、Header/Footer 固定和我的页可读性。
 - Gate C PC 拖动与移动触摸：桌面手机框拖动、滚轮、键盘、移动原生滚动和 PC 后台隔离。
 - Gate D 业务点击链：首页、我的、转介绍、商城、门店等主要演示链。

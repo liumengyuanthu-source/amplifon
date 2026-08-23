@@ -29,6 +29,7 @@ const brd = content['brd-phase1.md'];
 const traceability = content['figma-traceability.md'];
 const designSpec = content['design-spec.md'];
 const frameAudit = content['figma-section1-frame-audit.md'];
+const implementationPlan = readFileSync(path.join(docs, 'implementation-plan.md'), 'utf8');
 const sourceMap = JSON.parse(readFileSync(path.join(root, 'assets', 'figma-section1', 'source-map.json'), 'utf8'));
 const hierarchyContext = vm.createContext({ window: {} });
 vm.runInContext(readFileSync(path.join(root, 'shared', 'organization-hierarchy.js'), 'utf8'), hierarchyContext, { filename: 'organization-hierarchy.js' });
@@ -206,5 +207,19 @@ assert.match(testCases, /production appointment interface\/field evidence/i, 'te
 assert.match(designSpec, /R3 BOUND → 门店列表 → 预约入口/, 'design spec follows R3 handoff');
 assert.match(frameAudit, /用户提供.*参考图/, 'frame audit records user-reference provenance');
 assert.match(verificationReport, /预约入口.*LOCAL PASS/, 'verification report distinguishes local appointment arrival');
+
+// The appointment entry is a current page, not a historical addendum. Current
+// authoritative documents must therefore state a 20-page mobile inventory.
+for (const [label, source] of [
+  ['design spec', designSpec],
+  ['frame audit', frameAudit],
+  ['implementation plan', implementationPlan],
+]) {
+  assert.match(source, /(?:20\s*个\s*(?:移动页面|移动页|小程序页面)|(?:移动页面|移动页|小程序页面)\s*20\s*个)/, `${label} declares the current 20-page mobile inventory`);
+  for (const line of source.split('\n')) {
+    if (!/19\s*个\s*(?:移动页面|移动页|小程序页面)/.test(line)) continue;
+    assert.match(line, /历史|historical|superseded/i, `${label} labels any 19-page count as historical/superseded`);
+  }
+}
 
 console.log(`PASS ${files.length} Phase 1 handoff documents; PASS field/API/test/traceability gates`);

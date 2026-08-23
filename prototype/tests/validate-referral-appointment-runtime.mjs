@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { MOBILE_390, launchBrowser } from './browser-harness.mjs';
@@ -12,6 +13,11 @@ const visible = (node) => {
   const style = getComputedStyle(node); const rect = node.getBoundingClientRect();
   return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
 };
+const r4Html = readFileSync(path.join(root, 'screens', 'r4.html'), 'utf8');
+const referralRuntime = readFileSync(path.join(root, 'shared', 'referral-demo.js'), 'utf8');
+
+assert.doesNotMatch(r4Html + referralRuntime, /data-referral-advance|推进演示阶段|advanceProgress/);
+assert.doesNotMatch(referralRuntime, /NEXT_STAGE|AmplifonReferralDemo[^\n]*advanceReferral/);
 
 const cdp = await launchBrowser(root);
 const navigate = async (target, viewport = MOBILE_390) => {
@@ -152,19 +158,35 @@ try {
     failures.push(`appointment confirmation boundary: ${error.message}`);
   }
 
-  // Any visible R4 controls must not advance the referral beyond BOUND.
+  // R4 displays the canonical BOUND truth; every visible control leaves it at BOUND.
   try {
     await navigate('r4.html?identity=member');
     await cdp.evaluate(`(() => { const store = window.AmplifonDemoStore; store.reset(); store.setIdentity('MEMBER'); for (const stage of ['SHARED', 'VIEWED', 'AUTHORIZED', 'BOUND']) store.advanceReferral(stage); })()`);
     await cdp.waitFor(`window.AmplifonDemoStore.getState().referral.currentStage === 'BOUND'`, 'R4 BOUND fixture');
-    const initialStage = await cdp.evaluate(`window.AmplifonDemoStore.getState().referral.currentStage`);
-    const controls = await cdp.evaluate(`(() => Array.from(document.querySelectorAll('[data-referral-advance]')).filter((node) => { const r = node.getBoundingClientRect(); return !node.hidden && !node.disabled && getComputedStyle(node).display !== 'none' && r.width > 0 && r.height > 0; }).map((node, index) => { node.setAttribute('data-test-r4-control', String(index)); return index; }))()`);
+    const surface = await cdp.evaluate(`(() => ({
+      stage: window.AmplifonDemoStore.getState().referral.currentStage,
+      bodyText: document.body.innerText.replace(/\\s+/g, ' '),
+      referralId: document.querySelector('[data-referral-record]')?.dataset.referralId || '',
+      records: Array.from(document.querySelectorAll('[data-referral-record]')).filter(${visible.toString()}).length,
+      backgrounds: document.querySelectorAll('[data-referral-background-record]').length,
+      advanceControls: document.querySelectorAll('[data-referral-advance]').length,
+    }))()`);
+    check(surface.stage === 'BOUND' && surface.referralId === 'REF-DEMO-001' && surface.records === 1 && surface.backgrounds === 2 && surface.advanceControls === 0,
+      `R4 BOUND surface must contain one canonical record and no progression control (got ${JSON.stringify(surface)})`);
+    check(/李伯伯.*已绑定/.test(surface.bodyText) && /微信昵称：上善若水/.test(surface.bodyText) && /待测听/.test(surface.bodyText),
+      `R4 BOUND surface must show canonical invitee copy (got ${JSON.stringify(surface.bodyText)})`);
+    check(!/已到店|已购机|奖励已发放/.test(surface.bodyText),
+      `R4 BOUND surface must not claim later-stage or reward outcomes (got ${JSON.stringify(surface.bodyText)})`);
+
+    const controlCount = await cdp.evaluate(`Array.from(document.querySelectorAll('button, a[href], [role="button"]')).filter(${visible.toString()}).length`);
     const afterEach = [];
-    for (const index of controls) {
+    for (let index = 0; index < controlCount; index += 1) {
+      await navigate('r4.html?identity=member');
+      await cdp.evaluate(`(() => { const controls = Array.from(document.querySelectorAll('button, a[href], [role="button"]')).filter(${visible.toString()}); controls[${index}]?.setAttribute('data-test-r4-control', '${index}'); })()`);
       await cdp.click(`[data-test-r4-control="${index}"]`);
       afterEach.push(await cdp.evaluate(`window.AmplifonDemoStore.getState().referral.currentStage`));
     }
-    check(initialStage === 'BOUND' && afterEach.every((stage) => stage === 'BOUND'), `R4 visible controls must not advance beyond BOUND (got ${JSON.stringify({ initialStage, controls, afterEach })})`);
+    check(afterEach.every((stage) => stage === 'BOUND'), `R4 visible controls must preserve BOUND (got ${JSON.stringify({ controlCount, afterEach })})`);
   } catch (error) {
     failures.push(`R4 control boundary: ${error.message}`);
   }

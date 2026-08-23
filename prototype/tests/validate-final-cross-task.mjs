@@ -27,6 +27,7 @@ const meHtml = read('screens/me.html');
 const storesHtml = read('screens/stores.html');
 const manifest = read('shared/page-manifest.js');
 const runtime = read('shared/prototype-runtime.js');
+const referralRuntime = read('shared/referral-demo.js');
 const docs = [
   'docs/brd-phase1.md',
   'docs/frontend-backend-contract.md',
@@ -55,6 +56,8 @@ for (const forbidden of ['李叔叔', '周阿姨', '陈伯伯', '+30,000', '+7,5
   check(!r4Html.includes(forbidden), `R4 has no second hard-coded fact: ${forbidden}`);
 }
 check(!/<div class="card item">/.test(r4Html), 'R4 contains no static referral record cards beside the DemoStore renderer');
+assert.doesNotMatch(r4Html + referralRuntime, /data-referral-advance|推进演示阶段|advanceProgress/);
+assert.doesNotMatch(referralRuntime, /NEXT_STAGE|AmplifonReferralDemo[^\n]*advanceReferral/);
 
 const hierarchySource = path.join(root, 'shared', 'organization-hierarchy.js');
 let hierarchy;
@@ -190,17 +193,18 @@ try {
     search: location.search,
     stage: AmplifonDemoStore.getState().referral.currentStage,
     records: Array.from(document.querySelectorAll('[data-referral-record]')).filter((node) => !node.closest('[hidden]') && getComputedStyle(node).display !== 'none').length,
-    actionText: document.querySelector('[data-referral-advance]')?.textContent.trim() || '',
-    actionDisabled: Boolean(document.querySelector('[data-referral-advance]')?.disabled),
+    advanceControls: document.querySelectorAll('[data-referral-advance]').length,
   })`);
-  check(JSON.stringify(directR4) === JSON.stringify({ mode: 'MEMBER', search: '?identity=member', stage: 'CREATED', records: 1, actionText: '等待受邀人完成验证', actionDisabled: true }), `fresh index direct R4 is a truthful member-owned waiting state (got ${JSON.stringify(directR4)})`);
+  check(JSON.stringify(directR4) === JSON.stringify({ mode: 'MEMBER', search: '?identity=member', stage: 'CREATED', records: 1, advanceControls: 0 }), `fresh index direct R4 is a truthful member-owned waiting state without progression controls (got ${JSON.stringify(directR4)})`);
 
   // B. Invitee-owned public path: R2 preview enters R3 and stops there after local binding.
   await openFreshPublicIndex(cdp);
   await cdp.click('a.card[href*="screens/r2.html"]');
   await cdp.waitFor(`location.pathname.endsWith('/r2.html')`, 'fresh public inviter poster for invitee preview');
+  await cdp.click('[data-share-channel="WECHAT_FRIEND"]');
   await cdp.click('[data-invitee-demo-link]');
   await cdp.waitFor(`location.pathname.endsWith('/r3.html') && location.search === '?invitee=1' && AmplifonDemoStore.getState().referral.currentStage === 'VIEWED'`, 'fresh public invitee landing reaches VIEWED');
+  await cdp.evaluate(`document.querySelector('[data-referral-phone]').value = ''`);
   await cdp.click('[data-referral-verify]');
   check((await cdp.evaluate(`document.querySelector('[data-referral-feedback]')?.textContent || ''`)).includes('联系门店'), 'fresh R3 invalid verification gives visible failure feedback');
   await cdp.evaluate(`document.querySelector('[data-referral-phone]').value = '8826'`);
@@ -212,16 +216,16 @@ try {
     binding: AmplifonDemoStore.getState().identity.bindingStatus,
     r4Routes: Array.from(document.querySelectorAll('a[href], [data-nav]')).filter((node) => (node.getAttribute('href') || node.dataset.nav || '').split('?')[0].endsWith('r4.html')).length,
     privateProgress: Array.from(document.querySelectorAll('[data-referral-record], [data-member-private="referral-progress"]')).filter((node) => !node.closest('[hidden]') && getComputedStyle(node).display !== 'none').length,
-    completionHref: document.querySelector('[data-invitee-completion] a[href]')?.getAttribute('href') || '',
-    completionVisible: !document.querySelector('[data-invitee-completion]')?.hidden && getComputedStyle(document.querySelector('[data-invitee-completion]')).display !== 'none',
-    verifyControlsVisible: Array.from(document.querySelectorAll('[data-referral-phone], [data-referral-verify]')).some((node) => !node.hidden && getComputedStyle(node).display !== 'none'),
+    completionHref: document.querySelector('[data-referral-store-entry]')?.getAttribute('href') || '',
+    completionVisible: !document.querySelector('[data-referral-bound-state]')?.hidden && getComputedStyle(document.querySelector('[data-referral-bound-state]')).display !== 'none',
+    verifyControlsVisible: Array.from(document.querySelectorAll('[data-referral-phone], [data-referral-verify]')).some((node) => !node.hidden && !node.closest('[hidden]') && getComputedStyle(node).display !== 'none'),
   }))()`);
   check(inviteeCompletion.mode === 'INVITEE' && inviteeCompletion.binding === 'BOUND', `bound recipient remains INVITEE (got ${JSON.stringify(inviteeCompletion)})`);
   check(inviteeCompletion.r4Routes === 0 && inviteeCompletion.privateProgress === 0, `invitee R3 exposes no link or automatic path to inviter progress (got ${JSON.stringify(inviteeCompletion)})`);
-  check(/^(?:hearing-test|stores)\.html$/.test(inviteeCompletion.completionHref), `invitee receives a local hearing/store completion CTA (got ${JSON.stringify(inviteeCompletion.completionHref)})`);
+  check(/^stores\.html\?flow=referral&invitee=LEAD-DEMO-001$/.test(inviteeCompletion.completionHref), `invitee receives the canonical referral store CTA (got ${JSON.stringify(inviteeCompletion.completionHref)})`);
   check(inviteeCompletion.completionVisible && !inviteeCompletion.verifyControlsVisible, `bound invitee sees the completion CTA instead of duplicate verification controls (got ${JSON.stringify(inviteeCompletion)})`);
   if (inviteeCompletion.completionHref) {
-    await cdp.click('[data-invitee-completion] a[href]');
+    await cdp.click('[data-referral-store-entry]');
     await cdp.waitFor(`!location.pathname.endsWith('/r3.html')`, 'invitee local completion route');
     check(!(await cdp.evaluate(`location.pathname.endsWith('/r4.html')`)), 'invitee completion never enters R4');
     check((await cdp.evaluate(`AmplifonDemoStore.getState().identity.mode`)) === 'INVITEE', 'invitee completion keeps INVITEE identity');
@@ -243,11 +247,11 @@ try {
         accessVisible: Array.from(document.querySelectorAll('[data-referral-access]')).some(visible),
         verify: Boolean(document.querySelector('[data-referral-access] [data-verify-member]')),
         returnHref: document.querySelector('[data-referral-access] a[href]')?.getAttribute('href') || '',
-        nativeControlsSafe: controls.every((node) => node.disabled || !visible(node)),
+        progressionControls: controls.length,
       };
     })()`);
     check(restricted.mode === identity.toUpperCase() && !restricted.privateVisible && restricted.records === 0 && !restricted.forbiddenFacts, `R4 ${identity} exposes zero inviter relationship facts (got ${JSON.stringify(restricted)})`);
-    check(restricted.accessVisible && restricted.verify && /\.html(?:\?|$)/.test(restricted.returnHref) && restricted.nativeControlsSafe, `R4 ${identity} exposes deterministic native verify/return controls only (got ${JSON.stringify(restricted)})`);
+    check(restricted.accessVisible && restricted.verify && /\.html(?:\?|$)/.test(restricted.returnHref) && restricted.progressionControls === 0, `R4 ${identity} exposes deterministic native verify/return controls only (got ${JSON.stringify(restricted)})`);
   }
 
   await cdp.send('Page.navigate', { url: `${pageUrl('screens/r4.html')}?identity=guest` });
@@ -256,11 +260,13 @@ try {
   await cdp.waitFor(`AmplifonDemoStore.getState().identity.mode === 'MEMBER'`, 'R4 local member verification');
   check((await visibleSummary(cdp, '[data-referral-record]')).length === 1, 'R4 local verification deterministically reveals one member-owned record');
 
-  await cdp.evaluate(`(() => { const s = AmplifonDemoStore; s.reset(); s.setIdentity('MEMBER'); for (const stage of ['SHARED','VIEWED','AUTHORIZED','BOUND','ARRIVED','TESTED','PURCHASED']) s.advance(stage); s.issueReferralReward(500); })()`);
-  await cdp.waitFor(`document.body.innerText.includes('+500')`, 'R4 dynamic reward');
+  await cdp.evaluate(`(() => { const s = AmplifonDemoStore; s.reset(); s.setIdentity('MEMBER'); for (const stage of ['SHARED','VIEWED','AUTHORIZED','BOUND']) s.advance(stage); })()`);
+  await cdp.waitFor(`document.body.innerText.includes('待测听')`, 'R4 canonical BOUND record');
   const r4Text = await cdp.evaluate(`document.body.innerText.replace(/\\s+/g, ' ')`);
-  check(!/李叔叔|周阿姨|陈伯伯|30,000|7,500/.test(r4Text), 'R4 full rendered page contains no unknown person/reward facts');
+  check(/李伯伯.*已绑定/.test(r4Text) && /微信昵称：上善若水/.test(r4Text) && /待测听/.test(r4Text), `R4 renders the canonical BOUND record (got ${JSON.stringify(r4Text)})`);
+  check(!/李叔叔|周阿姨|陈伯伯|30,000|7,500|已到店|已购机|奖励已发放/.test(r4Text), 'R4 full rendered page contains no unknown or post-BOUND facts');
   check((await visibleSummary(cdp, '[data-referral-record]')).length === 1, 'R4 renders exactly one DemoStore referral record');
+  check((await visibleSummary(cdp, '[data-referral-background-record]')).length === 2, 'R4 keeps two explicitly excluded visual-only background cards');
 
   await cdp.send('Page.navigate', { url: `${pageUrl('screens/stores.html')}?identity=member` });
   await cdp.waitFor(`document.body?.dataset.identityMode === 'member'`, 'member stores fixture');

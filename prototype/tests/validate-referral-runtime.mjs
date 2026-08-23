@@ -9,6 +9,8 @@ const failures = [];
 const channels = ['WECHAT_FRIEND', 'MOMENTS_POSTER', 'SAVE_POSTER', 'COPY_CODE'];
 const r2Html = readFileSync(path.join(root, 'screens', 'r2.html'), 'utf8');
 const r3Html = readFileSync(path.join(root, 'screens', 'r3.html'), 'utf8');
+const r4Html = readFileSync(path.join(root, 'screens', 'r4.html'), 'utf8');
+const referralRuntime = readFileSync(path.join(root, 'shared', 'referral-demo.js'), 'utf8');
 
 assert.match(r2Html, /data-share-channel="WECHAT_FRIEND"[^>]*>[^<]*发给微信好友/);
 assert.match(r2Html, /data-share-channel="MOMENTS_POSTER"[^>]*>[^<]*生成朋友圈海报/);
@@ -18,6 +20,8 @@ assert.doesNotMatch(r2Html, /无需设备|专属邀请|发送演示海报/);
 assert.match(r3Html, /data-referral-bound-state[^>]*hidden/);
 assert.match(r3Html, /data-referral-store-entry[^>]*href="stores\.html\?flow=referral&amp;invitee=LEAD-DEMO-001"/);
 assert.doesNotMatch(r3Html, /hearing-test\.html|继续本地听力测试/);
+assert.doesNotMatch(r4Html + referralRuntime, /data-referral-advance|推进演示阶段|advanceProgress/);
+assert.doesNotMatch(referralRuntime, /NEXT_STAGE|AmplifonReferralDemo[^\n]*advanceReferral/);
 
 function check(condition, message) {
   if (!condition) failures.push(message);
@@ -166,18 +170,30 @@ try {
   await cdp.send('Page.navigate', { url: pathToFileURL(path.join(root, 'screens', 'r4.html')).href + '?identity=member' });
   await cdp.waitFor(`document.body?.dataset.identityMode === 'member'`, 'explicit member R4 route');
   check(await visible(cdp, '[data-referral-progress]'), 'R4 must render the current referral progress');
-  await cdp.click('[data-referral-advance]');
-  await cdp.waitFor(`window.AmplifonDemoStore.getState().referral.currentStage === 'ARRIVED'`, 'arrival progression');
-  await cdp.click('[data-referral-advance]');
-  await cdp.waitFor(`window.AmplifonDemoStore.getState().referral.currentStage === 'TESTED'`, 'hearing progression');
-  await cdp.click('[data-referral-advance]');
-  await cdp.waitFor(`window.AmplifonDemoStore.getState().referral.currentStage === 'PURCHASED'`, 'purchase progression');
+  const boundR4 = await cdp.evaluate(`(() => ({
+    stage: window.AmplifonDemoStore.getState().referral.currentStage,
+    bodyText: document.body.innerText.replace(/\\s+/g, ' '),
+    canonicalRecords: Array.from(document.querySelectorAll('[data-referral-record]')).filter((node) => {
+      const rect = node.getBoundingClientRect(); const style = getComputedStyle(node);
+      return !node.hidden && style.display !== 'none' && rect.width > 0 && rect.height > 0;
+    }).length,
+    backgroundRecords: document.querySelectorAll('[data-referral-background-record]').length,
+    advanceControls: document.querySelectorAll('[data-referral-advance]').length,
+  }))()`);
+  check(boundR4.stage === 'BOUND' && boundR4.canonicalRecords === 1 && boundR4.backgroundRecords === 2 && boundR4.advanceControls === 0,
+    `R4 must render one canonical BOUND record plus two excluded visual-only background cards (got ${JSON.stringify(boundR4)})`);
+  check(/李伯伯.*已绑定/.test(boundR4.bodyText) && /微信昵称：上善若水/.test(boundR4.bodyText) && /待测听/.test(boundR4.bodyText),
+    `R4 BOUND copy must use the canonical invitee truth (got ${JSON.stringify(boundR4.bodyText)})`);
+  check(!/已到店|已购机|奖励已发放/.test(boundR4.bodyText),
+    `R4 BOUND copy must not claim later-stage or reward outcomes (got ${JSON.stringify(boundR4.bodyText)})`);
+
+  // Lower-level DemoStore progression remains available only for deterministic non-UI reward fixtures.
+  await cdp.evaluate(`(() => { const store = window.AmplifonDemoStore; for (const stage of ['ARRIVED', 'TESTED', 'PURCHASED']) store.advanceReferral(stage); store.issueReferralReward(500); })()`);
   const rewarded = await state(cdp);
   check(rewarded.referral.rewardStatus === 'ISSUED', 'purchase must issue the local reward');
   check(rewarded.points.transactions.filter((entry) => entry.referralId === 'REF-DEMO-001' && entry.reason === 'referral_reward').length === 1, 'reward must enter the shared points ledger exactly once');
-  await cdp.screenshot(path.join(root, 'artifacts', 'screenshots', 'r4-rewarded-390x844.png'));
   const balanceAfterReward = rewarded.points.availableBalance;
-  await cdp.click('[data-referral-advance]');
+  await cdp.evaluate(`window.AmplifonDemoStore.issueReferralReward(500)`);
   const repeated = await state(cdp);
   check(repeated.points.availableBalance === balanceAfterReward, 'repeated progression must not issue reward twice');
   check(repeated.referral.referralId === 'REF-DEMO-001' && repeated.referral.inviterMemberId === 'MEM-WANG-001', 'R4 must retain canonical referral relationship IDs');
@@ -211,4 +227,4 @@ try {
 
 assert.equal(failures.length, 0, `Referral runtime violations (${failures.length}):\n${failures.map((item) => `- ${item}`).join('\n')}`);
 console.log('PASS direct local-only poster actions, R1 copy-code channel, and poster identity boundary');
-console.log('PASS invitee binding remains isolated; explicit member progress issues one shared-ledger reward');
+console.log('PASS invitee binding remains isolated; member progress stops at BOUND while lower-level fixtures remain deterministic');

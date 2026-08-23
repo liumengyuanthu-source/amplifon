@@ -3,7 +3,6 @@
   'use strict';
 
   var CHANNELS = { WECHAT_FRIEND: '发给微信好友', MOMENTS_POSTER: '生成朋友圈海报', SAVE_POSTER: '保存到相册', COPY_CODE: '复制邀请码' };
-  var NEXT_STAGE = { BOUND: 'ARRIVED', ARRIVED: 'TESTED', TESTED: 'PURCHASED' };
   var inviteeBindPromise = null;
   function store() { return global.AmplifonDemoStore; }
   if (!global.AmplifonAnalytics) {
@@ -79,24 +78,34 @@
   }
   function renderProgress() {
     var root = document.querySelector('[data-referral-progress]'); if (!root) return;
-    var currentState = store().getState(); if (currentState.identity.mode !== 'MEMBER') { root.innerHTML = ''; return; } var referral = currentState.referral; var labels = { BOUND: '已绑定', ARRIVED: '已到店', TESTED: '已测听', PURCHASED: '已成交' }; var next = NEXT_STAGE[referral.currentStage]; var order = ['BOUND', 'ARRIVED', 'TESTED', 'PURCHASED'];
-    var reward = currentState.points.transactions.find(function (entry) { return entry.referralId === referral.referralId && entry.reason === 'referral_reward'; });
-    var rewardPoints = reward ? reward.points : referral.rewardPoints;
-    var stageIndex = order.indexOf(referral.currentStage);
-    var counts = [1, stageIndex >= 0 ? 1 : 0, stageIndex >= 1 ? 1 : 0, stageIndex >= 3 ? 1 : 0];
-    root.innerHTML = '<div class="referral-live-card" data-referral-record data-referral-id="' + referral.referralId + '" data-store-id="' + referral.storeId + '"><div class="referral-summary-grid">'
-      + ['已邀请','已绑定','已到店','已购机'].map(function (label, index) { return '<div><b>' + counts[index] + '</b><span>' + label + '</span></div>'; }).join('')
-      + '</div><section class="referral-record-card"><div class="referral-record-head"><i>' + referral.inviteeDisplaySalutation.slice(0, 1) + '</i><div><b>' + referral.inviteeDisplaySalutation + ' · ' + (labels[referral.currentStage] || '待验证') + '</b><small>微信昵称：' + referral.inviteeWechatNickname + '</small></div><strong>' + (referral.rewardStatus === 'ISSUED' ? '+' + rewardPoints : '待奖励') + '</strong></div><ol class="referral-stage-list">'
-      + order.map(function (item) { return '<li class="' + (order.indexOf(item) <= stageIndex ? 'is-done' : '') + '">' + labels[item] + '</li>'; }).join('')
-      + '</ol><p class="referral-evidence">关系 ' + referral.referralId + ' · 门店 ' + referral.storeId + '</p><p data-referral-reward>' + (referral.rewardStatus === 'ISSUED' ? '奖励已发放：+' + rewardPoints + ' 积分，已写入同一积分流水。' : '完成成交后将发放 +' + rewardPoints + ' 演示积分。') + '</p>'
-      + (next ? '<button type="button" class="remind" data-referral-advance>推进演示阶段：' + labels[next] + '</button>' : referral.currentStage === 'PURCHASED' ? '<button type="button" class="remind" data-referral-advance disabled>演示阶段已完成</button>' : '<button type="button" class="remind" data-referral-advance disabled>等待受邀人完成验证</button>') + '</section></div>';
+    var currentState = store().getState();
+    if (currentState.identity.mode !== 'MEMBER') { root.innerHTML = ''; return; }
+    var referral = currentState.referral;
+    var boundStages = ['BOUND', 'ARRIVED', 'TESTED', 'PURCHASED'];
+    var isBound = boundStages.indexOf(referral.currentStage) >= 0;
+    var summaryCounts = [1, isBound ? 1 : 0, 0, 0];
+    var summaryLabels = ['邀请', '绑定', '测听', '购机'];
+    var stageMarkup = '<ol class="referral-stage-list" aria-label="推荐进度">'
+      + '<li class="' + (isBound ? 'is-done' : 'is-current') + '"><span>绑定</span></li>'
+      + '<li class="' + (isBound ? 'is-current' : 'is-pending') + '"><span>测听</span></li>'
+      + '<li class="is-pending"><span>购机</span></li></ol>';
+    var backgroundCard = function () {
+      return '<article class="referral-record-card referral-background-card" data-referral-background-record aria-hidden="true">'
+        + '<div class="referral-record-head"><i>邀</i><div><b>邀请记录 · 背景示例</b><small>未关联真实推荐数据</small></div><strong>未关联</strong></div>'
+        + '<ol class="referral-stage-list is-background"><li><span>绑定</span></li><li><span>测听</span></li><li><span>购机</span></li></ol>'
+        + '<p class="referral-evidence">仅用于还原旧版页面层次</p></article>';
+    };
+    root.innerHTML = '<div class="referral-progress-stack"><section class="referral-summary-grid" aria-label="邀请进度汇总">'
+      + summaryLabels.map(function (label, index) { return '<div><b>' + summaryCounts[index] + '</b><span>' + label + '</span></div>'; }).join('')
+      + '</section><article class="referral-record-card" data-referral-record data-referral-id="' + referral.referralId + '" data-store-id="' + referral.storeId + '">'
+      + '<div class="referral-record-head"><i>' + referral.inviteeDisplaySalutation.slice(0, 1) + '</i><div><b>' + referral.inviteeDisplaySalutation + ' · ' + (isBound ? '已绑定' : '待绑定') + '</b><small>微信昵称：' + referral.inviteeWechatNickname + '</small></div><strong>' + (isBound ? '待测听' : '待绑定') + '</strong></div>'
+      + stageMarkup + '<p class="referral-evidence">' + (isBound ? '绑定完成，下一步安排专业听力检查' : '等待受邀人完成验证与绑定') + '</p></article>'
+      + backgroundCard() + backgroundCard() + '</div>';
   }
-  function advanceProgress() { var next = NEXT_STAGE[store().getState().referral.currentStage]; if (!next) return store().getState(); stage(next); analytics('referral_stage_advanced', { referralStage: next }); if (next === 'PURCHASED') store().issueReferralReward(500); renderProgress(); return store().getState(); }
   function bindEvents() {
     document.addEventListener('click', function (event) {
       var channel = event.target.closest('[data-share-channel]'); if (channel) { event.preventDefault(); shareReferral(channel.dataset.shareChannel); return; }
       var verify = event.target.closest('[data-referral-verify]'); if (verify) { event.preventDefault(); bindInvitee((document.querySelector('[data-referral-phone]') || {}).value || ''); return; }
-      if (event.target.closest('[data-referral-advance]')) { event.preventDefault(); advanceProgress(); return; }
       var remind = event.target.closest('[data-remind-friend]'); if (remind) { event.preventDefault(); remind.dataset.demoReminded = 'true'; remind.textContent = '已记录提醒（演示）'; analytics('referral_remind_click', {}); global.AmplifonToast && global.AmplifonToast('已记录提醒意图（本地演示）'); }
     });
     document.addEventListener('keydown', function (event) {
@@ -105,7 +114,7 @@
     });
   }
   function init() { var screen = document.body.dataset.screenId; bindEvents(); if (screen === 'MP-REFERRAL-01') renderR1(); if (screen === 'MP-REFERRAL-02') renderPoster(); if (screen === 'MP-REFERRAL-03') { if (new global.URLSearchParams(global.location.search).get('invitee') === '1') prepareInviteeLanding(); else renderInvitee(); } if (screen === 'MP-REFERRAL-04') renderProgress(); }
-  global.AmplifonReferralDemo = Object.freeze({ shareReferral: shareReferral, bindInvitee: bindInvitee, advanceReferral: advanceProgress, issueReward: function (points) { return store().issueReferralReward(points); } });
+  global.AmplifonReferralDemo = Object.freeze({ shareReferral: shareReferral, bindInvitee: bindInvitee });
   global.addEventListener('amplifon-demo-change', function () { if (document.body.dataset.screenId === 'MP-REFERRAL-01') renderR1(); if (document.body.dataset.screenId === 'MP-REFERRAL-02') renderPoster(); if (document.body.dataset.screenId === 'MP-REFERRAL-03') renderInvitee(); if (document.body.dataset.screenId === 'MP-REFERRAL-04') renderProgress(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 })(window);

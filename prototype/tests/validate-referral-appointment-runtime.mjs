@@ -86,13 +86,18 @@ try {
 
   // Appointment confirmation is feedback-only and cannot mutate DemoStore.
   try {
+    await cdp.evaluate(`window.AmplifonDemoStore.reset()`);
     await cdp.send('Page.navigate', { url: pageUrl('appointment.html', '?flow=referral&store=STORE-XUHUI-001') });
     await cdp.waitFor("location.pathname.endsWith('/appointment.html')", 'appointment page');
     const before = await cdp.evaluate(`JSON.stringify(window.AmplifonDemoStore.getState())`);
     await cdp.click('[data-appointment-confirm]');
     const feedback = await cdp.evaluate(`document.querySelector('[data-appointment-feedback]')?.textContent.trim() || ''`);
     const after = await cdp.evaluate(`JSON.stringify(window.AmplifonDemoStore.getState())`);
-    check(feedback.includes('本次原型不提交预约') && before === after, `appointment confirmation must be local feedback without state change (got ${JSON.stringify({ feedback, changed: before !== after })})`);
+    const events = await cdp.evaluate(`window.AmplifonDemoStore.getEvents()`);
+    check(feedback.includes('本次原型不提交预约') && before === after
+      && events.filter((event) => event.eventName === 'appointment_page_view').length === 1
+      && !events.some((event) => /^appointment_(submit|confirmed|synced)$/.test(event.eventName)),
+    `appointment confirmation must be local feedback without state/event mutation (got ${JSON.stringify({ feedback, changed: before !== after, appointmentPageViews: events.filter((event) => event.eventName === 'appointment_page_view').length, forbidden: events.filter((event) => /^appointment_(submit|confirmed|synced)$/.test(event.eventName)).map((event) => event.eventName) })})`);
   } catch (error) {
     failures.push(`appointment confirmation boundary: ${error.message}`);
   }
@@ -103,10 +108,13 @@ try {
     await cdp.evaluate(`(() => { const store = window.AmplifonDemoStore; store.reset(); store.setIdentity('MEMBER'); for (const stage of ['SHARED', 'VIEWED', 'AUTHORIZED', 'BOUND']) store.advanceReferral(stage); })()`);
     await cdp.waitFor(`window.AmplifonDemoStore.getState().referral.currentStage === 'BOUND'`, 'R4 BOUND fixture');
     const initialStage = await cdp.evaluate(`window.AmplifonDemoStore.getState().referral.currentStage`);
-    const controls = await cdp.evaluate(`Array.from(document.querySelectorAll('[data-referral-advance]')).filter((node) => { const r = node.getBoundingClientRect(); return !node.hidden && !node.disabled && getComputedStyle(node).display !== 'none' && r.width > 0 && r.height > 0; }).length`);
-    for (let index = 0; index < controls; index += 1) await cdp.click('[data-referral-advance]');
-    const finalStage = await cdp.evaluate(`window.AmplifonDemoStore.getState().referral.currentStage`);
-    check(initialStage === 'BOUND' && finalStage === 'BOUND', `R4 visible controls must not advance beyond BOUND (got ${JSON.stringify({ initialStage, finalStage, controls })})`);
+    const controls = await cdp.evaluate(`(() => Array.from(document.querySelectorAll('[data-referral-advance]')).filter((node) => { const r = node.getBoundingClientRect(); return !node.hidden && !node.disabled && getComputedStyle(node).display !== 'none' && r.width > 0 && r.height > 0; }).map((node, index) => { node.setAttribute('data-test-r4-control', String(index)); return index; }))()`);
+    const afterEach = [];
+    for (const index of controls) {
+      await cdp.click(`[data-test-r4-control="${index}"]`);
+      afterEach.push(await cdp.evaluate(`window.AmplifonDemoStore.getState().referral.currentStage`));
+    }
+    check(initialStage === 'BOUND' && afterEach.every((stage) => stage === 'BOUND'), `R4 visible controls must not advance beyond BOUND (got ${JSON.stringify({ initialStage, controls, afterEach })})`);
   } catch (error) {
     failures.push(`R4 control boundary: ${error.message}`);
   }

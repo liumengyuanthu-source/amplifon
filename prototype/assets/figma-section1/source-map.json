@@ -12,6 +12,9 @@
     { "file": "product-device.png", "page": "product-detail", "nodeId": "2835:4633", "sourceUuid": "781303a3-2167-4cf9-8210-b993df64be05", "sha256": "73040b87f348db4ea6d12861e94cd7f47e87a4ea631b146da776b838c1908815" },
     { "file": "referral-sound-art.svg", "page": "referral-home", "nodeId": "2835:4904", "sourceUuid": "fb08e6d6-504c-4164-94e9-59bb28c1ae47", "sha256": "c15f5e14bd43fb3770c662e62e6ae4d636da63972cdb4f1d68b347b4b5795a42" }
   ],
+  "userReferences": [
+    { "path": "docs/superpowers/specs/assets/store-appointment-entry-target.png", "sha256": "d38f066351061e8b65ee776491e47b944c544c2ff6361b5d25db2425dfca5ab1" }
+  ],
   "excludedFrames": [
     { "page": "首页-2", "nodeId": "2807:1892", "reason": "stale appointment frame conflicts with Phase 1 scope" }
   ],

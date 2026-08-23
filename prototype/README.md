@@ -1,13 +1,13 @@
 # Amplifon Phase 1 · Figma Section 1 Integrated Prototype
 
 版本：`figma-section1-v2026.08.22`
-交付范围：19 个会员小程序页面、10 个总部/门店 PC 运营页面、本地 mock runtime、五份 Phase 1 handoff 文档、73 张 Figma Section 1 验收截图与可重跑验证 transcript。
+交付范围：20 个会员小程序页面、10 个总部/门店 PC 运营页面、本地 mock runtime、五份 Phase 1 handoff 文档、73 张 Figma Section 1 验收截图与可重跑验证 transcript。
 
 ## 线上验收（2026-08-22）
 
-- 公开目录：[GitHub Pages / prototype/](https://liumengyuanthu-source.github.io/amplifon/prototype/)
-- 手机入口：[常规首页](https://liumengyuanthu-source.github.io/amplifon/prototype/screens/home.html)
-- PC 入口：[总部驾驶舱](https://liumengyuanthu-source.github.io/amplifon/prototype/screens/dashboard.html) · [门店驾驶舱](https://liumengyuanthu-source.github.io/amplifon/prototype/screens/dashboard_store.html)
+- 公开目录：[prototype/](index.html)
+- 手机入口：[常规首页](screens/home.html)
+- PC 入口：[总部驾驶舱](screens/dashboard.html) · [门店驾驶舱](screens/dashboard_store.html)
 - 线上功能验收来源提交：`6b3bae6745f857a0e4ddac4e89300cf7d60bffa5`
 - 验收时间：`2026-08-22 06:42 CST (+0800)`
 - GitHub Pages：首次功能发布 marker 为 `figma-section1-v2026.08.21`；根入口、`prototype/`、三身份首页、R2、R3、R4、总部与门店驾驶舱共 10 个 URL 均为 HTTP `200`。本证据提交将公开目录 marker 提升为 `figma-section1-v2026.08.22`，并在第二次 push 后执行最终复核。
@@ -48,9 +48,9 @@ python3 -m http.server 8020 --directory prototype --bind 127.0.0.1
 
 ### 2. 转介绍双路径
 
-邀请人路径（MEMBER · 王阿姨）：[R1 会员推荐首页](screens/r1.html?identity=member) → [R2 会员邀请海报](screens/r2.html?identity=member)；R1 的“查看本地演示进度”进入 [R4 会员邀请进度](screens/r4.html?identity=member)。三个公开直达入口均使用显式 MEMBER fixture；普通站内导航仍保留当前 localStorage 身份。
+公开主线从 [R1 会员推荐首页](screens/r1.html?identity=member) 开始：王阿姨 → [R2 会员邀请海报](screens/r2.html?identity=member) → 分享；受邀人从 [R3 受邀好友打开](screens/r3.html?invitee=1) 接受邀请后进入 [门店列表](screens/stores.html?flow=referral&invitee=LEAD-DEMO-001)，选择徐汇门店到达 [门店预约](screens/appointment.html?flow=referral&store=STORE-XUHUI-001&invitee=LEAD-DEMO-001)，演示在此停止，不提交预约。
 
-受邀人路径（INVITEE · 李伯伯）：从 R2 的“预览受邀人落地页”进入 [R3 受邀好友打开](screens/r3.html?invitee=1)，以 `?invitee=1` 初始化 VIEWED 状态；验证绑定后仍保持 INVITEE，仅可继续本地听力测试，不进入或查看邀请人的 R4 进度。
+演示视角切回王阿姨后查看 [R4 会员邀请进度](screens/r4.html?identity=member)，再继续 [服务](screens/service.html?identity=member) → [权益](screens/benefits.html?identity=member) → [积分明细](screens/points.html?identity=member) → [积分商城](screens/mall.html?identity=member)。受邀人不进入会员私有的 R4 页面；PC 运营后台保持独立链路。
 
 ### 3. 积分商城链
 

@@ -15,6 +15,7 @@ const pageFiles = [
   'points.html',
   'hearing-test.html',
   'stores.html',
+  'appointment.html',
   'store-detail.html',
   'mall.html',
   'mall-product.html',
@@ -117,6 +118,7 @@ const graph = buildGraph();
 const storeDetail = readFileSync(join(screensRoot, 'store-detail.html'), 'utf8');
 const productDetail = readFileSync(join(screensRoot, 'product-detail.html'), 'utf8');
 const referralRuntime = readFileSync(join(root, 'shared', 'referral-demo.js'), 'utf8');
+const prototypeRuntime = readFileSync(join(root, 'shared', 'prototype-runtime.js'), 'utf8');
 const r3Html = readFileSync(join(screensRoot, 'r3.html'), 'utf8');
 const referralPages = ['r1.html', 'r2.html', 'r3.html', 'r4.html']
   .map((file) => [file, readFileSync(join(screensRoot, file), 'utf8')]);
@@ -149,6 +151,8 @@ if (!readFileSync(join(screensRoot, 'r2.html'), 'utf8').includes('data-poster-na
 if (!r3Html.includes('data-referral-phone')) failures.push('r3.html should expose invitee phone-last-four verification');
 if (!r3Html.includes('data-referral-bound-state')) failures.push('r3.html should expose the bound invitee state');
 if (!r3Html.includes('data-referral-store-entry')) failures.push('r3.html should expose the referral store entry');
+if (!prototypeRuntime.includes("location.href = 'appointment.html?flow=referral&store='")) failures.push('referral store selection should navigate to appointment entry');
+if (!prototypeRuntime.includes("+ '&invitee=' + encodeURIComponent(referralContext.inviteeLeadId || '')")) failures.push('appointment entry should preserve invitee lead context');
 if (graph['r3.html'].has('r4.html')) failures.push('r3.html must not route an INVITEE into member-owned R4 progress');
 assert.equal(graph['r3.html'].has('hearing-test.html'), false);
 assert.equal(graph['r3.html'].has('stores.html'), true);

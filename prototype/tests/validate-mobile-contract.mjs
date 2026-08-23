@@ -15,6 +15,7 @@ const BACK_TARGETS = {
   'points.html': 'me.html',
   'hearing-test.html': 'service.html',
   'stores.html': 'service.html',
+  'appointment.html': 'stores.html?flow=referral&invitee=LEAD-DEMO-001',
   'store-detail.html': 'stores.html',
   'mall.html': 'benefits.html',
   'mall-product.html': 'mall.html',
@@ -66,7 +67,7 @@ function loadManifest() {
 const manifest = loadManifest();
 const mobilePages = manifest.filter((entry) => entry.kind === 'mobile');
 
-assert.equal(mobilePages.length, 19, 'manifest should expose 19 mobile pages');
+assert.equal(mobilePages.length, 20, 'manifest should expose 20 mobile pages');
 assert.deepEqual(
   Object.fromEntries(mobilePages.map((entry) => [entry.file, entry.backTarget])),
   BACK_TARGETS,
@@ -110,6 +111,7 @@ assert.doesNotMatch(mobileFixCss, /\.tabbar\s*\{[^}]*position:\s*fixed\s*!import
 for (const page of mobilePages) {
   const pagePath = join(root, 'screens', page.file);
   const html = readFileSync(pagePath, 'utf8');
+  page.backTarget = page.backTarget.replace('?', '\\?').replaceAll('&', '&(?:amp;)?');
   assert.match(html, new RegExp(`data-page-title="${page.title}"`), `${page.file} data-page-title`);
   assert.match(html, new RegExp(`data-back-target="${page.backTarget.replace('.', '\\.')}"`), `${page.file} data-back-target`);
   assert.equal(countMatches(html, /prototype-shell\.css/g), 1, `${page.file} should load prototype-shell.css once`);
@@ -138,4 +140,4 @@ for (const page of mobilePages) {
 
 console.log('PASS mobile shell contract');
 console.log('PASS fixed mobile backTarget map');
-console.log('PASS 19 mobile page metadata and singleton runtime references');
+console.log('PASS 20 mobile page metadata and singleton runtime references');

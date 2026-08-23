@@ -4,15 +4,15 @@
 
 - `canvas_drafts/`：Persona、Journey、Scenario、Use Case、Canonical Screen、Criteria、参考来源和开发交付层组成的无边画布。
 - `outputs/amplifon-phase1-clickable-v1/`：Phase 1 BRD、29 页面/视图 Clickable HTML、34 个 API operation、22 个概念实体、Test Cases、IT 清单、Before/After 对照和验证报告。
-- `prototype/`：2026-08-22 Figma Section 1 整合版，包含 19 个移动页面、10 个 PC 页面、共享运行时、测试、文档与验证截图。
+- `prototype/`：2026-08-22 Figma Section 1 整合版，包含 20 个移动页面、10 个 PC 页面、共享运行时、测试、文档与验证截图。
 
-在线入口（GitHub Pages 子门已通过）：[Amplifon Phase 1 交付首页](https://liumengyuanthu-source.github.io/amplifon/)
+在线入口：[Amplifon Phase 1 交付首页](index.html)
 
-手机直接体验：`https://liumengyuanthu-source.github.io/amplifon/outputs/amplifon-phase1-clickable-v1/app/pages/home.html`
+手机直接体验：`outputs/amplifon-phase1-clickable-v1/app/pages/home.html`
 
-Figma Section 1 移动端：[会员小程序首页](https://liumengyuanthu-source.github.io/amplifon/prototype/screens/home.html)
+Figma Section 1 移动端：[推荐有礼演示入口](prototype/screens/r1.html?identity=member)
 
-Figma Section 1 PC 驾驶舱：[总部驾驶舱](https://liumengyuanthu-source.github.io/amplifon/prototype/screens/dashboard.html) · [门店驾驶舱](https://liumengyuanthu-source.github.io/amplifon/prototype/screens/dashboard_store.html)
+Figma Section 1 PC 驾驶舱：[总部驾驶舱](prototype/screens/dashboard.html) · [门店驾驶舱](prototype/screens/dashboard_store.html)
 
 仓库内相对入口：[Figma Section 1 版本目录](prototype/index.html)
 

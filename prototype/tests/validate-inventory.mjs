@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import { scanOutboundReferences } from './outbound-scanner.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const MOBILE = ['home', 'service', 'code', 'benefits', 'me', 'points', 'hearing-test', 'stores', 'store-detail', 'mall', 'mall-product', 'mall-confirm', 'mall-address', 'products', 'product-detail', 'r1', 'r2', 'r3', 'r4'];
+const MOBILE = ['home', 'service', 'code', 'benefits', 'me', 'points', 'hearing-test', 'stores', 'appointment', 'store-detail', 'mall', 'mall-product', 'mall-confirm', 'mall-address', 'products', 'product-detail', 'r1', 'r2', 'r3', 'r4'];
 const PC = ['dashboard', 'dashboard_store', 'analytics', 'members', 'ambassadors', 'rewards', 'rules', 'reports', 'exceptions', 'store-workbench'];
 const INDEX_KEY_LABELS = { r1: 'MEMBER · 王阿姨', r2: 'MEMBER · 王阿姨', r3: 'INVITEE · 李伯伯', r4: 'MEMBER · 王阿姨' };
 const LOCAL_REF_PATTERN = /\b(?:href|src)\s*=\s*(["'])([^"']+)\1/g;
@@ -78,11 +78,11 @@ function getOpeningBodyTag(html, fileLabel) {
 
 function assertIndexGroups() {
   const html = readFileSync(join(root, 'index.html'), 'utf8');
-  assert.match(html, /会员小程序 19 页/, 'index should label 19 mobile pages');
+  assert.match(html, /会员小程序 20 页/, 'index should label 20 mobile pages');
   assert.match(html, /运营后台 10 页/, 'index should label 10 pc pages');
-  assert.match(html, /<a class="p" href="screens\/home\.html">进入会员小程序<\/a>/, 'index primary entry');
+  assert.match(html, /<a class="p" href="screens\/r1\.html\?identity=member">进入推荐有礼演示<\/a>/, 'index primary referral entry');
   assert.match(html, /<a class="s" href="screens\/dashboard\.html">进入运营管理端<\/a>/, 'index secondary entry');
-  const mobileEntryPosition = html.indexOf('<a class="p" href="screens/home.html">进入会员小程序</a>');
+  const mobileEntryPosition = html.indexOf('<a class="p" href="screens/r1.html?identity=member">进入推荐有礼演示</a>');
   const dashboardEntryPosition = html.indexOf('<a class="s" href="screens/dashboard.html">进入运营管理端</a>');
   assert.ok(mobileEntryPosition < dashboardEntryPosition, 'index should present the mobile entry before the dashboard entry');
 
@@ -93,7 +93,7 @@ function assertIndexGroups() {
     key: match[5],
   }));
 
-  assert.equal(cards.length, MOBILE.length + PC.length, 'index should expose 29 page cards');
+  assert.equal(cards.length, MOBILE.length + PC.length, 'index should expose 30 page cards');
 
   for (const name of MOBILE) {
     const file = `${name}.html`;
@@ -114,14 +114,14 @@ function assertIndexGroups() {
   }
 }
 
-assert.equal(MOBILE.length, 19);
+assert.equal(MOBILE.length, 20);
 assert.equal(PC.length, 10);
 
 assertInventoryExists();
 assertIndexGroups();
 
 const manifest = loadManifest();
-assert.equal(manifest.filter((entry) => entry.kind === 'mobile').length, 19, 'manifest mobile count');
+assert.equal(manifest.filter((entry) => entry.kind === 'mobile').length, 20, 'manifest mobile count');
 assert.equal(manifest.filter((entry) => entry.kind === 'pc').length, 10, 'manifest pc count');
 assert.deepEqual(
   Array.from(manifest, (entry) => entry.file),
@@ -171,7 +171,7 @@ for (const name of PC) {
   assert.doesNotMatch(html, /is-desktop-stage/, `${name}.html should not use desktop-stage shell marker`);
 }
 
-console.log(`PASS 19 mobile pages`);
+console.log(`PASS 20 mobile pages`);
 console.log(`PASS 10 PC pages`);
 console.log(`PASS index mobile/pc grouping`);
 console.log(`PASS local QR`);

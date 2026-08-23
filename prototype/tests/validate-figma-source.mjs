@@ -7,6 +7,7 @@ import vm from 'node:vm';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const assetsDirectory = join(root, 'assets', 'figma-section1');
+const userReferenceFile = join(root, '..', 'docs', 'superpowers', 'specs', 'assets', 'store-appointment-entry-target.png');
 const sourceMapFile = join(assetsDirectory, 'source-map.json');
 const themeFile = join(root, 'shared', 'figma-section1.css');
 const manifestFile = join(root, 'shared', 'page-manifest.js');
@@ -41,6 +42,7 @@ const expectedSourceLevels = {
   'points.html': ['2827:762', 'node-context'],
   'hearing-test.html': ['2827:96', 'node-context'],
   'stores.html': ['2827:1315', 'node-context'],
+  'appointment.html': ['user-reference:store-appointment-entry-target', 'user-reference'],
   'store-detail.html': ['2827:2019', 'node-context'],
   'mall.html': ['2829:2993', 'node-context'],
   'mall-product.html': ['2829:2523', 'node-context'],
@@ -69,6 +71,7 @@ const homeHtml = readFileSync(homeFile, 'utf8');
 assert.equal(sourceMap.figmaFile, '0wftIrol23XE2l6vcpYQok');
 assert.equal(sourceMap.sectionNode, '2813:4527');
 assert.equal(sourceMap.assets.length, 9);
+assert.deepEqual(sourceMap.userReferences, [{ path: 'docs/superpowers/specs/assets/store-appointment-entry-target.png', sha256: sha256(userReferenceFile) }]);
 assert.doesNotMatch(JSON.stringify(sourceMap), /https?:|figmausercontent|X-Amz-/i);
 
 for (const [name, page, nodeId, sourceUuid] of expectedAssets) {
@@ -104,6 +107,7 @@ for (const entry of manifest) {
 assert.equal(manifest.filter((entry) => entry.sourceLevel === 'node-context').length, 15, '15 full-context mobile frames');
 assert.equal(manifest.filter((entry) => entry.sourceLevel === 'section-overview').length, 6, 'four mobile and two dashboard overview frames');
 assert.equal(manifest.filter((entry) => entry.sourceLevel === 'existing-verified').length, 8, 'eight existing PC pages');
+assert.equal(manifest.filter((entry) => entry.sourceLevel === 'user-reference').length, 1, 'one user-reference mobile frame');
 assert.deepEqual(sourceMap.excludedFrames, [{ page: '首页-2', nodeId: '2807:1892', reason: 'stale appointment frame conflicts with Phase 1 scope' }]);
 assert.doesNotMatch(homeHtml, /首页-2|下一次预约|预约时间/);
 

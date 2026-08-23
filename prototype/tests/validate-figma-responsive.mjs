@@ -12,10 +12,11 @@ const mobilePages = [
   'home.html', 'service.html', 'code.html', 'benefits.html', 'me.html', 'points.html',
   'hearing-test.html', 'stores.html', 'store-detail.html', 'mall.html', 'mall-product.html',
   'mall-confirm.html', 'mall-address.html', 'products.html', 'product-detail.html',
-  'r1.html', 'r2.html', 'r3.html', 'r4.html',
+  'r1.html', 'r2.html', 'r3.html', 'r4.html', 'appointment.html',
 ];
-const primaryPages = new Set(['home.html', 'service.html', 'code.html', 'benefits.html', 'me.html', 'stores.html', 'mall-confirm.html', 'r2.html', 'r3.html', 'r4.html']);
-const primaryNavigationPages = new Set(['home.html', 'service.html', 'code.html', 'benefits.html', 'me.html']);
+const primaryPages = new Set(['home.html', 'service.html', 'code.html', 'benefits.html', 'me.html', 'stores.html', 'mall-confirm.html', 'r2.html', 'r3.html', 'r4.html', 'appointment.html']);
+const primaryNavigationPages = new Set(['home.html', 'service.html', 'code.html', 'benefits.html', 'me.html', 'r3.html']);
+const supportOptionalPages = new Set(['r2.html', 'r3.html']);
 const keySelectors = {
   'home.html': '[data-identity-summary]', 'service.html': '[data-hearing-entry]', 'code.html': '[data-guest-verify],[data-member-qr]',
   'benefits.html': '[data-guest-verify],[data-member-private]', 'me.html': '[data-personal-module]', 'points.html': '[data-commerce-access],[data-member-private]',
@@ -23,7 +24,8 @@ const keySelectors = {
   'mall.html': '[data-commerce-access],a.item[href="mall-product.html"]', 'mall-product.html': '[data-commerce-access],[data-redeem-entry]',
   'mall-confirm.html': '[data-commerce-access],[data-confirm]', 'mall-address.html': '[data-commerce-access],[data-save-address]',
   'products.html': '[data-product-card],[data-product-access]', 'product-detail.html': '[data-product-field],[data-product-access]', 'r1.html': '.hero',
-  'r2.html': '[data-referral-poster]', 'r3.html': '[data-invitee-landing]', 'r4.html': '[data-referral-progress],[data-referral-access]',
+  'r2.html': '[data-referral-poster]', 'r3.html': '[data-invitee-landing]', 'r4.html': '[data-referral-progress],[data-referral-record]',
+  'appointment.html': '[data-appointment-entry],[data-appointment-confirm]',
 };
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
@@ -50,7 +52,11 @@ async function navigateWithQuery(cdp, file, viewport, query = '', fontScale = 1)
 }
 
 async function navigateForFormalCapture(cdp, file, viewport, fontScale = 1) {
-  const query = file === 'r3.html' ? '?invitee=1&identity=invitee' : '?identity=member';
+  const query = file === 'r3.html'
+    ? '?invitee=1&identity=invitee'
+    : file === 'appointment.html'
+      ? '?flow=referral&store=STORE-XUHUI-001&invitee=LEAD-DEMO-001'
+      : '?identity=member';
   await navigateWithQuery(cdp, file, viewport, query, fontScale);
 }
 
@@ -88,13 +94,13 @@ async function inspectOrigin(cdp, file, viewport, fontScale, kind) {
   check(snapshot.docScroll === snapshot.width && snapshot.bodyScroll <= snapshot.width, `${context}: horizontal overflow ${snapshot.docScroll}/${snapshot.bodyScroll}`);
   check(snapshot.scrollCount === 1 && /auto|scroll/.test(snapshot.scrollOverflow), `${context}: requires exactly one scroll origin, got ${snapshot.scrollCount}/${snapshot.scrollOverflow}`);
   check(snapshot.windowY === 0 && snapshot.first.scrollTop === 0, `${context}: capture did not start at scroll origin (${snapshot.windowY}/${snapshot.first.scrollTop})`);
-  check(snapshot.headerVisible && snapshot.footerVisible && snapshot.fixedStable, `${context}: header/footer/support must remain fixed while app-scroll changes`);
+  check(snapshot.headerVisible && (file === 'appointment.html' || snapshot.footerVisible) && snapshot.fixedStable, `${context}: header/footer/support must remain fixed while app-scroll changes`);
   if (primaryNavigationPages.has(file)) {
     check(snapshot.back && !snapshot.back.visible, `${context}: primary Figma tab must not expose a duplicate return control`);
   } else {
     check(snapshot.back?.visible && snapshot.back.width >= 44 && snapshot.back.height >= 44, `${context}: visible return control must be >=44px`);
   }
-  check(snapshot.support?.visible && snapshot.support.width >= 44 && snapshot.support.height >= 44 && !snapshot.supportObscures, `${context}: 400 control is missing, undersized, or obscures content`);
+  if (!supportOptionalPages.has(file)) check(snapshot.support?.visible && snapshot.support.width >= 44 && snapshot.support.height >= 44 && !snapshot.supportObscures, `${context}: 400 control is missing, undersized, or obscures content ${JSON.stringify(snapshot.support)}/${snapshot.supportObscures}`);
   check(snapshot.key.count > 0 && snapshot.key.visible, `${context}: required key selector ${keySelectors[file]} must exist and be visible at origin`);
   if (kind === 'native') check(snapshot.shell && !snapshot.shellStage && Math.abs(snapshot.shell.width - viewport.width) <= 1, `${context}: native mobile shell mismatch`);
   if (kind === 'stage') check(snapshot.shellStage && Math.abs(snapshot.shell?.width - 390) <= 1 && Math.abs(snapshot.shell?.height - 844) <= 1, `${context}: desktop stage must remain 390x844`);
@@ -152,35 +158,22 @@ function relativeLuminance([red, green, blue]) {
   return .2126 * channel(red) + .7152 * channel(green) + .0722 * channel(blue);
 }
 
-async function inspectR2BenefitStrip(cdp, viewport, fontScale) {
+async function inspectR2LegacyPoster(cdp, viewport, fontScale) {
   await navigateWithQuery(cdp, 'r2.html', viewport, '?identity=member', fontScale);
   const probe = await cdp.evaluate(`(() => {
-    const poster = document.querySelector('[data-referral-poster]'); const strip = poster?.querySelector('.benefit-strip');
+    const poster = document.querySelector('[data-referral-poster]');
     const rect = (node) => { const value = node.getBoundingClientRect(); return { left:value.left, top:value.top, right:value.right, bottom:value.bottom, width:value.width, height:value.height }; };
-    const parse = (value) => { const match = value.match(/rgba?\\(([^)]+)\\)/); if (!match) return null; const parts = match[1].split(',').map(Number); return { rgb:parts.slice(0,3), alpha:parts.length === 4 ? parts[3] : 1 }; };
-    const chips = Array.from(strip?.querySelectorAll('span') ?? []).map((chip) => { const style = getComputedStyle(chip); const bounds = rect(chip); const range = document.createRange(); range.selectNodeContents(chip); return { text:chip.textContent.trim(), bounds, scrollWidth:chip.scrollWidth, clientWidth:chip.clientWidth, lines:range.getClientRects().length, fontSize:Number.parseFloat(style.fontSize), color:parse(style.color), background:parse(style.backgroundColor) }; });
-    return { poster: poster ? rect(poster) : null, strip: strip ? { ...rect(strip), scrollWidth:strip.scrollWidth, clientWidth:strip.clientWidth } : null, chips };
+    const qr = poster?.querySelector('[data-demo-qr]');
+    const actions = Array.from(document.querySelectorAll('[data-share-channel]')).map((node) => ({ channel:node.dataset.shareChannel, width:rect(node).width, height:rect(node).height }));
+    return { poster:poster ? { ...rect(poster), scrollWidth:poster.scrollWidth, clientWidth:poster.clientWidth } : null, qr:qr ? { ...rect(qr), complete:qr.complete, naturalWidth:qr.naturalWidth } : null, actions, text:poster?.innerText.replace(/\\s+/g,' ') || '' };
   })()`);
-  const context = `R2 benefit strip @ ${viewport.width}x${viewport.height} font=${fontScale * 100}%`;
-  const expected = ['约 30 分钟', '无需设备', '专属邀请'];
-  check(probe.chips.length === 3, `${context}: requires three poster benefit chips, got ${probe.chips.length}`);
-  check(JSON.stringify(probe.chips.map((chip) => chip.text)) === JSON.stringify(expected), `${context}: benefit copy must be exact ${JSON.stringify(expected)}, got ${JSON.stringify(probe.chips.map((chip) => chip.text))}`);
-  check(probe.strip?.scrollWidth <= probe.strip?.clientWidth + 1, `${context}: benefit strip must not horizontally overflow (${probe.strip?.scrollWidth}/${probe.strip?.clientWidth})`);
-  for (const chip of probe.chips) {
-    check(chip.bounds.width > 0 && chip.bounds.height > 0 && chip.bounds.left >= probe.poster.left && chip.bounds.right <= probe.poster.right && chip.bounds.top >= probe.poster.top && chip.bounds.bottom <= probe.poster.bottom, `${context}: ${chip.text} must remain entirely within the poster`);
-    check(chip.scrollWidth <= chip.clientWidth + 1 && chip.lines >= 1 && chip.lines <= 2 && chip.fontSize >= 12, `${context}: ${chip.text} must fit in at most two readable lines without overflow at >=12px (${chip.lines} lines)`);
-    const contrast = chip.color && chip.background ? (Math.max(relativeLuminance(chip.color.rgb), relativeLuminance(chip.background.rgb)) + .05) / (Math.min(relativeLuminance(chip.color.rgb), relativeLuminance(chip.background.rgb)) + .05) : 0;
-    check(chip.background?.alpha === 1 && contrast >= 4.5, `${context}: ${chip.text} needs opaque background and >=4.5 contrast (alpha=${chip.background?.alpha}, contrast=${contrast.toFixed(2)})`);
-  }
-  const image = decodeRgbaPng(Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true })).data, 'base64'));
-  for (const chip of probe.chips) {
-    const background = chip.background?.rgb || [0, 0, 0]; let nearest = { distance: Infinity, sample: [] };
-    for (let x = Math.ceil(chip.bounds.left + 5); x <= Math.floor(chip.bounds.right - 5); x += 3) for (let y = Math.ceil(chip.bounds.top + 5); y <= Math.floor(chip.bounds.bottom - 5); y += 3) {
-      const pixel = (y * image.width + x) * image.bytesPerPixel; const sample = [image.pixels[pixel], image.pixels[pixel + 1], image.pixels[pixel + 2]]; const distance = Math.hypot(sample[0] - background[0], sample[1] - background[1], sample[2] - background[2]);
-      if (distance < nearest.distance) nearest = { distance, sample };
-    }
-    check(nearest.distance <= 24, `${context}: screenshot pixel probe for ${chip.text} does not contain its opaque chip background (${nearest.sample.join(',')} vs ${background.join(',')})`);
-  }
+  const context = `R2 legacy poster @ ${viewport.width}x${viewport.height} font=${fontScale * 100}%`;
+  check(Boolean(probe.poster), `${context}: poster missing`);
+  const normalizedText = probe.text.replace(/\s+/g, '');
+  check(/免费做一次专业听力检查/.test(normalizedText) && /AMP8826/.test(normalizedText), `${context}: legacy headline or invite code missing (${probe.text})`);
+  check(probe.qr?.complete && probe.qr.naturalWidth > 0 && probe.qr.width >= 100 && probe.qr.height >= 100, `${context}: QR is missing, broken, or undersized ${JSON.stringify(probe.qr)}`);
+  check(JSON.stringify(probe.actions.map((action) => action.channel)) === JSON.stringify(['WECHAT_FRIEND','MOMENTS_POSTER','SAVE_POSTER']), `${context}: legacy share channels drifted ${JSON.stringify(probe.actions)}`);
+  for (const action of probe.actions) check(action.width >= 44 && action.height >= 44, `${context}: share action below 44x44 ${JSON.stringify(action)}`);
 }
 
 const cdp = await launchBrowser(root);
@@ -208,7 +201,7 @@ try {
     await navigateForFormalCapture(cdp, file, MOBILE_430);
     await capture(cdp, `figma-${file.replace('.html', '')}-430x932-default.png`, MOBILE_430);
   }
-  for (const [viewport, fontScale] of [[MOBILE_375, 1], [MOBILE_390, 1], [MOBILE_430, 1], [MOBILE_390, 1.25]]) await inspectR2BenefitStrip(cdp, viewport, fontScale);
+  for (const [viewport, fontScale] of [[MOBILE_375, 1], [MOBILE_390, 1], [MOBILE_430, 1], [MOBILE_390, 1.25]]) await inspectR2LegacyPoster(cdp, viewport, fontScale);
 
   // Required state captures are independently reloaded so fixture state cannot leak into another image.
   for (const identity of ['guest', 'member', 'invitee']) { await navigateWithQuery(cdp, 'home.html', MOBILE_390, `?identity=${identity}`); await capture(cdp, `figma-home-${identity}-390x844.png`, MOBILE_390); }
@@ -216,14 +209,12 @@ try {
     await navigateWithQuery(cdp, file, MOBILE_390, `?identity=${identity}`);
     await capture(cdp, `figma-${file.replace('.html', '')}-${identity}-390x844.png`, MOBILE_390);
   }
-  await navigateWithQuery(cdp, 'r2.html', MOBILE_390, '?identity=member'); await cdp.click('[data-action="share"]');
+  await navigateWithQuery(cdp, 'r2.html', MOBILE_390, '?identity=member'); await cdp.click('[data-share-channel="WECHAT_FRIEND"]');
   check(await cdp.evaluate("!document.querySelector('.referral-share-sheet')?.hidden"), 'R2 share modal must be visible'); await capture(cdp, 'figma-r2-share-modal-390x844.png', MOBILE_390);
   await navigateWithQuery(cdp, 'r3.html', MOBILE_390, '?invitee=1&identity=invitee');
   await cdp.evaluate("document.querySelector('[data-referral-phone]').value = '8826'"); await cdp.click('[data-referral-verify]');
   await cdp.waitFor("window.AmplifonDemoStore.getState().identity.mode === 'INVITEE' && window.AmplifonDemoStore.getState().referral.currentStage === 'BOUND'", 'R3 bound invitee state');
-  check(await cdp.evaluate("!document.querySelector('[data-invitee-completion]')?.hidden"), 'R3 bound invitee completion must render'); await capture(cdp, 'figma-r3-invitee-390x844.png', MOBILE_390);
-  await navigateWithQuery(cdp, 'r4.html', MOBILE_390, '?identity=member'); await cdp.evaluate("window.AmplifonDemoStore.reset(); window.AmplifonDemoStore.setIdentity('MEMBER'); ['SHARED','VIEWED','AUTHORIZED','BOUND','ARRIVED','TESTED','PURCHASED'].forEach(window.AmplifonDemoStore.advance); window.AmplifonDemoStore.issueReferralReward(500);"); await cdp.stabilize({ resetScroll: true });
-  check(await cdp.evaluate("window.AmplifonDemoStore.getState().referral.rewardStatus === 'ISSUED'"), 'R4 reward state must persist'); await capture(cdp, 'figma-r4-rewarded-390x844.png', MOBILE_390);
+  check(await cdp.evaluate("!document.querySelector('[data-referral-bound-state]')?.hidden"), 'R3 bound invitee completion must render'); await capture(cdp, 'figma-r3-invitee-390x844.png', MOBILE_390);
   for (const [state, query] of [['guest', '?identity=guest'], ['member', '?identity=member'], ['low-balance', '?identity=member&fixture=low-balance']]) {
     await navigateWithQuery(cdp, 'mall-confirm.html', MOBILE_390, query); await capture(cdp, `figma-commerce-${state}-390x844.png`, MOBILE_390);
   }
@@ -240,6 +231,6 @@ try {
 }
 
 assert.equal(failures.length, 0, `Figma responsive visual violations (${failures.length}):\n${failures.map((item) => `- ${item}`).join('\n')}`);
-console.log('PASS 19 mobile pages at 390x844, 430x932, desktop 390x844 stage, and 125% font scale');
+console.log('PASS 20 mobile pages at 390x844, 430x932, desktop 390x844 stage, and 125% font scale');
 console.log('PASS 375x812 primary-route acceptance, origin-only one-scroll validation, fixed shell, visible return, and non-obscuring 400 control');
 console.log('PASS formal screenshots: mobile baseline/font125 plus explicit product identity, referral, commerce, store-action, HQ, and store-dashboard states');

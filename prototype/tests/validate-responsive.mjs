@@ -41,7 +41,7 @@ const primaryContracts = {
   'r1.html': '.cta .btn-primary[data-nav="r2.html"]',
   'r2.html': '.share .btn-primary[data-action="share"]',
   'r3.html': '.bind .btn-primary',
-  'r4.html': '[data-referral-advance]',
+  'r4.html': '[data-referral-record]',
 };
 const failures = [];
 const svgTextBaselines = new Map();
@@ -58,7 +58,12 @@ async function inspect(cdp, file, viewport, fontScale, kind) {
   await cdp.navigate(file, viewport, { fontScale });
   if (kind === 'mobile-native' || kind === 'mobile-stage') {
     const identity = ['points.html', 'mall-product.html', 'mall-confirm.html', 'mall-address.html', 'products.html', 'product-detail.html', 'r4.html'].includes(file) ? 'MEMBER' : 'GUEST';
-    await cdp.evaluate(`window.AmplifonDemoStore.setIdentity(${JSON.stringify(identity)})`);
+    if (file === 'r4.html') {
+      await cdp.evaluate(`(() => { const store = window.AmplifonDemoStore; store.reset(); store.setIdentity('MEMBER'); for (const stage of ['SHARED', 'VIEWED', 'AUTHORIZED', 'BOUND']) store.advanceReferral(stage); })()`);
+      await cdp.waitFor(`window.AmplifonDemoStore.getState().referral.currentStage === 'BOUND' && document.body.innerText.includes('待测听')`, 'responsive R4 BOUND fixture');
+    } else {
+      await cdp.evaluate(`window.AmplifonDemoStore.setIdentity(${JSON.stringify(identity)})`);
+    }
     await cdp.stabilize({ resetScroll: true });
   }
   const origin = await cdp.evaluate(`(() => {
@@ -227,6 +232,14 @@ async function inspect(cdp, file, viewport, fontScale, kind) {
       fixedOverlaps,
       fabCandidateCount: fabCandidates.length,
       fabOverlaps,
+      r4Surface: ${JSON.stringify(file === 'r4.html')} ? {
+        stage: window.AmplifonDemoStore.getState().referral.currentStage,
+        text: document.body.innerText.replace(/\\s+/g, ' '),
+        canonicalRecords: Array.from(document.querySelectorAll('[data-referral-record]')).filter(visible).length,
+        backgroundRecords: Array.from(document.querySelectorAll('[data-referral-background-record]')).filter(visible).length,
+        referralId: document.querySelector('[data-referral-record]')?.dataset.referralId || '',
+        advanceControls: document.querySelectorAll('[data-referral-advance]').length,
+      } : null,
     };
   })()`);
 
@@ -291,6 +304,14 @@ async function inspect(cdp, file, viewport, fontScale, kind) {
   if (primarySelector) {
     check(result.contractedCtas.length >= 1, `${context}: primary contract ${primarySelector} has no visible candidate`);
     for (const cta of result.contractedCtas) check(cta.height >= 44, `${context}: contracted CTA below 44px (${cta.height.toFixed(1)}px, ${cta.text})`);
+  }
+  if (file === 'r4.html') {
+    check(result.r4Surface?.stage === 'BOUND', `${context}: R4 fixture must remain BOUND (${JSON.stringify(result.r4Surface)})`);
+    check(result.r4Surface?.canonicalRecords === 1 && result.r4Surface?.referralId === 'REF-DEMO-001', `${context}: R4 must expose exactly one canonical REF-DEMO-001 record (${JSON.stringify(result.r4Surface)})`);
+    check(result.r4Surface?.backgroundRecords === 2, `${context}: R4 visual-only background records must remain explicitly excluded (${JSON.stringify(result.r4Surface)})`);
+    check(/李伯伯.*已绑定/.test(result.r4Surface?.text || '') && /微信昵称：上善若水/.test(result.r4Surface?.text || '') && /待测听/.test(result.r4Surface?.text || ''), `${context}: R4 must render the canonical BOUND copy (${JSON.stringify(result.r4Surface?.text)})`);
+    check(!/已到店|已测听|已购机|奖励已发放/.test(result.r4Surface?.text || ''), `${context}: R4 must not render post-BOUND outcomes (${JSON.stringify(result.r4Surface?.text)})`);
+    check(result.r4Surface?.advanceControls === 0, `${context}: R4 must expose no member-side advance control (${JSON.stringify(result.r4Surface)})`);
   }
   if (file === 'dashboard.html' && kind === 'pc') {
     if (fontScale === 1) svgTextBaselines.set(file, result.svgTextFontSize);

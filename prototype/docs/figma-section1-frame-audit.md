@@ -32,7 +32,7 @@
 | 16 | R1 推荐首页 | `2835:4904` | `screens/r1.html?identity=member` | GREEN · 2026-08-22 | 邀请人身份、规则说明、海报/进度分叉 |
 | 17 | R2 邀请海报 | USER_REFERENCE；用户提供 `referral-poster-legacy-target.png`，不是 Figma | `screens/r2.html?identity=member` | LOCAL PASS · 2026-08-23 | 旧版海报比例、微信好友 CTA 与分享反馈 |
 | 18 | R3 受邀落地 | USER_REFERENCE；用户提供 `referral-invitee-legacy-target.png`，不是 Figma | `screens/r3.html?identity=invitee` | LOCAL PASS · 2026-08-23 | 上善若水/李伯伯、一键授权、BOUND 后选择门店；不去听力测试 |
-| 19 | R4 推荐进度 | USER_REFERENCE；用户提供 `referral-progress-legacy-target.png`，不是 Figma | `screens/r4.html?identity=member` | LOCAL PASS · 2026-08-23 | 李伯伯已绑定/待测听；无阶段推进或奖励写入 |
+| 19 | R4 推荐进度 | USER_REFERENCE；用户提供 2026-08-24 三卡片参考稿，不是 Figma | `screens/r4.html?identity=member` | LOCAL PASS · 2026-08-24 | 1 条 DemoStore 当前记录 + 2 条明确标识历史演示的视觉卡；无阶段推进或奖励写入 |
 | 20 | 门店预约入口 | USER_REFERENCE；用户提供 `store-appointment-entry-target.png`，不是 Figma | `screens/appointment.html?flow=referral` | LOCAL PASS · 2026-08-23 | R3 BOUND → 门店列表 → 预约入口；仅 display-only fields、返回与边界反馈 |
 | 21 | 总部 PC 看板 | `2851:1961` | `screens/dashboard.html` | GREEN · 2026-08-22 | 5 级下钻、KPI/漏斗/证据同范围、无跳级 |
 | 22 | 门店 PC 看板 | `2851:2695` | `screens/dashboard_store.html` | GREEN · 2026-08-22 | 单门店权限、无总部入口、推荐/奖励证据同步 |

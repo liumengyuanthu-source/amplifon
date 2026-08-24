@@ -53,7 +53,7 @@ const expectedSourceLevels = {
   'r1.html': ['2835:4904', 'node-context'],
   'r2.html': ['2838:5624', 'section-overview'],
   'r3.html': ['2844:86', 'section-overview'],
-  'r4.html': ['2844:711', 'section-overview'],
+  'r4.html': ['user-reference:0824-referral-progress', 'user-reference'],
   'dashboard.html': ['2851:1961', 'section-overview'],
   'dashboard_store.html': ['2851:2695', 'section-overview'],
 };
@@ -105,9 +105,9 @@ for (const entry of manifest) {
   if (entry.kind === 'pc' && !expected) assert.equal(entry.sourceLevel, 'existing-verified', `${entry.file} existing PC source level`);
 }
 assert.equal(manifest.filter((entry) => entry.sourceLevel === 'node-context').length, 15, '15 full-context mobile frames');
-assert.equal(manifest.filter((entry) => entry.sourceLevel === 'section-overview').length, 6, 'four mobile and two dashboard overview frames');
+assert.equal(manifest.filter((entry) => entry.sourceLevel === 'section-overview').length, 5, 'three mobile and two dashboard overview frames');
 assert.equal(manifest.filter((entry) => entry.sourceLevel === 'existing-verified').length, 8, 'eight existing PC pages');
-assert.equal(manifest.filter((entry) => entry.sourceLevel === 'user-reference').length, 1, 'one user-reference mobile frame');
+assert.equal(manifest.filter((entry) => entry.sourceLevel === 'user-reference').length, 2, 'two user-reference mobile frames');
 assert.deepEqual(sourceMap.excludedFrames, [{ page: '首页-2', nodeId: '2807:1892', reason: 'stale appointment frame conflicts with Phase 1 scope' }]);
 assert.doesNotMatch(homeHtml, /首页-2|下一次预约|预约时间/);
 

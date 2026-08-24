@@ -120,9 +120,9 @@ try {
     {
       file: 'service.html',
       title: '服务',
-      required: ['联系门店', '安排服务', '听力评估', '我的产品 · Amplifon R4', '联系验配师'],
-      forbidden: ['服务与听力', '寻找门店'],
-      selectors: ['[data-service-hearing]', '[data-service-product]', '[data-service-specialist]'],
+      required: ['联系门店', '安排服务', '听力评估', '联系验配师'],
+      forbidden: ['服务与听力', '寻找门店', '我的产品', '扫码异常'],
+      selectors: ['[data-service-hearing]', '[data-service-specialist]'],
     },
     {
       file: 'code.html',
@@ -135,13 +135,13 @@ try {
       file: 'benefits.html',
       title: '权益',
       required: ['金卡会员', '有效期至 2026.12.31', '滚动 12 个月定级积分', '定级积分 43,000', '距白金卡还差 57,000 分', '2,680', '免费清洁保养', '检测评估礼', '满减券', '邀请好友免费检查听力', '积分商城'],
-      forbidden: ['我的权益'],
+      forbidden: ['我的权益', '去使用'],
       selectors: ['[data-loyalty-summary]', '[data-benefit-grid]', '[data-benefit-referral]', '[data-benefit-mall]'],
     },
     {
       file: 'me.html',
       title: '我的',
-      required: ['爱听戏的王阿姨', '138****5678', '金卡', '2,680', '3', '我的订单', '待确认', '待发货', '待收货', '已完成', '售后', '我的产品', '寻找门店', '听力测试', '延保服务', '会员权益', '客服中心'],
+      required: ['爱听戏的王阿姨', '138****5678', '金卡', '2,680', '3', '我的订单', '待确认', '待发货', '待收货', '已完成', '售后', '我的推荐', '寻找门店', '听力测试', '延保服务', '会员权益', '客服中心'],
       forbidden: ['积分与账户', '需要人工协助？'],
       selectors: ['[data-me-summary]', '[data-me-orders]', '[data-me-services]'],
     },
@@ -281,14 +281,14 @@ try {
   const referralPages=[
     {file:'r1.html',identity:'member',title:'推荐有礼',required:['邀亲友免费检查听力','金卡会员 · 奖励 ×1.5 倍','好友完成测听','+7,500','好友购机','最高+45,000','生成我的邀请海报','复制邀请码','活动规则'],selectors:['.hero','.give','[data-nav="r2.html"]','[data-nav="r4.html"]']},
     {file:'r2.html',identity:'member',title:'邀请海报',required:['王阿姨 邀请您','免费做一次','专业听力检查','含报告解读 · 约 30 分钟','检查后购机再享 10,000 积分','AMP 8826','发给微信好友','生成朋友圈海报','保存到相册','好友扫码接受邀请后，将自动绑定推荐关系'],forbidden:['无需设备','专属邀请','发送演示海报'],selectors:['[data-referral-poster]','[data-share-channel="WECHAT_FRIEND"]','[data-share-channel="MOMENTS_POSTER"]','[data-share-channel="SAVE_POSTER"]'],absentSelectors:['[data-action="share"]']},
-    {file:'r3.html',identity:'invitee',title:'',requiresBack:false,required:['amplifon','安湃声','王阿姨 邀请您','免费做一次','专业听力检查','免费听力检查','购机享 10,000 积分','手机号一键授权 · 接受邀请','李伯伯','上善若水','90 天保护期','先逛逛，稍后再接受'],forbidden:['继续本地听力测试'],selectors:['.topbar .logo','.topbar .bell','[data-invitee-landing]','[data-referral-verify]'],absentSelectors:['a[href*="hearing-test.html"]']},
-    {file:'r4.html',identity:'member',title:'我的邀请进度',boundFixture:true,required:['李伯伯 · 已绑定','微信昵称：上善若水','待测听','绑定','测听','购机'],forbidden:['已到店','已测听','已购机','奖励已发放'],selectors:['[data-referral-progress]','[data-referral-record]'],absentSelectors:['[data-referral-advance]']},
+    {file:'r3.html',identity:'invitee',title:'',requiresBack:false,required:['amplifon','安湃声','王阿姨 邀请您','免费做一次','专业听力检查','免费听力检查','购机享 10,000 积分','手机号一键授权 · 接受邀请','李伯伯','上善若水','90 天保护期','先逛逛，稍后再接受'],forbidden:['继续本地听力测试'],selectors:['.topbar .logo','[data-invitee-landing]','[data-referral-verify]'],absentSelectors:['.topbar .bell','a[href*="hearing-test.html"]']},
+    {file:'r4.html',identity:'member',title:'推荐进度',boundFixture:true,required:['60,000','累计推荐','已测听','已购机','我的好友','李伯伯','微信昵称：上善若水','已绑定 · 待测听','历史演示','奖励规则（金卡 ×1.5）'],selectors:['[data-referral-progress]','[data-referral-record]','[data-referral-summary-card]','[data-referral-reward-rule]'],absentSelectors:['[data-referral-advance]']},
   ];
   for(const contract of referralPages){
     await cdp.evaluate(`window.AmplifonDemoStore.reset()`);
     await navigatePage(cdp,contract.file,contract.identity,true);
     if(contract.boundFixture){await cdp.evaluate(`(()=>{const store=window.AmplifonDemoStore;for(const stage of ['SHARED','VIEWED','AUTHORIZED','BOUND'])store.advanceReferral(stage)})()`);await cdp.waitFor(`window.AmplifonDemoStore.getState().referral.currentStage==='BOUND'&&document.body.innerText.includes('待测听')`,'Figma R4 BOUND fixture');}
-    const result=await cdp.evaluate(`(()=>{const visible=(n)=>{if(!n)return false;const r=n.getBoundingClientRect(),s=getComputedStyle(n);return !n.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return{text:document.body.innerText.replace(/\\s+/g,' ').trim(),title:document.querySelector('.app-header :is(h1,.ft,.ptitle,[data-shell-title])')?.innerText?.trim()||'',back:visible(document.querySelector('[data-back-control]')),selectors:${JSON.stringify(contract.selectors)}.map(s=>visible(document.querySelector(s))),absentSelectors:${JSON.stringify(contract.absentSelectors||[])}.map(s=>document.querySelectorAll(s).length),stage:window.AmplifonDemoStore.getState().referral.currentStage,canonicalRecords:Array.from(document.querySelectorAll('[data-referral-record]')).filter(visible).length,backgroundRecords:Array.from(document.querySelectorAll('[data-referral-background-record]')).filter(visible).length,referralId:document.querySelector('[data-referral-record]')?.dataset.referralId||'',scrollWidth:document.scrollingElement.scrollWidth}})()`);
+    const result=await cdp.evaluate(`(()=>{const visible=(n)=>{if(!n)return false;const r=n.getBoundingClientRect(),s=getComputedStyle(n);return !n.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};return{text:document.body.innerText.replace(/\\s+/g,' ').trim(),title:document.querySelector('.app-header :is(h1,.ft,.ptitle,[data-shell-title])')?.innerText?.trim()||'',back:visible(document.querySelector('[data-back-control]')),selectors:${JSON.stringify(contract.selectors)}.map(s=>visible(document.querySelector(s))),absentSelectors:${JSON.stringify(contract.absentSelectors||[])}.map(s=>document.querySelectorAll(s).length),stage:window.AmplifonDemoStore.getState().referral.currentStage,canonicalRecords:Array.from(document.querySelectorAll('[data-referral-record]')).filter(visible).length,backgroundRecords:Array.from(document.querySelectorAll('[data-referral-history-record][data-demo-record="history"]')).filter(visible).length,referralId:document.querySelector('[data-referral-record]')?.dataset.referralId||'',scrollWidth:document.scrollingElement.scrollWidth}})()`);
     if(result.title!==contract.title)fail(`${contract.file} 顶部标题应为“${contract.title}”，实际为“${result.title}”`);
     if(contract.requiresBack!==false&&!result.back)fail(`${contract.file} 必须显示返回按钮`);
     if(contract.requiresBack===false&&result.back)fail(`${contract.file} USER_REFERENCE 顶栏不应显示返回按钮`);

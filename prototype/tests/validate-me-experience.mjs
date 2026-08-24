@@ -16,7 +16,7 @@ const fallbackModules = [
   'agreement',
 ];
 const memberPrivateModules = [
-  'products',
+  'referral-progress',
   'appointments',
   'hearing-record',
   'benefits',
@@ -65,14 +65,14 @@ check(
     moduleSegments.filter((segment) => /<small\b/.test(segment)).length
   }`,
 );
-check(/data-products-entry\b[^>]*href="products\.html"/.test(meHtml), 'my products should expose the stable products entry');
+check(!/data-products-entry\b|data-personal-module="products"/.test(meHtml), 'my products should be removed from the current profile design');
 check(/data-store-entry\b[^>]*href="stores\.html"/.test(meHtml), 'stores should expose the stable store entry');
 check(/data-hearing-entry\b[^>]*href="hearing-test\.html"/.test(meHtml), 'hearing test should expose the stable hearing entry');
 check(/data-display-salutation/.test(meHtml), 'member summary should render the display salutation from state');
 check(/data-tier-label/.test(meHtml), 'member summary should render the tier label from state');
 check(/data-demo-balance/.test(meHtml), 'member summary should render the points balance from state');
 check(
-  /<a\b[^>]*data-referral-progress-entry[^>]*data-member-private="referral-progress"[^>]*href="r4\.html"[^>]*>[\s\S]*?我的推荐[\s\S]*?查看邀请进度/.test(meHtml),
+  /<a\b[^>]*data-personal-module="referral-progress"[^>]*data-referral-progress-entry[^>]*data-member-private="referral-progress"[^>]*href="r4\.html"[^>]*>[\s\S]*?我的推荐/.test(meHtml),
   'member profile should expose a persistent member-private referral progress entry',
 );
 check(
@@ -108,4 +108,4 @@ console.log('PASS me page removes module secondary captions');
 console.log('PASS me page removes named internal helper copy');
 console.log('PASS me page annotates six fallback-only modules');
 console.log('PASS me page keeps stable business entries and state-driven member fields');
-console.log('PASS me page gates order content and eight private modules without removing DOM contracts');
+console.log('PASS me page gates order content and eight private modules, including referral progress');

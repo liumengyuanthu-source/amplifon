@@ -48,7 +48,7 @@ check(/screens\/r1\.html\?identity=member/.test(readme), 'README uses an explici
 check(/data-nav="r4\.html"/.test(r1Html) && !/data-nav="r3\.html"/.test(r1Html), 'R1 progress goes to R4');
 check(/r3\.html\?invitee=1/.test(indexHtml), 'public index R3 entry uses the invitee fixture');
 check(/r3\.html\?invitee=1/.test(readme), 'README R3 entry uses the invitee fixture');
-check(/r3\.html\?invitee=1/.test(r2Html), 'R2 invitee link uses the invitee fixture');
+check(/data-share-channel="WECHAT_FRIEND"/.test(r2Html), 'R2 exposes the direct WeChat friend share action');
 check(/R3[^\n<]*(受邀|好友打开)/.test(indexHtml) && /R4[^\n<]*邀请进度/.test(indexHtml), 'public index labels R3/R4 by their actual roles');
 check(/R3[^\n]*(受邀|好友打开)/.test(readme) && /R4[^\n]*邀请进度/.test(readme), 'README labels R3/R4 by their actual roles');
 
@@ -173,7 +173,10 @@ try {
   }; })()`);
   check(JSON.stringify(inviterR2) === JSON.stringify({ mode: 'MEMBER', displayName: '王阿姨', crmName: '王秀兰', poster: '王阿姨', crmNameVisible: false }), `index → R1 → R2 keeps inviter persona and CRM/display separation (got ${JSON.stringify(inviterR2)})`);
   await cdp.click('[data-back-control]');
-  await cdp.waitFor(`location.pathname.endsWith('/r1.html')`, 'R2 returns to R1');
+  await cdp.waitFor(`location.pathname.endsWith('/r1.html')
+    && document.readyState === 'complete'
+    && document.documentElement.dataset.shellReady === 'true'
+    && Boolean(window.AmplifonReferralDemo)`, 'R2 returns to initialized R1');
   await cdp.click('[data-nav="r4.html"]');
   await cdp.waitFor(`location.pathname.endsWith('/r4.html')`, 'R1 progress to R4');
   const inviterR4 = await cdp.evaluate(`({
@@ -208,7 +211,6 @@ try {
   await cdp.click('a.card[href*="screens/r2.html"]');
   await cdp.waitFor(`location.pathname.endsWith('/r2.html')`, 'fresh public inviter poster for invitee preview');
   await cdp.click('[data-share-channel="WECHAT_FRIEND"]');
-  await cdp.click('[data-invitee-demo-link]');
   await cdp.waitFor(`location.pathname.endsWith('/r3.html') && location.search === '?invitee=1' && AmplifonDemoStore.getState().referral.currentStage === 'VIEWED'`, 'fresh public invitee landing reaches VIEWED');
   await cdp.evaluate(`document.querySelector('[data-referral-phone]').value = ''`);
   await cdp.click('[data-referral-verify]');
@@ -270,9 +272,10 @@ try {
   await cdp.waitFor(`document.body.innerText.includes('待测听')`, 'R4 canonical BOUND record');
   const r4Text = await cdp.evaluate(`document.body.innerText.replace(/\\s+/g, ' ')`);
   check(/李伯伯.*已绑定/.test(r4Text) && /微信昵称：上善若水/.test(r4Text) && /待测听/.test(r4Text), `R4 renders the canonical BOUND record (got ${JSON.stringify(r4Text)})`);
-  check(!/李叔叔|周阿姨|陈伯伯|30,000|7,500|已到店|已购机|奖励已发放/.test(r4Text), 'R4 full rendered page contains no unknown or post-BOUND facts');
+  check(/60,000.*累计获得推荐积分/.test(r4Text) && /李叔叔.*历史演示/.test(r4Text) && /陈阿姨.*历史演示/.test(r4Text), 'R4 reproduces the three-card reference treatment with two visibly labelled history demos');
+  check(/生产数据与到账状态以 SCRM／IT 接口为准/.test(r4Text), 'R4 does not present demo history as production interface data');
   check((await visibleSummary(cdp, '[data-referral-record]')).length === 1, 'R4 renders exactly one DemoStore referral record');
-  check((await visibleSummary(cdp, '[data-referral-background-record]')).length === 2, 'R4 keeps two explicitly excluded visual-only background cards');
+  check((await visibleSummary(cdp, '[data-referral-history-record][data-demo-record="history"]')).length === 2, 'R4 keeps two explicitly labelled history-demo cards');
 
   await cdp.send('Page.navigate', { url: `${pageUrl('screens/stores.html')}?identity=member` });
   await cdp.waitFor(`document.body?.dataset.identityMode === 'member'`, 'member stores fixture');

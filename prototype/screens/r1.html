@@ -49,17 +49,26 @@ body { font-family:"PingFang SC","MiSans","Microsoft YaHei",sans-serif; backgrou
 .prog .pt2 small { display:block; margin-top:3px; color:#8A8284; font-size:12px; font-weight:500; }
 .prog .pt2 b { color:#C51632; }
 .rule { text-align:center; margin-top:14px; font-size:12.5px; color:#8A8284; position:relative; }
-</style><link rel="stylesheet" href="../shared/delivery.css"><link rel="stylesheet" href="../shared/mobile-fix.css"><link rel="stylesheet" href="../shared/figma-section1.css"><link rel="stylesheet" href="../shared/prototype-shell.css"></head><body data-screen-id="MP-REFERRAL-01" data-page-title="R1 推荐首页" data-back-target="home.html"><div class="app-shell" data-app-shell><div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div><main class="app-scroll"><div class="bgfx"><div class="glow"></div><div class="circle"></div>
+body[data-screen-id="MP-REFERRAL-01"]{--page-scroll-tail:24px;background:#fff}
+body[data-screen-id="MP-REFERRAL-01"] :is(.app-shell,.app-header,.app-scroll){background:#fff!important}
+body[data-screen-id="MP-REFERRAL-01"] .bgfx{display:none}
+body[data-screen-id="MP-REFERRAL-01"] .hero{margin-top:10px;padding:22px 20px;border-radius:22px;background:linear-gradient(135deg,#fff1f2,#fde1e5);box-shadow:none}
+body[data-screen-id="MP-REFERRAL-01"] .hero-kicker{position:relative;z-index:1;color:#c51632;font-size:16px;font-weight:800}
+body[data-screen-id="MP-REFERRAL-01"] .hero h2{position:relative;z-index:1;margin-top:8px;color:#25161a;font-size:25px;line-height:1.25}
+body[data-screen-id="MP-REFERRAL-01"] .hero .mult{position:relative;z-index:1;margin-top:16px;background:#fff7df;color:#a46d13;border:1px solid #f0d39a}
+body[data-screen-id="MP-REFERRAL-01"] .give{margin-top:14px}
+body[data-screen-id="MP-REFERRAL-01"] .cta{display:contents}
+body[data-screen-id="MP-REFERRAL-01"] .cta .btn-primary{margin:16px 20px 0;background:#d92b30}
+body[data-screen-id="MP-REFERRAL-01"] .prog{min-height:62px;margin:10px 72px 0 20px}
+</style><link rel="stylesheet" href="../shared/delivery.css"><link rel="stylesheet" href="../shared/mobile-fix.css"><link rel="stylesheet" href="../shared/figma-section1.css"><link rel="stylesheet" href="../shared/prototype-shell.css"></head><body data-screen-id="MP-REFERRAL-01" data-page-title="推荐有礼" data-back-target="home.html"><div class="app-shell" data-app-shell><div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div><main class="app-scroll"><div class="bgfx"><div class="glow"></div><div class="circle"></div>
 <svg width="240" height="200" viewBox="0 0 240 200" fill="none" stroke="#C51632" stroke-width="6" stroke-linecap="round">
 <path d="M10 120 Q40 60 70 120 T130 120 T190 120"/><path d="M30 150 Q60 95 90 150 T150 150 T210 150"/>
 </svg></div><div class="status"><div class="time">9:41</div><div class="icons">
 <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="7" width="3" height="5" rx="1" fill="#25161A"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#25161A"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#25161A"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#25161A"/></svg>
 <svg width="24" height="12" viewBox="0 0 25 12"><rect x="0" y="1" width="20" height="10" rx="3" fill="none" stroke="#25161A" stroke-opacity=".4"/><rect x="2" y="3" width="14" height="6" rx="1.5" fill="#25161A"/><rect x="22" y="4" width="2.5" height="4" rx="1" fill="#25161A" fill-opacity=".4"/></svg>
 </div></div>
-<div class="topbar"><div class="logo">amplifon<small>安湃声</small></div><div class="bell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#25161A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><div class="dot"></div></div></div>
-<div class="ptitle">推荐有礼</div>
 <div class="hero">
-  <h2>邀亲友免费检查听力</h2>
+  <p class="hero-kicker">分享声音的喜悦</p><h2>邀亲友免费检查听力</h2>
   <div class="mult"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFE9B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.56 3.26a.5.5 0 0 1 .88 0l2.95 5.6 5.02-3.59a.5.5 0 0 1 .79.49l-2.24 9.74a1 1 0 0 1-.97.76H6.01a1 1 0 0 1-.97-.76L2.8 5.76a.5.5 0 0 1 .79-.49l5.02 3.59Z"/></svg>金卡会员 · 奖励 ×1.5 倍</div>
 </div>
 <div class="card give">

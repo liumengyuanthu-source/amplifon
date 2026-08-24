@@ -97,20 +97,19 @@ try {
     const rect = node.getBoundingClientRect(); const style = getComputedStyle(node);
     return !node.hidden && style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height >= 44;
   }).map((node) => node.dataset.shareChannel).join(',') === ${JSON.stringify(r2Channels.join(','))}`), 'R2 must expose exactly three direct share actions with 44px tap targets');
-  check(!(await visible(cdp, '[data-invitee-demo-link]')), 'invitee demo link must stay hidden before sharing');
+  check(!(await cdp.evaluate(`Boolean(document.querySelector('[data-invitee-demo-link]'))`)), 'R2 must not expose a simulator-only invitee transition');
   check(!(await cdp.evaluate(`Boolean(document.querySelector('[data-share-sheet]'))`)), 'legacy R2 must not depend on the four-option share sheet');
-  for (const channel of r2Channels) {
+  for (const channel of ['MOMENTS_POSTER', 'SAVE_POSTER']) {
     await cdp.click(`[data-share-channel="${channel}"]`);
     await cdp.waitFor(`window.AmplifonAnalytics.getEvents().some((event) => event.eventName === 'share_click' && event.channel === ${JSON.stringify(channel)})`, `${channel} share event`);
-    check((await text(cdp, '[data-share-feedback]')).includes('本地演示'), `${channel} should show local-only feedback`);
+    check((await text(cdp, '[data-share-feedback]')).includes('已完成演示'), `${channel} should show concise demo feedback`);
   }
+  await cdp.click('[data-share-channel="WECHAT_FRIEND"]');
+  await cdp.waitFor(`location.pathname.endsWith('/r3.html') && location.search === '?invitee=1'`, 'direct friend-share invitee landing');
   const shared = await state(cdp);
   check(shared.referral.referralId === 'REF-DEMO-001', 'sharing must preserve the canonical referral ID');
-  check(shared.referral.currentStage === 'SHARED', 'any share should advance the referral to SHARED');
-  check(shared.shareEvents.map((event) => event.channel).join(',') === r2Channels.join(','), 'R2 direct actions must record the three approved poster channels once each');
-  check(await visible(cdp, '[data-invitee-demo-link]'), 'sharing must reveal the direct invitee demo action');
-  check(await text(cdp, '[data-invitee-demo-link]') === '模拟好友打开邀请', 'post-share invitee action should use the approved customer-facing label');
-  check(await cdp.evaluate(`document.querySelector('[data-invitee-demo-link]')?.getAttribute('href') === 'r3.html?invitee=1'`), 'post-share invitee action must preserve the local-only R3 route');
+  check(shared.referral.currentStage === 'VIEWED', 'direct friend share should open the invitee landing and advance to VIEWED');
+  check(shared.shareEvents.map((event) => event.channel).join(',') === 'MOMENTS_POSTER,SAVE_POSTER,WECHAT_FRIEND', 'R2 direct actions must record the three approved poster channels once each');
 
   await cdp.navigate('r1.html', MOBILE_390);
   await cdp.evaluate(`window.AmplifonDemoStore.setIdentity('MEMBER')`);
@@ -177,14 +176,15 @@ try {
       const rect = node.getBoundingClientRect(); const style = getComputedStyle(node);
       return !node.hidden && style.display !== 'none' && rect.width > 0 && rect.height > 0;
     }).length,
-    backgroundRecords: document.querySelectorAll('[data-referral-background-record]').length,
+    historyRecords: document.querySelectorAll('[data-referral-history-record][data-demo-record="history"]').length,
+    canonicalText: document.querySelector('[data-referral-record]')?.innerText.replace(/\\s+/g, ' ') || '',
     advanceControls: document.querySelectorAll('[data-referral-advance]').length,
   }))()`);
-  check(boundR4.stage === 'BOUND' && boundR4.canonicalRecords === 1 && boundR4.backgroundRecords === 2 && boundR4.advanceControls === 0,
-    `R4 must render one canonical BOUND record plus two excluded visual-only background cards (got ${JSON.stringify(boundR4)})`);
-  check(/李伯伯.*已绑定/.test(boundR4.bodyText) && /微信昵称：上善若水/.test(boundR4.bodyText) && /待测听/.test(boundR4.bodyText),
+  check(boundR4.stage === 'BOUND' && boundR4.canonicalRecords === 1 && boundR4.historyRecords === 2 && boundR4.advanceControls === 0,
+    `R4 must render one canonical BOUND record plus two labelled history-demo cards (got ${JSON.stringify(boundR4)})`);
+  check(/李伯伯.*已绑定/.test(boundR4.canonicalText) && /微信昵称：上善若水/.test(boundR4.canonicalText) && /待测听/.test(boundR4.canonicalText),
     `R4 BOUND copy must use the canonical invitee truth (got ${JSON.stringify(boundR4.bodyText)})`);
-  check(!/已到店|已购机|奖励已发放/.test(boundR4.bodyText),
+  check(!/已到店|已购机|奖励已发放/.test(boundR4.canonicalText),
     `R4 BOUND copy must not claim later-stage or reward outcomes (got ${JSON.stringify(boundR4.bodyText)})`);
 
   // Lower-level DemoStore progression remains available only for deterministic non-UI reward fixtures.

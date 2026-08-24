@@ -45,7 +45,7 @@ Appointment display fields (store/name/masked phone/date/time/staff) are existin
 | R2 share | CREATED→SHARED; `shareEvents[]` and `share_click` | share intent may be recorded; delivery must not be inferred from a click |
 | R3 verify/bind | VIEWED→AUTHORIZED→BOUND; local `LEAD-DEMO-001` | eligibility, duplicate/protection, consent and real lead ID |
 | R3 BOUND → stores → appointment entry | preserves `referral_id`, `invitee_lead_id`, `store_id`, `source=referral`, `identity_mode=INVITEE`; local page arrival only | production route/auth and existing appointment display fields require IT evidence; no appointment write contract |
-| R4 progress | `BOUND` renders “已绑定 / 待测听”; no advance control or reward write | CRM/store/群脉 fact event, rule/ledger/chargeback for later stages |
+| R4 progress | `BOUND` renders the sole current record “已绑定 / 待测听”; two UI-only history-demo cards are explicitly labelled and excluded from DemoStore, API payloads, PC metrics and reward ledger | CRM/store/群脉 fact event, history-list endpoint, rule/ledger/chargeback for production stages; all real values TBD |
 | redemption | local order and balance update | atomic inventory, points, address and order transaction |
 | HQ/store scope | direct-child local drilldown; store lock | backend RBAC, scope and audited query |
 

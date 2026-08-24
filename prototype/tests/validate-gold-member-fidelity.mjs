@@ -72,7 +72,7 @@ try {
   if (benefits.points !== '2,680') fail(`benefits.html 积分应动态显示 2,680，实际 ${benefits.points}`);
   if (!/rgb\((?:3[0-9]|4[0-9]),/.test(benefits.loyaltyBackground)) fail(`benefits.html 会员卡不是深棕金卡色：${benefits.loyaltyBackground}`);
   if (benefits.itemCount !== 3) fail(`benefits.html 应显示 3 项可用权益，实际 ${benefits.itemCount}`);
-  if (benefits.actions.length !== 3 || benefits.actions.some((item) => !item.visible || item.height < 44)) fail('benefits.html 三项“去使用”均应为可见且至少 44px 的操作');
+  if (benefits.actions.length !== 0) fail('benefits.html 三项会员权益应为只读展示，不应伪装成可执行操作');
   if (benefits.activeTab !== '权益') fail(`benefits.html 底部应高亮权益，实际 ${benefits.activeTab || '缺失'}`);
   if (benefits.scrollWidth !== viewport.width) fail(`benefits.html 横向溢出：${benefits.scrollWidth}`);
   await cdp.screenshot(path.join(screenshotDirectory, 'gold-benefits-390x844.png'));
@@ -119,7 +119,7 @@ try {
       scrollWidth: document.scrollingElement.scrollWidth,
     };
   })()`);
-  for (const copy of ['爱听戏的王阿姨', '138****5678', '金卡', '我的积分', '可用权益', '我的订单', '待确认', '待发货', '待收货', '已完成', '售后', '我的产品', '寻找门店', '听力测试', '延保服务', '会员权益', '客服中心']) {
+  for (const copy of ['爱听戏的王阿姨', '138****5678', '金卡', '我的积分', '可用权益', '我的订单', '待确认', '待发货', '待收货', '已完成', '售后', '我的推荐', '寻找门店', '听力测试', '延保服务', '会员权益', '客服中心']) {
     if (!me.text.includes(copy)) fail(`me.html 缺少参考文案：${copy}`);
   }
   if (me.nickname !== '爱听戏的王阿姨') fail(`me.html 应读取微信昵称，实际 ${me.nickname}`);

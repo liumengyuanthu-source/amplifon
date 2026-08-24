@@ -155,9 +155,9 @@ try {
   check(homeText.includes('联系门店') && homeText.includes('安排服务'), 'home should lead service intent to stores');
   check(!/下一次预约|下一次服务|预约提醒|预约时间/.test(homeText), 'home should not expose appointment data');
   await cdp.clickAndWaitForFile('.tabbar .tab:last-child', 'me.html');
-  check(await visible(cdp, '[data-products-entry]'), 'me should retain the products entry');
+  check(!(await cdp.evaluate(`Boolean(document.querySelector('[data-products-entry]'))`)), 'me should remove the products entry');
+  check(await visible(cdp, '.modules [data-referral-progress-entry]'), 'me should expose My Recommendations in the primary grid');
   check(await visible(cdp, '[data-me-orders][data-member-private="orders"]'), 'member should see private order content');
-  await cdp.clickAndWaitForFile('[data-products-entry]', 'products.html');
   await navigateWithIdentity(cdp, 'me.html', 'member');
   await cdp.clickAndWaitForFile('[data-personal-module="points"]', 'points.html');
 
@@ -166,9 +166,7 @@ try {
   await cdp.clickAndWaitForFile('[data-nav="r2.html"]', 'r2.html');
   check(await visible(cdp, '[data-referral-poster]'), 'R1 -> R2 should render the invitation poster');
   await cdp.click('[data-share-channel="WECHAT_FRIEND"]');
-  check((await bodyText(cdp)).includes('本地演示，不会实际发送或保存'), 'R2 share action should disclose local-only behavior');
-  check(await visible(cdp, '[data-invitee-demo-link]'), 'R2 share action should reveal the simulated invitee entry');
-  await cdp.clickAndWaitForFile('[data-invitee-demo-link]', 'r3.html');
+  await cdp.waitFor(`location.pathname.endsWith('/r3.html') && location.search === '?invitee=1'`, 'R2 direct invitee route');
   const r3Text = await bodyText(cdp);
   check(r3Text.includes('王阿姨'), 'R3 should show 王阿姨 mock referral context');
   check(/手机号|听力检查/.test(r3Text), 'R3 should show invitee verification and hearing-service copy');
@@ -183,7 +181,7 @@ try {
 
   await navigateWithIdentity(cdp, 'r4.html', 'member');
   const progressText = await bodyText(cdp);
-  check(progressText.includes('李伯伯 · 已绑定') && progressText.includes('待测听'), 'R4 should show the BOUND record as 李伯伯已绑定 / 待测听');
+  check(progressText.includes('李伯伯') && progressText.includes('已绑定 · 待测听'), 'R4 should show the BOUND record as 李伯伯 / 已绑定 · 待测听');
 
   await cdp.navigate('stores.html', MOBILE_390);
   const storesText = await bodyText(cdp);
@@ -244,7 +242,7 @@ try {
 
   await navigateWithIdentity(cdp, 'service.html', 'member');
   check(await visible(cdp, '[data-hearing-entry]'), 'service should retain the hearing entry');
-  check(await visible(cdp, '[data-products-entry]'), 'service should retain the products entry');
+  check(!(await cdp.evaluate(`Boolean(document.querySelector('[data-products-entry]'))`)), 'service should remove the products entry');
   check(await visible(cdp, '[data-store-entry]'), 'service should retain the store entry');
 
   await cdp.clickAndWaitForFile('[data-hearing-entry]', 'hearing-test.html');
@@ -330,8 +328,8 @@ try {
 }
 
 assert.equal(failures.length, 0, `Business runtime violations (${failures.length}):\n${failures.map((item) => `- ${item}`).join('\n')}`);
-console.log('PASS runtime store-led home -> me and R1 -> R2 share sheet');
-console.log('PASS runtime member R1 -> R4 progress and invitee R2 -> R3 -> hearing routes stay separated');
+console.log('PASS runtime store-led home -> me and R1 -> R2 direct WeChat share');
+console.log('PASS runtime member R1 -> R4 progress and invitee R2 -> R3 -> referral store routes stay separated');
 console.log('PASS runtime stores -> detail and mall -> product -> confirm -> address -> redemption result');
 console.log('PASS runtime customer-service fallback remains demo-only (no tel:/backend integration)');
 console.log('PASS runtime stable service, QR, tier, and balance selectors');

@@ -10,10 +10,10 @@
 | TC-04 | LOCAL PASS | 三身份 fixture | 访问商城/确认页 | 访客/受邀人只能浏览，不能见余额/地址或点击兑换 | local | `validate-commerce-runtime.mjs` |
 | TC-05 | LOCAL PASS | member fixture | 打开产品、门店、听测并返回 | 现有入口可达，页面不发生外部网络跳转 | local | `validate-business-runtime.mjs` |
 | TC-06 | LOCAL PASS | 王阿姨在 R2 | 点击 `data-action="share"` | 焦点进入分享弹层，Escape/Tab 循环可用 | local | `validate-referral-runtime.mjs` |
-| TC-07 | LOCAL PASS | R2 分享弹层 | 依次选择四渠道，再点“查看邀请进度” | 四渠道各一条本地记录，阶段 SHARED；会员进入 R4 | local | `validate-referral-runtime.mjs` |
+| TC-07 | LOCAL PASS | R2 邀请海报 | 点击“发给微信好友” | 记录一条本地 `WECHAT_FRIEND` 分享意图，并直接进入 `r3.html?invitee=1`；不经过演示器中转页 | local | `validate-referral-runtime.mjs` |
 | TC-08 | LOCAL PASS | 李伯伯在 R3 | 输入非 `8826`，提交 | 显示联系门店，无绑定关系写入 | local | `validate-referral-runtime.mjs` |
 | TC-09 | LOCAL PASS | 李伯伯在 R3 | 输入 `8826`，提交 | SHARED→VIEWED→AUTHORIZED→BOUND；`LEAD-DEMO-001` 写入 | local | `validate-referral-runtime.mjs` |
-| TC-10 | LOCAL PASS | 已 `BOUND` referral；会员从 R1 或“我的推荐”进入 | 打开 R4 | 两入口均到同一会员 R4，`REF-DEMO-001` 显示李伯伯“已绑定 / 待测听”；无人工阶段推进 | local | `validate-referral-runtime.mjs` |
+| TC-10 | LOCAL PASS | 已 `BOUND` referral；会员从 R1 或“我的推荐”进入 | 打开 R4 | `REF-DEMO-001` 显示李伯伯“已绑定 / 待测听”；另有 2 张明确标识“历史演示”的视觉卡；页内声明生产数据以 SCRM／IT 为准；无人工阶段推进 | local | `validate-referral-runtime.mjs` / `validate-final-cross-task.mjs` |
 | TC-11 | OUT OF SCOPE | R4、points、PC | 搜索奖励与人工 ARRIVED/TESTED/PURCHASED 推进 | 不由本次转介绍主线写奖励、到店、测听或购机；后续事实只能等待集成事件 | scope | `validate-referral-runtime.mjs` |
 | TC-12 | LOCAL PASS | member，余额 2680 | 商城→商品→地址→确认 | SKU `SKU-DRYBOX-001` 可见，确认后 2680→1480 | local | `validate-commerce-runtime.mjs` |
 | TC-13 | LOCAL PASS | member，低余额 fixture | 确认兑换 | 显示积分不足，不写订单/流水 | local | `validate-commerce-runtime.mjs` |

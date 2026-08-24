@@ -16,7 +16,7 @@ const mobilePages = [
 ];
 const primaryPages = new Set(['home.html', 'service.html', 'code.html', 'benefits.html', 'me.html', 'stores.html', 'mall-confirm.html', 'r2.html', 'r3.html', 'r4.html', 'appointment.html']);
 const primaryNavigationPages = new Set(['home.html', 'service.html', 'code.html', 'benefits.html', 'me.html', 'r3.html']);
-const supportOptionalPages = new Set(['r2.html', 'r3.html']);
+const supportOptionalPages = new Set(['r2.html', 'r3.html', 'r4.html']);
 const keySelectors = {
   'home.html': '[data-identity-summary]', 'service.html': '[data-hearing-entry]', 'code.html': '[data-guest-verify],[data-member-qr]',
   'benefits.html': '[data-guest-verify],[data-member-private]', 'me.html': '[data-personal-module]', 'points.html': '[data-commerce-access],[data-member-private]',
@@ -209,8 +209,6 @@ try {
     await navigateWithQuery(cdp, file, MOBILE_390, `?identity=${identity}`);
     await capture(cdp, `figma-${file.replace('.html', '')}-${identity}-390x844.png`, MOBILE_390);
   }
-  await navigateWithQuery(cdp, 'r2.html', MOBILE_390, '?identity=member'); await cdp.click('[data-share-channel="WECHAT_FRIEND"]');
-  check(await cdp.evaluate("!document.querySelector('.referral-share-sheet')?.hidden"), 'R2 share modal must be visible'); await capture(cdp, 'figma-r2-share-modal-390x844.png', MOBILE_390);
   await navigateWithQuery(cdp, 'r3.html', MOBILE_390, '?invitee=1&identity=invitee');
   await cdp.evaluate("document.querySelector('[data-referral-phone]').value = '8826'"); await cdp.click('[data-referral-verify]');
   await cdp.waitFor("window.AmplifonDemoStore.getState().identity.mode === 'INVITEE' && window.AmplifonDemoStore.getState().referral.currentStage === 'BOUND'", 'R3 bound invitee state');

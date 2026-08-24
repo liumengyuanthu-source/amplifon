@@ -19,9 +19,11 @@
     if (store().getState().referral.currentStage === 'CREATED') stage('SHARED');
     store().recordShare(channel);
     analytics('share_click', { channel: channel, inviteCode: 'AMP8826' });
-    var message = CHANNELS[channel] + '意图已记录（本地演示，不会实际发送或保存）';
+    var message = CHANNELS[channel] + '已完成演示';
     var feedback = document.querySelector('[data-share-feedback]'); if (feedback) feedback.textContent = message; else if (global.AmplifonToast) global.AmplifonToast(message);
-    var inviteeLink = document.querySelector('[data-invitee-demo-link]'); if (inviteeLink) inviteeLink.hidden = false;
+    if (channel === 'WECHAT_FRIEND' && document.body.dataset.screenId === 'MP-REFERRAL-02') {
+      global.location.href = 'r3.html?invitee=1';
+    }
     return store().getState();
   }
   function prepareInviteeLanding() {
@@ -83,24 +85,28 @@
     var referral = currentState.referral;
     var boundStages = ['BOUND', 'ARRIVED', 'TESTED', 'PURCHASED'];
     var isBound = boundStages.indexOf(referral.currentStage) >= 0;
-    var summaryCounts = [1, isBound ? 1 : 0, 0, 0];
-    var summaryLabels = ['邀请', '绑定', '测听', '购机'];
-    var stageMarkup = '<ol class="referral-stage-list" aria-label="推荐进度">'
-      + '<li class="' + (isBound ? 'is-done' : 'is-current') + '"><span>绑定</span></li>'
+    var currentStages = '<ol class="referral-stage-list" aria-label="李伯伯推荐进度">'
+      + '<li class="' + (isBound ? 'is-done' : 'is-current') + '"><span>注册</span></li>'
       + '<li class="' + (isBound ? 'is-current' : 'is-pending') + '"><span>测听</span></li>'
       + '<li class="is-pending"><span>购机</span></li></ol>';
-    var backgroundCard = function () {
-      return '<article class="referral-record-card referral-background-card" data-referral-background-record aria-hidden="true">'
-        + '<div class="referral-record-head"><i>邀</i><div><b>邀请记录 · 背景示例</b><small>未关联真实推荐数据</small></div><strong>未关联</strong></div>'
-        + '<ol class="referral-stage-list is-background"><li><span>绑定</span></li><li><span>测听</span></li><li><span>购机</span></li></ol>'
-        + '<p class="referral-evidence">仅用于还原旧版页面层次</p></article>';
+    var historyCard = function (record) {
+      return '<article class="referral-record-card is-history" data-referral-history-record data-demo-record="history">'
+        + '<div class="referral-record-head"><i class="' + record.tone + '">' + record.surname + '</i><div><b>' + record.name + '</b><small>' + record.phone + ' · ' + record.date + ' 注册</small></div><strong class="' + record.statusTone + '">' + record.status + '</strong></div>'
+        + '<span class="history-demo-label">历史演示</span>'
+        + '<ol class="referral-stage-list" aria-label="历史演示推荐进度"><li class="is-done"><span>注册</span></li><li class="is-done"><span>测听</span></li><li class="' + (record.purchased ? 'is-done' : 'is-pending') + '"><span>购机</span></li></ol>'
+        + '<div class="referral-record-foot"><span>' + record.note + '</span><b>' + record.reward + '</b></div></article>';
     };
-    root.innerHTML = '<div class="referral-progress-stack"><section class="referral-summary-grid" aria-label="邀请进度汇总">'
-      + summaryLabels.map(function (label, index) { return '<div><b>' + summaryCounts[index] + '</b><span>' + label + '</span></div>'; }).join('')
-      + '</section><article class="referral-record-card" data-referral-record data-referral-id="' + referral.referralId + '" data-store-id="' + referral.storeId + '">'
-      + '<div class="referral-record-head"><i>' + referral.inviteeDisplaySalutation.slice(0, 1) + '</i><div><b>' + referral.inviteeDisplaySalutation + ' · ' + (isBound ? '已绑定' : '待绑定') + '</b><small>微信昵称：' + referral.inviteeWechatNickname + '</small></div><strong>' + (isBound ? '待测听' : '待绑定') + '</strong></div>'
-      + stageMarkup + '<p class="referral-evidence">' + (isBound ? '绑定完成，下一步安排专业听力检查' : '等待受邀人完成验证与绑定') + '</p></article>'
-      + backgroundCard() + backgroundCard() + '</div>';
+    root.innerHTML = '<div class="referral-progress-stack">'
+      + '<section class="referral-summary-card" data-referral-summary-card aria-label="三条推荐演示汇总"><span class="gold-multiplier"><img src="../assets/gold-member/crown-simple.svg" alt="">金卡会员 · 奖励 ×1.5 倍</span><div class="summary-total"><b>60,000</b><span>累计获得推荐积分</span></div><div class="summary-metrics"><div><b>3</b><span>累计推荐</span></div><div><b>2</b><span>已测听</span></div><div><b>1</b><span>已购机</span></div></div></section>'
+      + '<h2 class="referral-list-title">我的好友 <small>（3位）</small></h2>'
+      + '<article class="referral-record-card" data-referral-record data-referral-id="' + referral.referralId + '" data-store-id="' + referral.storeId + '">'
+      + '<div class="referral-record-head"><i>李</i><div><b>李伯伯</b><small>微信昵称：上善若水 · 152****6755</small></div><strong>' + (isBound ? '已绑定 · 待测听' : '待绑定') + '</strong></div>'
+      + currentStages + '<div class="referral-record-foot"><span>' + (isBound ? '好友完成测听后可得 7,500 分' : '等待受邀人完成验证与绑定') + '</span><b class="is-pending">待获得</b></div></article>'
+      + historyCard({ surname: '李', name: '李叔叔', phone: '139****8821', date: '2026.07.12', status: '已购机', statusTone: 'is-success', tone: 'is-red', purchased: true, note: '测听 7,500 + 购机 45,000', reward: '已入账 +52,500' })
+      + historyCard({ surname: '陈', name: '陈阿姨', phone: '137****3345', date: '2026.08.02', status: '已测听 · 待购机', statusTone: 'is-warning', tone: 'is-gold', purchased: false, note: '测听奖励已到账，购机再得 45,000', reward: '已入账 +7,500' })
+      + '<section class="referral-reward-rule" data-referral-reward-rule><h2>奖励规则（金卡 ×1.5）</h2><div><span>好友完成听力检查</span><b>+7,500 分</b></div><div><span>好友完成购机（最高）</span><b>+45,000 分</b></div></section>'
+      + '<p class="referral-demo-disclaimer">页面汇总包含 2 条明确标记的历史演示记录；李伯伯为当前可交互记录。生产数据与到账状态以 SCRM／IT 接口为准。</p>'
+      + '</div>';
   }
   function bindEvents() {
     document.addEventListener('click', function (event) {

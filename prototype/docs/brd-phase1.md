@@ -22,7 +22,7 @@
 | BRD-02 | 已绑定会员「王阿姨」查看会员体验 | `mode=MEMBER`、`memberId=MEM-WANG-001` | 首页/我的的 `[data-display-salutation]` textContent 为王阿姨，等级和私有模块可见 | `wechatNickname` 与 CRM 名称不可混用；真实资料以后台授权结果为准 | LOCAL PASS / I-01 | TC-02；`validate-identity-states.mjs` |
 | BRD-03 | 受邀新客「李伯伯」接受邀请 | R3 带 `?invitee=1`；尚未绑定 | 展示受邀称呼和昵称，输入手机号后四位；本地 `8826` 通过，推进 AUTHORIZED→BOUND | 非 `8826` 显示“联系门店”；真实资格、保护期、撤回、手机号授权由服务端判断 | INTEGRATION REQUIRED / I-04 | TC-08/TC-09/TC-25；`validate-referral-runtime.mjs` |
 | BRD-04 | 会员发起推荐 | 会员进入 R1/R2 | R1→R2，`data-action="share"` 打开四渠道本地分享；分享后显示“查看邀请进度”；同一 referral 记录推进到 SHARED | 分享、海报、相册、剪贴板均不调用外部能力；真实微信/海报服务为联调项 | LOCAL PASS / I-04 | TC-06/TC-07；`validate-referral-runtime.mjs` |
-| BRD-05 | 推荐进度与奖励 | `REF-DEMO-001` 已 `BOUND`；会员进入 R4 | 自动显示李伯伯“已绑定 / 待测听”；不提供人工推进按钮 | 入口仅会员可见；受邀人不得进入推荐人的 R4。ARRIVED、TESTED、PURCHASED、奖励及扣回只能由真实 CRM/门店/群脉事实事件驱动，前端不得推断或写入 | INTEGRATION REQUIRED / I-04 | TC-10/TC-11/TC-26；`validate-referral-runtime.mjs` |
+| BRD-05 | 推荐进度与奖励 | `REF-DEMO-001` 已 `BOUND`；会员进入 R4 | 自动显示李伯伯“已绑定 / 待测听”；为还原三卡片参考稿，另显示 2 条带“历史演示”标识的视觉样例，并在页内声明生产数据与到账状态以 SCRM／IT 接口为准 | 当前可交互记录只有 `REF-DEMO-001`；历史演示卡不写入 DemoStore、不作为接口事实、不参与当前状态推进。入口仅会员可见；ARRIVED、TESTED、PURCHASED、奖励及扣回只能由真实事实事件驱动 | INTEGRATION REQUIRED / I-04 | TC-10/TC-11/TC-26；`validate-referral-runtime.mjs` |
 | BRD-06 | 积分兑换 | 已验证会员、SKU 可用、余额足够 | 地址→确认；`data-confirm` 调用本地 `redeemPoints`，2680→1480，生成本地订单 | 非会员、余额不足、重复提交分别禁用/提示/幂等；真实库存、订单、积分账本和地址不写入 | LOCAL PASS / I-03 | TC-12/TC-13/TC-14/TC-15；`validate-commerce-runtime.mjs` |
 | BRD-07 | 门店/服务诉求 | 任何身份进入服务、门店、听力测试 | 浏览现有产品/门店/听力测试入口；选择徐汇门店统一写入 canonical `STORE-XUHUI-001`，并与会员、推荐范围和 PC 门店一致 | 普通服务链路不被 referral 上下文改写；电话/导航仅记录本地意图；旧 `STORE-XH-001` 仅由状态迁移 crosswalk 接受 | LOCAL PASS / I-02 | TC-16/TC-23；`validate-business-runtime.mjs` |
 | BRD-10 | 李伯伯从 R3 进入预约入口 | R3 本地授权完成；`REF-DEMO-001` 为 `BOUND` | **R3 BOUND → 门店列表 → 预约入口**：`stores.html?flow=referral&invitee=LEAD-DEMO-001` 选择门店后到达 `appointment.html?flow=referral&store=STORE-XUHUI-001`；保留 `referral_id`、`invitee_lead_id`、`store_id` 与 `source=referral` 本地上下文 | 到达页面仍为 `BOUND`；仅显示既有预约流程字段。无预约写状态、字段、事件、对象、ID、API；预约提交/同步：OUT OF SCOPE。生产接口、鉴权和字段以 IT 证据为准 | LOCAL PASS / I-02 | TC-31/TC-32/TC-33/TC-34；`validate-referral-runtime.mjs` / `validate-business-runtime.mjs` |
@@ -39,7 +39,7 @@
 | FR-04 | 商城兑换 | 商城、商品、地址、确认兑换 | 会员可完成本地一次兑换，余额/流水/订单一致；重复点击不重复扣分。|
 | FR-05 | 推荐邀请 | R1、R2 | 可查看规则、海报和四种分享意图；四渠道均有本地事件证据。|
 | FR-06 | 被介绍人绑定 | R3 | 先校验后绑定；错误不产生关系；真实授权、保护期、重复规则不由客户端判断。|
-| FR-07 | 进度与奖励 | R1、R2 分享反馈、“我的”、R4、积分、PC 奖励/分析 | 会员可从三个移动端入口回到同一 R4；关系 ID、阶段、奖励在三端演示一致；真实奖励金额、时效、扣回待确认。|
+| FR-07 | 进度与奖励 | R1、R2 分享反馈、“我的”、R4、积分、PC 奖励/分析 | 会员可从移动端入口回到同一 R4；当前关系 ID、阶段和 PC 证据保持一致。R4 的两条历史卡必须持续标识为演示，不得进入 PC 统计或奖励流水；真实奖励金额、时效、扣回待确认。|
 | FR-08 | PC 权限与下钻 | HQ/Store dashboard、PC 模块页 | 总部只直接下钻，门店锁定；所有真实审核、异常、导出均需服务端鉴权/审计。|
 | FR-09 | 运营模块入口 | `PC-STORE-01`、异常、分析、奖励、会员、迁移、报告、规则 | 模块可达且标记演示；报告只按需生成，绝无定期推送。|
 | FR-10 | 转介绍预约入口交接 | R3、门店列表、预约入口 | R3 BOUND → 门店列表 → 预约入口；只传递转介绍/门店上下文并记录页面到达，不提交或同步预约。|

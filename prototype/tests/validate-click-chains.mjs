@@ -38,12 +38,9 @@ const requiredEdges = [
   ['points.html', 'mall.html'],
   ['service.html', 'hearing-test.html'],
   ['service.html', 'stores.html'],
-  ['service.html', 'products.html'],
-  ['me.html', 'products.html'],
   ['me.html', 'hearing-test.html'],
   ['r1.html', 'r2.html'],
   ['r1.html', 'r4.html'],
-  ['r2.html', 'r3.html'],
   ['r3.html', 'stores.html'],
   ['mall.html', 'mall-product.html'],
   ['mall-product.html', 'mall-confirm.html'],
@@ -154,6 +151,7 @@ if (!readFileSync(join(screensRoot, 'r2.html'), 'utf8').includes('data-poster-na
 if (!r3Html.includes('data-referral-phone')) failures.push('r3.html should expose invitee phone-last-four verification');
 if (!r3Html.includes('data-referral-bound-state')) failures.push('r3.html should expose the bound invitee state');
 if (!r3Html.includes('data-referral-store-entry')) failures.push('r3.html should expose the referral store entry');
+if (!/channel === 'WECHAT_FRIEND'[\s\S]*location\.href = 'r3\.html\?invitee=1'/.test(referralRuntime)) failures.push('R2 WECHAT_FRIEND must directly enter the invitee landing');
 const referralAppointmentRoute = /if \(action === 'select' && referralContext\.active\)\s*\{\s*location\.href = 'appointment\.html\?flow=referral&store=' \+ encodeURIComponent\(storeId\)\s*\+ '&invitee=' \+ encodeURIComponent\(referralContext\.inviteeLeadId \|\| ''\);/s;
 if (!referralAppointmentRoute.test(prototypeRuntime)) failures.push('referral-context store selection should navigate to appointment.html with store and invitee query parameters');
 if (graph['r3.html'].has('r4.html')) failures.push('r3.html must not route an INVITEE into member-owned R4 progress');

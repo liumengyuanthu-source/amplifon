@@ -43,7 +43,7 @@ try {
     await navigate('r1.html?identity=member');
     await cdp.click('[data-nav="r2.html"]');
     await cdp.click('[data-share-channel="WECHAT_FRIEND"]');
-    await cdp.click('[data-invitee-demo-link]');
+    await cdp.waitFor("location.pathname.endsWith('/r3.html') && location.search === '?invitee=1'", 'direct invitee landing');
     await cdp.evaluate("document.querySelector('[data-referral-phone]').value='8826'");
     await cdp.click('[data-referral-verify]');
     await cdp.waitFor("window.AmplifonDemoStore.getState().referral.currentStage==='BOUND'", 'invitee bound');
@@ -200,14 +200,15 @@ try {
       bodyText: document.body.innerText.replace(/\\s+/g, ' '),
       referralId: document.querySelector('[data-referral-record]')?.dataset.referralId || '',
       records: Array.from(document.querySelectorAll('[data-referral-record]')).filter(${visible.toString()}).length,
-      backgrounds: document.querySelectorAll('[data-referral-background-record]').length,
+      histories: document.querySelectorAll('[data-referral-history-record][data-demo-record="history"]').length,
+      canonicalText: document.querySelector('[data-referral-record]')?.innerText.replace(/\\s+/g, ' ') || '',
       advanceControls: document.querySelectorAll('[data-referral-advance]').length,
     }))()`);
-    check(surface.stage === 'BOUND' && surface.referralId === 'REF-DEMO-001' && surface.records === 1 && surface.backgrounds === 2 && surface.advanceControls === 0,
+    check(surface.stage === 'BOUND' && surface.referralId === 'REF-DEMO-001' && surface.records === 1 && surface.histories === 2 && surface.advanceControls === 0,
       `R4 BOUND surface must contain one canonical record and no progression control (got ${JSON.stringify(surface)})`);
-    check(/李伯伯.*已绑定/.test(surface.bodyText) && /微信昵称：上善若水/.test(surface.bodyText) && /待测听/.test(surface.bodyText),
+    check(/李伯伯.*已绑定/.test(surface.canonicalText) && /微信昵称：上善若水/.test(surface.canonicalText) && /待测听/.test(surface.canonicalText),
       `R4 BOUND surface must show canonical invitee copy (got ${JSON.stringify(surface.bodyText)})`);
-    check(!/已到店|已购机|奖励已发放/.test(surface.bodyText),
+    check(!/已到店|已购机|奖励已发放/.test(surface.canonicalText),
       `R4 BOUND surface must not claim later-stage or reward outcomes (got ${JSON.stringify(surface.bodyText)})`);
 
     const controlCount = await cdp.evaluate(`Array.from(document.querySelectorAll('button, a[href], [role="button"]')).filter(${visible.toString()}).length`);

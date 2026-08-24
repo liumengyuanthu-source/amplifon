@@ -26,7 +26,7 @@ PASS 20 mobile pages
 PASS 10 PC pages
 PASS index mobile/pc grouping
 PASS local QR
-PASS no missing local href/src (426 refs checked)
+PASS no missing local href/src (420 refs checked)
 PASS broken local links 0
 PASS external URLs 0
 [exit 0] validate-inventory.mjs
@@ -44,7 +44,7 @@ PASS me page removes module secondary captions
 PASS me page removes named internal helper copy
 PASS me page annotates six fallback-only modules
 PASS me page keeps stable business entries and state-driven member fields
-PASS me page gates order content and eight private modules without removing DOM contracts
+PASS me page gates order content and eight private modules, including referral progress
 [exit 0] validate-me-experience.mjs
 
 $ node prototype/tests/validate-gold-member-fidelity.mjs
@@ -54,7 +54,7 @@ PASS me keeps referral and redemption contracts below the reference-first surfac
 [exit 0] validate-gold-member-fidelity.mjs
 
 $ node prototype/tests/validate-click-chains.mjs
-PASS click-chain graph (22 required edges)
+PASS click-chain graph (19 required edges)
 PASS QR fallback and local-only referral R1–R4 contracts
 [exit 0] validate-click-chains.mjs
 
@@ -116,6 +116,11 @@ PASS appointment referral context and no appointment tab bar
 PASS eight named referral legacy acceptance images captured
 [exit 0] validate-referral-legacy-fidelity.mjs
 
+$ node prototype/tests/validate-mobile-0824-feedback.mjs
+INFO Chrome system Chrome
+PASS 0824 referral, store, service, benefits, and profile requirements
+[exit 0] validate-mobile-0824-feedback.mjs
+
 $ node prototype/tests/validate-dashboard-drilldown.mjs
 INFO Chrome system Chrome
 PASS HQ/store desktop scope roots and no store-to-HQ promotion path
@@ -130,8 +135,8 @@ PASS PC HQ and store navigation are fully clickable and scope-safe
 
 $ node prototype/tests/validate-business-runtime.mjs
 INFO Chrome system Chrome
-PASS runtime store-led home -> me and R1 -> R2 share sheet
-PASS runtime member R1 -> R4 progress and invitee R2 -> R3 -> hearing routes stay separated
+PASS runtime store-led home -> me and R1 -> R2 direct WeChat share
+PASS runtime member R1 -> R4 progress and invitee R2 -> R3 -> referral store routes stay separated
 PASS runtime stores -> detail and mall -> product -> confirm -> address -> redemption result
 PASS runtime customer-service fallback remains demo-only (no tel:/backend integration)
 PASS runtime stable service, QR, tier, and balance selectors

@@ -135,7 +135,7 @@ PC 页面 10 个：`dashboard`、`dashboard_store`、`analytics`、`members`、`
 - 链路为 **R3 BOUND → 门店列表 → 预约入口**。R3 授权仅推进 `VIEWED → AUTHORIZED → BOUND`；选择门店仅透传 `referral_id`、`invitee_lead_id`、`store_id`、`source=referral` 和 `identity_mode`。
 - 预约入口是现有流程的 display-only 入口：门店、姓名、脱敏手机号、日期、时间、服务人员均需 IT 提供现有接口/字段证据。到达页面可记录本地 `appointment_page_view`，但不表示生产上报或预约成功。
 - 预约提交/同步：OUT OF SCOPE。确认按钮仅显示边界反馈；不创建预约实体、ID、状态、写字段、API 或 submit/confirmed/synced event。
-- R4 在 `BOUND` 显示“李伯伯 · 已绑定 / 待测听”；不得人工推进 ARRIVED、TESTED、PURCHASED 或奖励。
+- R4 在 `BOUND` 显示唯一当前记录“李伯伯 · 已绑定 / 待测听”；为还原用户确认的三卡片参考稿，补 2 条明确标识“历史演示”的视觉样例。历史样例不写 DemoStore、不进入 PC 指标、不代表接口事实；页面必须显示 SCRM／IT 数据边界说明。不得人工推进当前记录的 ARRIVED、TESTED、PURCHASED 或奖励。
 
 ## 10. 验证 Gate
 

@@ -75,7 +75,7 @@ body[data-screen-id="MP-REFERRAL-04"] .referral-record-head b{display:block;colo
 body[data-screen-id="MP-REFERRAL-04"] .referral-record-head small{display:block;margin-top:2px;color:#8a8284;font-size:12px;line-height:1.25;white-space:nowrap}
 body[data-screen-id="MP-REFERRAL-04"] .referral-record-head strong{color:#c9802d;font-size:13px;line-height:1.2;white-space:nowrap}
 body[data-screen-id="MP-REFERRAL-04"] .referral-stage-list{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:12px 0 6px;padding:0;list-style:none}
-body[data-screen-id="MP-REFERRAL-04"] .referral-stage-list li{position:relative;padding-top:19px;color:#aaa2a4;font-size:11px;line-height:1;text-align:center}
+body[data-screen-id="MP-REFERRAL-04"] .referral-stage-list li{position:relative;padding-top:19px;color:#aaa2a4;font-size:12px;line-height:1;text-align:center}
 body[data-screen-id="MP-REFERRAL-04"] .referral-stage-list li::before{content:"";position:absolute;z-index:2;top:1px;left:50%;width:9px;height:9px;transform:translateX(-50%);border:2px solid #d8d1d3;border-radius:50%;background:#fff}
 body[data-screen-id="MP-REFERRAL-04"] .referral-stage-list li:not(:last-child)::after{content:"";position:absolute;top:6px;left:calc(50% + 8px);width:calc(100% - 16px);height:2px;background:#e6e1e2}
 body[data-screen-id="MP-REFERRAL-04"] .referral-stage-list li.is-done{color:#27825a;font-weight:800}
@@ -93,7 +93,45 @@ body[data-screen-id="MP-REFERRAL-04"] .referral-access p{margin:9px 0 16px;color
 body[data-screen-id="MP-REFERRAL-04"] .referral-access__actions{display:grid;gap:10px}
 body[data-screen-id="MP-REFERRAL-04"] .referral-access button,body[data-screen-id="MP-REFERRAL-04"] .referral-access a{min-height:46px;display:grid;place-items:center;border:1px solid #c51632;border-radius:999px;background:#c51632;color:#fff;text-decoration:none;font:800 14px/1.2 inherit}
 body[data-screen-id="MP-REFERRAL-04"] .referral-access a{background:#fff;color:#c51632}
-</style></head><body data-screen-id="MP-REFERRAL-04" data-page-title="我的邀请进度" data-back-target="r1.html"><div class="app-shell" data-app-shell><div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div><main class="app-scroll"><div class="bgfx"><div class="glow"></div><div class="circle"></div>
+body[data-screen-id="MP-REFERRAL-04"]{--page-scroll-tail:28px;background:#f7f4f2}
+body[data-screen-id="MP-REFERRAL-04"] .app-header{background:#fff}
+body[data-screen-id="MP-REFERRAL-04"] .app-scroll{background:#f7f4f2}
+body[data-screen-id="MP-REFERRAL-04"] .bgfx{display:none}
+body[data-screen-id="MP-REFERRAL-04"] .support-fab{display:none!important}
+body[data-screen-id="MP-REFERRAL-04"] .referral-private{padding:10px 20px 28px}
+body[data-screen-id="MP-REFERRAL-04"] .referral-progress-stack{gap:14px}
+body[data-screen-id="MP-REFERRAL-04"] .referral-summary-card{position:relative;overflow:hidden;min-height:188px;padding:19px 20px 18px;border:1px solid #92743a;border-radius:24px;background:linear-gradient(135deg,#2a2012 0%,#4c3b20 58%,#302416 100%);box-shadow:0 14px 32px rgba(65,48,22,.18);color:#f3d893}
+body[data-screen-id="MP-REFERRAL-04"] .referral-summary-card::after{position:absolute;right:-34px;top:-52px;width:162px;height:162px;border:1px solid rgba(235,207,146,.12);border-radius:50%;box-shadow:0 0 0 25px rgba(235,207,146,.04);content:""}
+body[data-screen-id="MP-REFERRAL-04"] .gold-multiplier{position:relative;z-index:1;display:inline-flex;min-height:34px;align-items:center;gap:7px;padding:0 13px;border-radius:999px;background:#f0d28b;color:#6f5114;font-size:14px;font-weight:800}
+body[data-screen-id="MP-REFERRAL-04"] .gold-multiplier img{width:16px;height:16px;filter:invert(31%) sepia(81%) saturate(665%) hue-rotate(3deg) brightness(87%) contrast(89%)}
+body[data-screen-id="MP-REFERRAL-04"] .summary-total{position:relative;z-index:1;display:flex;align-items:baseline;gap:10px;margin-top:18px}
+body[data-screen-id="MP-REFERRAL-04"] .summary-total b{font-size:38px;line-height:1;font-variant-numeric:tabular-nums}
+body[data-screen-id="MP-REFERRAL-04"] .summary-total span{color:#d8bd84;font-size:14px}
+body[data-screen-id="MP-REFERRAL-04"] .summary-metrics{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px}
+body[data-screen-id="MP-REFERRAL-04"] .summary-metrics div{text-align:center}
+body[data-screen-id="MP-REFERRAL-04"] .summary-metrics div+div{border-left:1px solid rgba(231,202,140,.3)}
+body[data-screen-id="MP-REFERRAL-04"] .summary-metrics b{display:block;font-size:20px}
+body[data-screen-id="MP-REFERRAL-04"] .summary-metrics span{display:block;margin-top:5px;color:#d8bd84;font-size:14px}
+body[data-screen-id="MP-REFERRAL-04"] .referral-list-title{margin:4px 0 -2px;color:#25161a;font-size:18px}
+body[data-screen-id="MP-REFERRAL-04"] .referral-list-title small{color:#91898b;font-size:13px}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-card{position:relative;min-height:170px;padding:16px;border-radius:20px}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-head i{width:43px;height:43px;flex-basis:43px;background:#d81837;color:#fff;font-size:16px}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-head i.is-gold{background:#d98926}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-head b{font-size:15px}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-head small{font-size:14px;white-space:normal}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-head strong{max-width:112px;padding:6px 9px;border-radius:999px;background:#fff5e5;color:#c97d22;font-size:12px;text-align:center;white-space:normal}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-head strong.is-success{background:#e9f6ee;color:#27825a}
+body[data-screen-id="MP-REFERRAL-04"] .history-demo-label{position:absolute;right:16px;top:58px;color:#9a9294;font-size:14px;font-weight:700}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:1px dashed #e6dfe0;color:#8a8284;font-size:14px;line-height:1.35}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-foot span{min-width:0;flex:1}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-foot b{flex:0 0 auto;color:#27825a;font-size:14px;white-space:nowrap}
+body[data-screen-id="MP-REFERRAL-04"] .referral-record-foot b.is-pending{color:#9a9294}
+body[data-screen-id="MP-REFERRAL-04"] .referral-reward-rule{padding:17px 18px;border-radius:20px;background:#fff;box-shadow:0 8px 22px rgba(49,31,35,.07)}
+body[data-screen-id="MP-REFERRAL-04"] .referral-reward-rule h2{margin:0 0 12px;font-size:16px}
+body[data-screen-id="MP-REFERRAL-04"] .referral-reward-rule div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;color:#5f5658;font-size:14px}
+body[data-screen-id="MP-REFERRAL-04"] .referral-reward-rule b{color:#c51632;font-size:14px;white-space:nowrap}
+body[data-screen-id="MP-REFERRAL-04"] .referral-demo-disclaimer{margin:0 4px;color:#9a9294;font-size:14px!important;line-height:1.55}
+</style></head><body data-screen-id="MP-REFERRAL-04" data-page-title="推荐进度" data-back-target="r1.html"><div class="app-shell" data-app-shell><div class="app-header"><button class="app-back" type="button" data-back-control aria-label="返回上一页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div><main class="app-scroll"><div class="bgfx"><div class="glow"></div><div class="circle"></div>
 <svg width="240" height="200" viewBox="0 0 240 200" fill="none" stroke="#C51632" stroke-width="6" stroke-linecap="round">
 <path d="M10 120 Q40 60 70 120 T130 120 T190 120"/><path d="M30 150 Q60 95 90 150 T150 150 T210 150"/>
 </svg></div><div class="status"><div class="time">9:41</div><div class="icons">

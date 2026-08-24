@@ -159,7 +159,10 @@
       document.body.dataset.pageTitle = '选择服务门店';
       var title = document.querySelector('[data-store-list-title]');
       if (title) title.textContent = '选择服务门店';
+      var recommendedCard = list.querySelector('[data-store-card="STORE-XUHUI-001"]');
+      if (recommendedCard) recommendedCard.dataset.defaultRecommended = 'true';
       trackLocal('store_list_view', referralEventContext());
+      trackLocal('recommended_store_impression', referralEventContext('STORE-XUHUI-001'));
     }
 
     function applyFilters() {

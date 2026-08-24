@@ -10,7 +10,7 @@ const failures = [];
 const scenarios = [
   ['r2.html?identity=member', 'r2', ['[data-referral-poster]', '[data-share-channel="WECHAT_FRIEND"]']],
   ['r3.html?invitee=1', 'r3', ['[data-invitee-landing]', '[data-referral-verify]']],
-  ['r4.html?identity=member', 'r4', ['[data-referral-progress]', '[data-referral-record]']],
+  ['r4.html?identity=member', 'r4', ['[data-referral-progress]']],
   ['appointment.html?flow=referral&store=STORE-XUHUI-001&invitee=LEAD-DEMO-001', 'appointment', ['[data-appointment-entry]', '[data-appointment-confirm]']],
 ];
 

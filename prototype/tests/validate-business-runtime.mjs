@@ -156,7 +156,7 @@ try {
   check(!/下一次预约|下一次服务|预约提醒|预约时间/.test(homeText), 'home should not expose appointment data');
   await cdp.clickAndWaitForFile('.tabbar .tab:last-child', 'me.html');
   check(await visible(cdp, '[data-products-entry]'), 'me should retain the products entry');
-  check(await visible(cdp, '[data-member-private="orders"]'), 'member should see private order content');
+  check(await visible(cdp, '[data-me-orders][data-member-private="orders"]'), 'member should see private order content');
   await cdp.clickAndWaitForFile('[data-products-entry]', 'products.html');
   await navigateWithIdentity(cdp, 'me.html', 'member');
   await cdp.clickAndWaitForFile('[data-personal-module="points"]', 'points.html');

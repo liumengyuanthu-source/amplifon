@@ -26,7 +26,7 @@ PASS 20 mobile pages
 PASS 10 PC pages
 PASS index mobile/pc grouping
 PASS local QR
-PASS no missing local href/src (391 refs checked)
+PASS no missing local href/src (410 refs checked)
 PASS broken local links 0
 PASS external URLs 0
 [exit 0] validate-inventory.mjs
@@ -46,6 +46,12 @@ PASS me page annotates six fallback-only modules
 PASS me page keeps stable business entries and state-driven member fields
 PASS me page gates order content and eight private modules without removing DOM contracts
 [exit 0] validate-me-experience.mjs
+
+$ node prototype/tests/validate-gold-member-fidelity.mjs
+PASS benefits renders the gold membership reference with dynamic points
+PASS me renders Wang Auntie gold identity without leaking CRM name
+PASS me keeps referral and redemption contracts below the reference-first surface
+[exit 0] validate-gold-member-fidelity.mjs
 
 $ node prototype/tests/validate-click-chains.mjs
 PASS click-chain graph (22 required edges)

@@ -15,6 +15,7 @@ const validators = [
   'validate-inventory.mjs',
   'validate-mobile-contract.mjs',
   'validate-me-experience.mjs',
+  'validate-gold-member-fidelity.mjs',
   'validate-click-chains.mjs',
   'validate-qr-integrity.mjs',
   'validate-shell-runtime.mjs',

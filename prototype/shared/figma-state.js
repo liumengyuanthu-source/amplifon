@@ -30,7 +30,12 @@
     global.document.body.setAttribute('data-identity-mode', mode);
     setText('[data-display-salutation]', identity.displaySalutation || identity.wechatNickname || '您好');
     setText('[data-wechat-nickname]', identity.wechatNickname || '');
-    setText('[data-tier-label]', identity.tierLabel || '待验证');
+    nodes('[data-tier-label]').forEach(function (node) {
+      var label = identity.tierLabel || '待验证';
+      node.textContent = node.getAttribute('data-tier-display') === 'short'
+        ? label.replace(/会员$/u, '')
+        : label;
+    });
     setText('[data-inviter-context]', isInvitee ? '由王阿姨邀请' : '');
     setText('[data-identity-initial]', (identity.displaySalutation || identity.wechatNickname || '安').slice(0, 1));
 

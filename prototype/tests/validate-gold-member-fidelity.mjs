@@ -92,10 +92,21 @@ try {
     const referral = document.querySelector('[data-referral-progress-entry]');
     const latest = document.querySelector('[data-latest-redemption]');
     const avatar = document.querySelector('[data-member-avatar]');
+    const nicknameNode = document.querySelector('[data-wechat-nickname]');
+    const tierNode = document.querySelector('[data-tier-label]');
+    const textLineCount = (node) => {
+      if (!node || !node.firstChild) return 0;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return Array.from(range.getClientRects()).filter((rect) => rect.width > 0 && rect.height > 0).length;
+    };
     const activeTab = document.querySelector('.app-footer [aria-current="page"] [data-tab-label]')?.textContent?.trim() || '';
     return {
       text,
-      nickname: document.querySelector('[data-wechat-nickname]')?.textContent?.trim() || '',
+      nickname: nicknameNode?.textContent?.trim() || '',
+      nicknameLineCount: textLineCount(nicknameNode),
+      tierLabel: tierNode?.textContent?.trim() || '',
+      tierLineCount: textLineCount(tierNode),
       points: document.querySelector('[data-me-summary] [data-demo-balance]')?.textContent?.trim() || '',
       memberBackground: getComputedStyle(member).backgroundImage || getComputedStyle(member).backgroundColor,
       orderCount: orderStates.filter(visible).length,
@@ -108,10 +119,13 @@ try {
       scrollWidth: document.scrollingElement.scrollWidth,
     };
   })()`);
-  for (const copy of ['爱听戏的王阿姨', '138****5678', '金卡会员', '我的积分', '可用权益', '我的订单', '待确认', '待发货', '待收货', '已完成', '售后', '我的产品', '寻找门店', '听力测试', '延保服务', '会员权益', '客服中心']) {
+  for (const copy of ['爱听戏的王阿姨', '138****5678', '金卡', '我的积分', '可用权益', '我的订单', '待确认', '待发货', '待收货', '已完成', '售后', '我的产品', '寻找门店', '听力测试', '延保服务', '会员权益', '客服中心']) {
     if (!me.text.includes(copy)) fail(`me.html 缺少参考文案：${copy}`);
   }
   if (me.nickname !== '爱听戏的王阿姨') fail(`me.html 应读取微信昵称，实际 ${me.nickname}`);
+  if (me.nicknameLineCount !== 1) fail(`me.html 微信昵称必须保持单行，实际 ${me.nicknameLineCount} 行`);
+  if (me.tierLabel !== '金卡') fail(`me.html 会员徽章应缩写为“金卡”，实际 ${me.tierLabel}`);
+  if (me.tierLineCount !== 1) fail(`me.html 会员徽章必须保持单行，实际 ${me.tierLineCount} 行`);
   if (me.leaksCrmName) fail('me.html 不应暴露 CRM 姓名王秀兰');
   if (me.points !== '2,680') fail(`me.html 积分应动态显示 2,680，实际 ${me.points}`);
   if (!/rgb\((?:3[0-9]|4[0-9]),/.test(me.memberBackground)) fail(`me.html 会员卡不是深棕金卡色：${me.memberBackground}`);

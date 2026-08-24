@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import { scanOutboundReferences } from './outbound-scanner.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = join(root, '..');
 const MOBILE = ['home', 'service', 'code', 'benefits', 'me', 'points', 'hearing-test', 'stores', 'appointment', 'store-detail', 'mall', 'mall-product', 'mall-confirm', 'mall-address', 'products', 'product-detail', 'r1', 'r2', 'r3', 'r4'];
 const PC = ['dashboard', 'dashboard_store', 'analytics', 'members', 'ambassadors', 'rewards', 'rules', 'reports', 'exceptions', 'store-workbench'];
 const INDEX_KEY_LABELS = { r1: 'MEMBER · 王阿姨', r2: 'MEMBER · 王阿姨', r3: 'INVITEE · 李伯伯', r4: 'MEMBER · 王阿姨' };
@@ -80,9 +81,10 @@ function assertIndexGroups() {
   const html = readFileSync(join(root, 'index.html'), 'utf8');
   assert.match(html, /会员小程序 20 页/, 'index should label 20 mobile pages');
   assert.match(html, /运营后台 10 页/, 'index should label 10 pc pages');
-  assert.match(html, /<a class="p" href="screens\/r1\.html\?identity=member">进入推荐有礼演示<\/a>/, 'index primary referral entry');
+  assert.match(html, /v2026\.08\.24/, 'prototype index should expose the current delivery version');
+  assert.match(html, /<a class="p" href="screens\/home\.html\?identity=member">从首页开始移动端演示<\/a>/, 'index primary mobile entry should start from member home');
   assert.match(html, /<a class="s" href="screens\/dashboard\.html">进入运营管理端<\/a>/, 'index secondary entry');
-  const mobileEntryPosition = html.indexOf('<a class="p" href="screens/r1.html?identity=member">进入推荐有礼演示</a>');
+  const mobileEntryPosition = html.indexOf('<a class="p" href="screens/home.html?identity=member">从首页开始移动端演示</a>');
   const dashboardEntryPosition = html.indexOf('<a class="s" href="screens/dashboard.html">进入运营管理端</a>');
   assert.ok(mobileEntryPosition < dashboardEntryPosition, 'index should present the mobile entry before the dashboard entry');
 
@@ -114,6 +116,23 @@ function assertIndexGroups() {
   }
 }
 
+function assertRootDeliveryIndex() {
+  const filePath = join(repoRoot, 'index.html');
+  const html = readFileSync(filePath, 'utf8');
+  assert.match(html, /data-version="amplifon-phase1-v2026\.08\.24"/, 'root index should expose the current delivery version');
+  assert.match(html, /20 移动页面/, 'root index should expose 20 mobile pages');
+  assert.match(html, /10 PC 页面/, 'root index should expose 10 PC pages');
+  assert.match(html, /23\/23 Validators/, 'root index should expose the current validator count');
+  assert.match(html, /href="prototype\/screens\/home\.html\?identity=member"/, 'root index mobile CTA should open the latest member home');
+  assert.match(html, /href="prototype\/index\.html"/, 'root index should link the current page directory');
+  assert.match(html, /href="prototype\/docs\/brd-phase1\.md"/, 'root index should link the current BRD');
+  assert.match(html, /href="prototype\/docs\/frontend-backend-contract\.md"/, 'root index should link the current integration contract');
+  assert.match(html, /href="prototype\/docs\/test-cases\.md"/, 'root index should link the current test cases');
+  assert.match(html, /href="prototype\/artifacts\/verification-report\.md"/, 'root index should link the current verification report');
+  assert.doesNotMatch(html, /outputs\/amplifon-phase1-clickable-v1/, 'root index must not route to the superseded clickable package');
+  assertLocalRefsExist(filePath).forEach((entry) => localRefs.push(entry));
+}
+
 assert.equal(MOBILE.length, 20);
 assert.equal(PC.length, 10);
 
@@ -138,6 +157,7 @@ for (const entry of manifest) {
 }
 
 const localRefs = [];
+assertRootDeliveryIndex();
 assertLocalRefsExist(join(root, 'index.html')).forEach((entry) => localRefs.push(entry));
 for (const name of [...MOBILE, ...PC]) {
   assertLocalRefsExist(join(root, 'screens', `${name}.html`)).forEach((entry) => localRefs.push(entry));

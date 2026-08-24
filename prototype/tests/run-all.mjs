@@ -26,6 +26,7 @@ const validators = [
   'validate-referral-appointment-runtime.mjs',
   'validate-referral-legacy-fidelity.mjs',
   'validate-dashboard-drilldown.mjs',
+  'validate-pc-clickable-runtime.mjs',
   'validate-business-runtime.mjs',
   'validate-delivery-docs.mjs',
   'validate-final-cross-task.mjs',

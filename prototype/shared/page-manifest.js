@@ -5,7 +5,7 @@
     { file: 'code.html', kind: 'mobile', title: '会员码', backTarget: 'home.html', screenId: 'MP-MEMBER-CODE-01', figmaNode: '2807:2957', sourceLevel: 'node-context' },
     { file: 'benefits.html', kind: 'mobile', title: '权益', backTarget: 'home.html', screenId: 'MP-BENEFITS-01', figmaNode: '2813:3301', sourceLevel: 'node-context' },
     { file: 'me.html', kind: 'mobile', title: '我的', backTarget: 'home.html', screenId: 'MP-MY-01', figmaNode: '2815:4562', sourceLevel: 'node-context' },
-    { file: 'points.html', kind: 'mobile', title: '积分明细', backTarget: 'me.html', screenId: 'MP-POINTS-01', figmaNode: '2827:762', sourceLevel: 'node-context' },
+    { file: 'points.html', kind: 'mobile', title: '积分明细', backTarget: 'benefits.html', screenId: 'MP-POINTS-01', figmaNode: '2827:762', sourceLevel: 'node-context' },
     { file: 'hearing-test.html', kind: 'mobile', title: '听力测试', backTarget: 'service.html', screenId: 'MP-HEARING-TEST-01', figmaNode: '2827:96', sourceLevel: 'node-context' },
     { file: 'stores.html', kind: 'mobile', title: '门店列表', backTarget: 'service.html', screenId: 'MP-STORES-01', figmaNode: '2827:1315', sourceLevel: 'node-context' },
     { file: 'appointment.html', kind: 'mobile', title: '门店预约', backTarget: 'stores.html?flow=referral&invitee=LEAD-DEMO-001', screenId: 'MP-APPOINTMENT-ENTRY-01', figmaNode: 'user-reference:store-appointment-entry-target', sourceLevel: 'user-reference' },

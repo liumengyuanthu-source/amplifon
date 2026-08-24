@@ -1,238 +1,44 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<title>安湃声会员与转介绍 · 运营数据看板 · 门店视角</title>
-<style>
-* { margin:0; padding:0; box-sizing:border-box; }
-html,body { width:1440px; height:900px; overflow:hidden; }
-body { font-family:"PingFang SC","MiSans","Microsoft YaHei",sans-serif; background:#F5F4F6; color:#25161A; display:flex; }
-.side { width:220px; background:#181415; color:#B9B0B2; display:flex; flex-direction:column; padding:22px 0; }
-.side .logo { color:#fff; font-size:19px; font-weight:800; padding:0 24px; }
-.side .logo small { font-size:11px; font-weight:500; color:#8A8284; margin-left:6px; }
-.side .env { margin:14px 24px 10px; font-size:11px; background:#25161A; border-radius:8px; padding:7px 10px; color:#8A8284; line-height:1.5; }
-.side .role { margin:0 24px 20px; font-size:11px; background:#3A1220; border-radius:8px; padding:7px 10px; color:#E8A3B1; line-height:1.5; }
-.nav { display:flex; flex-direction:column; gap:2px; padding:0 12px; }
-.nav .ni { display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:10px; font-size:14px; font-weight:600; }
-.nav .ni.on { background:#C51632; color:#fff; }
-.nav .ni.off { color:#5A5255; }
-.nav .grp { font-size:11px; color:#746B6D; padding:18px 16px 6px; }
-.main { flex:1; padding:22px 28px; overflow:hidden; }
-.top { display:flex; align-items:center; }
-.top h1 { font-size:21px; font-weight:800; }
-.top .sub { font-size:12.5px; color:#8A8284; margin-left:14px; }
-.top .act { margin-left:auto; display:flex; gap:10px; align-items:center; }
-.seg { display:flex; background:#fff; border:1px solid #E7E1E2; border-radius:10px; padding:3px; cursor:pointer; }
-.seg div { padding:7px 14px; font-size:12.5px; font-weight:700; border-radius:7px; color:#8A8284; }
-.seg div.on { background:#C51632; color:#fff; }
-.btn { height:38px; padding:0 16px; border-radius:9px; display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; }
-.btn.pri { background:#C51632; color:#fff; }
-.btn.gho { background:#fff; color:#25161A; border:1px solid #E7E1E2; }
-.kpis { display:flex; gap:14px; margin-top:16px; }
-.kpi { flex:1; background:#fff; border-radius:14px; padding:15px 18px; box-shadow:0 4px 14px rgba(37,22,26,.04); }
-.kpi .kl { font-size:12.5px; color:#8A8284; font-weight:600; }
-.kpi .kn { font-size:26px; font-weight:800; margin-top:5px; font-variant-numeric:tabular-nums; }
-.kpi .kn small { font-size:13px; font-weight:600; color:#8A8284; }
-.kpi .kd { font-size:11.5px; margin-top:4px; font-weight:600; }
-.kpi .up { color:#3B8D5A; } .kpi .dn { color:#C51632; } .kpi .wn { color:#C9802D; }
-.grid { display:flex; gap:14px; margin-top:14px; }
-.panel { background:#fff; border-radius:14px; padding:16px 20px; box-shadow:0 4px 14px rgba(37,22,26,.04); }
-.panel h3 { font-size:15px; font-weight:800; }
-.panel .ph { display:flex; align-items:center; }
-.panel .ph .more { margin-left:auto; font-size:12px; color:#8A8284; }
-.funnel { width:560px; }
-.frow { display:flex; align-items:center; gap:12px; margin-top:12px; }
-.frow .fl { width:86px; font-size:13px; font-weight:600; text-align:right; }
-.frow .fb { height:32px; border-radius:8px; display:flex; align-items:center; padding:0 12px; color:#fff; font-size:13.5px; font-weight:800; font-variant-numeric:tabular-nums; }
-.frow .fc { font-size:12px; color:#8A8284; white-space:nowrap; }
-.donut { width:330px; }
-.dwrap { display:flex; align-items:center; gap:18px; margin-top:12px; }
-.dleg { display:flex; flex-direction:column; gap:9px; }
-.dleg .di { display:flex; align-items:center; gap:8px; font-size:13px; min-width:170px; }
-.dleg .di i { width:12px; height:12px; border-radius:4px; }
-.dleg .di b { margin-left:auto; font-variant-numeric:tabular-nums; }
-.amb { margin-top:12px; background:#FFF8EE; border-radius:10px; padding:10px 13px; font-size:12.5px; color:#7A5A20; line-height:1.55; }
-.top5 { width:400px; }
-.t5 { display:flex; align-items:center; gap:10px; margin-top:12px; font-size:13.5px; }
-.t5 .rk { width:24px; height:24px; border-radius:8px; background:#F3EEEC; font-size:12.5px; font-weight:800; display:flex; align-items:center; justify-content:center; color:#746B6D; }
-.t5 .rk.hot { background:#C51632; color:#fff; }
-.t5 .nm { width:118px; font-weight:600; }
-.t5 .bar { flex:1; height:12px; border-radius:99px; background:#F3EEEC; overflow:hidden; }
-.t5 .bar i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#C51632,#E5314D); }
-.t5 .vv { width:64px; text-align:right; font-weight:800; font-variant-numeric:tabular-nums; }
-.rep { margin-top:0; flex:1; }
-.rep .ritem { display:flex; align-items:center; gap:10px; margin-top:11px; font-size:13px; }
-.rep .ritem .rn { flex:1; font-weight:600; }
-.rep .tag { font-size:11px; border-radius:99px; padding:4px 9px; font-weight:700; }
-.tag.ok { background:#E7F3EC; color:#3B8D5A; }
-.tag.sch { background:#FBF3E4; color:#C9802D; }
-.tag.do { background:#FDECEF; color:#C51632; }
-.rep .dl { font-size:12px; color:#3468A8; font-weight:700; }
-.actlist { width:520px; }
-.aitem { display:flex; align-items:center; gap:12px; margin-top:11px; font-size:13px; background:#FBF7F5; border-radius:10px; padding:10px 12px; }
-.aitem .an { width:34px; height:34px; border-radius:10px; background:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; color:#C51632; font-variant-numeric:tabular-nums; }
-.aitem .at { flex:1; font-weight:600; }
-.aitem .at small { display:block; font-weight:500; color:#8A8284; font-size:11.5px; margin-top:2px; }
-.aitem .abtn { font-size:12px; font-weight:700; color:#C51632; background:#FDECEF; border-radius:99px; padding:6px 12px; white-space:nowrap; }
-.aitem.urgent { background:#FFF8EE; }
-.aitem.urgent .an { color:#C9802D; }
-.aitem.urgent .abtn { color:#C9802D; background:#FBF3E4; }
-.ambb { width:400px; }
-.ambrow { margin-top:12px; font-size:13px; }
-.ambrow .ah { display:flex; align-items:baseline; }
-.ambrow .ah .aname { font-weight:700; }
-.ambrow .ah .agap { margin-left:auto; font-size:12px; font-weight:700; color:#C9802D; }
-.ambrow .abar { height:12px; border-radius:99px; background:#F3EEEC; margin-top:6px; overflow:hidden; }
-.ambrow .abar i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#C9802D,#E3B26A); }
-.view { display:none; }
-.view.on { display:block; }
-.illus { position:fixed; right:18px; bottom:10px; font-size:10.5px; color:#B9B0B2; }
-</style>
-<link rel="stylesheet" href="../shared/ops-delivery.css">
-<link rel="stylesheet" href="../shared/mobile-fix.css"></head>
-<body data-screen-id="PC-STORE-01" data-page-kind="pc">
-<div class="side">
-  <div class="logo">amplifon<small>运营后台</small></div>
-  <div class="env" id="env">生产环境 · 2026-11-30</div>
-  <div class="role" id="role">总部账号 · 全部 93 家门店</div>
-  <div class="nav">
-    <div class="ni on">📊 数据看板</div>
-    <div class="ni">🔗 邀请与绑定管理</div>
-    <div class="ni">🎁 积分与奖励对账</div>
-    <div class="grp">会员</div>
-    <div class="ni">👥 会员与等级</div>
-    <div class="ni">🎖 复聪大使迁移</div>
-    <div class="grp">运营</div>
-    <div class="ni">📄 报告中心</div>
-    <div class="ni" id="navCfg">⚙️ 规则配置</div>
-  </div>
-</div>
-<div class="main">
-
-  <!-- ============ 总部视角 ============ -->
-  <div class="view on" id="viewHq">
-    <div class="top">
-      <h1>数据看板</h1><div class="sub">总部视角 · 2026 年 11 月 · 全部门店 · 每日 6:00 自动更新</div>
-      <div class="act">
-        <div class="seg"><div onclick="location.href='dashboard.html'">总部视角</div><div class="on">门店视角</div></div>
-        <div class="btn gho">⬇ 导出月度报告（Excel）</div>
-      </div>
-    </div>
-    <div class="kpis">
-      <div class="kpi"><div class="kl">本月发起邀请</div><div class="kn">1,286</div><div class="kd up">▲ 较 10 月 +212%</div></div>
-      <div class="kpi"><div class="kl">绑定率（扫码→绑定）</div><div class="kn">64.2<small>%</small></div><div class="kd up">▲ +8.1 pct</div></div>
-      <div class="kpi"><div class="kl">测听转化（绑定→测听）</div><div class="kn">41.5<small>%</small></div><div class="kd up">▲ +6.3 pct</div></div>
-      <div class="kpi"><div class="kl">购机转化（测听→购机）</div><div class="kn">18.0<small>%</small></div><div class="kd dn">▼ -1.2 pct · 已定位 2 家门店断点</div></div>
-      <div class="kpi"><div class="kl">积分发放准确率（T+0/T+1）</div><div class="kn">100<small>%</small></div><div class="kd up">与 SCRM 对账一致</div></div>
-    </div>
-    <div class="grid">
-      <div class="panel funnel">
-        <div class="ph"><h3>转介绍全链路漏斗（全国）</h3><div class="more">数据来自小程序 / 群脉 CRM / YS / SCRM ›</div></div>
-        <div class="frow"><div class="fl">发起邀请</div><div class="fb" style="width:420px;background:#C51632">1,286</div><div class="fc"></div></div>
-        <div class="frow"><div class="fl">完成绑定</div><div class="fb" style="width:296px;background:#D9485F">826</div><div class="fc">绑定率 64.2%</div></div>
-        <div class="frow"><div class="fl">到店测听</div><div class="fb" style="width:172px;background:#E0768A">343</div><div class="fc">测听率 41.5% · 平均 6.2 天</div></div>
-        <div class="frow"><div class="fl">完成购机</div><div class="fb" style="width:88px;background:#E8A3B1">62</div><div class="fc">购机率 18.0%</div></div>
-        <div class="frow"><div class="fl" style="color:#C9802D">异常待处理</div><div class="fc" style="color:#C9802D;font-weight:700">已到店未绑定 17 条（可一键补绑）· 保护期 7 天内到期 23 条</div></div>
-      </div>
-      <div class="panel donut">
-        <div class="ph"><h3>会员等级分布</h3><div class="more">共 41,203 人 ›</div></div>
-        <div class="dwrap">
-          <svg width="124" height="124" viewBox="0 0 42 42">
-            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#F3EEEC" stroke-width="7"/>
-            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#C9802D" stroke-width="7" stroke-dasharray="3 97" stroke-dashoffset="25" stroke-linecap="round"/>
-            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#C51632" stroke-width="7" stroke-dasharray="7 93" stroke-dashoffset="22" stroke-linecap="round"/>
-            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#8A8284" stroke-width="7" stroke-dasharray="15 85" stroke-dashoffset="15" stroke-linecap="round"/>
-            <text x="21" y="20" text-anchor="middle" font-size="7.5" font-weight="800" fill="#25161A">白金 3%</text>
-            <text x="21" y="26" text-anchor="middle" font-size="4.5" fill="#8A8284">目标占比达成</text>
-          </svg>
-          <div class="dleg">
-            <div class="di"><i style="background:#E7E1E2"></i>玲珑会员<b>75%</b></div>
-            <div class="di"><i style="background:#8A8284"></i>银卡<b>15%</b></div>
-            <div class="di"><i style="background:#C51632"></i>金卡<b>7%</b></div>
-            <div class="di"><i style="background:#C9802D"></i>白金卡<b>3%</b></div>
-          </div>
-        </div>
-        <div class="amb">🎖 <b>复聪大使迁移：</b>存量大使 96 人，已完成白金卡映射 91 人（94.8%）；5 人待门店补全后激活。</div>
-      </div>
-    </div>
-    <div class="grid">
-      <div class="panel top5">
-        <div class="ph"><h3>门店转介绍 TOP 5（本月购机）</h3><div class="more">区域推广竞赛 ›</div></div>
-        <div class="t5"><div class="rk hot">1</div><div class="nm">徐汇门店</div><div class="bar"><i style="width:100%"></i></div><div class="vv">12 台</div></div>
-        <div class="t5"><div class="rk hot">2</div><div class="nm">静安门店</div><div class="bar"><i style="width:75%"></i></div><div class="vv">9 台</div></div>
-        <div class="t5"><div class="rk hot">3</div><div class="nm">浦东联洋店</div><div class="bar"><i style="width:58%"></i></div><div class="vv">7 台</div></div>
-        <div class="t5"><div class="rk">4</div><div class="nm">虹口门店</div><div class="bar"><i style="width:42%"></i></div><div class="vv">5 台</div></div>
-        <div class="t5"><div class="rk">5</div><div class="nm">长宁门店</div><div class="bar"><i style="width:33%"></i></div><div class="vv">4 台</div></div>
-      </div>
-      <div class="panel rep">
-        <div class="ph"><h3>报告中心 · 月度报告</h3><div class="more">按需生成与导出 ›</div></div>
-        <div class="ritem"><div class="rn">转介绍月度经营报告 · 2026-11</div><span class="tag ok">已生成</span><div class="dl">下载 Excel</div></div>
-        <div class="ritem"><div class="rn">会员等级与保级监测月报 · 2026-11</div><span class="tag ok">已生成</span><div class="dl">下载 Excel</div></div>
-        <div class="ritem"><div class="rn">积分发放与 SCRM 对账月报 · 2026-11</div><span class="tag ok">已生成</span><div class="dl">下载 Excel</div></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ============ 门店视角 ============ -->
-  <div class="view" id="viewStore">
-    <div class="top">
-      <h1>数据看板</h1><div class="sub">门店视角 · 徐汇门店 · 2026 年 11 月 · 仅显示本店数据</div>
-      <div class="act">
-        <div class="seg"><div onclick="location.href='dashboard.html'">总部视角</div><div class="on">门店视角</div></div>
-        <div class="btn gho">⬇ 导出本店周报（Excel）</div>
-      </div>
-    </div>
-    <div class="kpis">
-      <div class="kpi"><div class="kl">本月发起转介绍</div><div class="kn">46</div><div class="kd up">▲ 较 10 月 +9 次</div></div>
-      <div class="kpi"><div class="kl">已成交客户（本月购机）</div><div class="kn">12<small> 台</small></div><div class="kd up">▲ 全国门店第 1 名</div></div>
-      <div class="kpi"><div class="kl">未成交客户（跟进中）</div><div class="kn">27</div><div class="kd wn">13 待测听 · 6 待购机 · 8 保护期观望</div></div>
-      <div class="kpi"><div class="kl">保护期临期（7 天内）</div><div class="kn">5<small> 条</small></div><div class="kd dn">今日优先联系 · 冷线索换热</div></div>
-    </div>
-    <div class="grid">
-      <div class="panel funnel" style="width:520px">
-        <div class="ph"><h3>本店转介绍阶段与进度</h3><div class="more">实时 ›</div></div>
-        <div class="frow"><div class="fl">发起邀请</div><div class="fb" style="width:300px;background:#C51632">46</div><div class="fc"></div></div>
-        <div class="frow"><div class="fl">完成绑定</div><div class="fb" style="width:212px;background:#D9485F">31</div><div class="fc">绑定率 67.4%</div></div>
-        <div class="frow"><div class="fl">到店测听</div><div class="fb" style="width:126px;background:#E0768A">18</div><div class="fc">测听率 58.1%</div></div>
-        <div class="frow"><div class="fl">完成购机</div><div class="fb" style="width:84px;background:#E8A3B1">12</div><div class="fc">购机率 66.7%</div></div>
-        <div class="frow"><div class="fl" style="color:#C9802D">异常待处理</div><div class="fc" style="color:#C9802D;font-weight:700">已到店未绑定 2 条（一键补绑）</div></div>
-      </div>
-      <div class="panel actlist">
-        <div class="ph"><h3>待办行动（Act）</h3><div class="more">按优先级排序 ›</div></div>
-        <div class="aitem urgent"><div class="an">5</div><div class="at">保护期临期 · 冷线索换热<small>7 天内到期，今日优先联系，逾期关系释放</small></div><div class="abtn">立即联系</div></div>
-        <div class="aitem"><div class="an">13</div><div class="at">已绑定未测听<small>一键发送测听提醒（含免费听力检查权益）</small></div><div class="abtn">一键提醒</div></div>
-        <div class="aitem"><div class="an">6</div><div class="at">已测听未购机<small>验配师预约回店 · 报告解读跟进</small></div><div class="abtn">预约回店</div></div>
-        <div class="aitem"><div class="an">4</div><div class="at">权益即将过期会员<small>积分 / 权益到期唤醒回访</small></div><div class="abtn">唤醒回访</div></div>
-      </div>
-    </div>
-    <div class="grid">
-      <div class="panel ambb">
-        <div class="ph"><h3>距复聪大使标准差值</h3><div class="more">标准：年度成功转介绍购机 ≥10 台 ›</div></div>
-        <div class="ambrow"><div class="ah"><span class="aname">验配师 · 王医生</span><span class="agap">8 / 10 台 · 差 2 台</span></div><div class="abar"><i style="width:80%"></i></div></div>
-        <div class="ambrow"><div class="ah"><span class="aname">验配师 · 李医生</span><span class="agap">5 / 10 台 · 差 5 台</span></div><div class="abar"><i style="width:50%"></i></div></div>
-        <div class="amb">🎖 达成大使可享白金卡 12 个月荣誉有效期；本店年度目标：培育大使 2 名。</div>
-      </div>
-      <div class="panel rep">
-        <div class="ph"><h3>本店会员与报告</h3><div class="more">本店会员 1,832 人 ›</div></div>
-        <div class="ritem"><div class="rn">白金 4% · 金卡 9% · 银卡 18% · 玲珑 69%</div><span class="tag ok">等级分布</span></div>
-        <div class="ritem"><div class="rn">本店转介绍周报 · 2026-W48</div><span class="tag ok">已生成</span><div class="dl">下载 Excel</div></div>
-        <div class="ritem"><div class="rn">本店会员变动月报 · 2026-11</div><span class="tag ok">已生成</span><div class="dl">下载 Excel</div></div>
-        <div class="ritem"><div class="rn">积分发放与 SCRM 对账（本店）</div><span class="tag do">1 条待复核</span><div class="dl">查看</div></div>
-      </div>
-    </div>
-  </div>
-
-</div>
-<div class="illus">概念演示数据 · Illustrative ｜ 正式环境按账号权限自动匹配视角（总部 / 门店）</div>
-<script>
-function setView(v){
-  document.getElementById('viewHq').classList.toggle('on', v==='hq');
-  document.getElementById('viewStore').classList.toggle('on', v==='store');
-  document.getElementById('role').textContent = v==='hq' ? '总部账号 · 全部 93 家门店' : '门店经理账号 · 徐汇门店';
-  document.getElementById('navCfg').classList.toggle('off', v==='store');
-  if(history.replaceState) history.replaceState(null,'','#'+v);
-}
-setView('store');
-</script>
-<script src="../shared/contracts.js"></script><script src="../shared/mock-api.js"></script><script src="../shared/ops-runtime.js"></script><script src="../shared/prototype-runtime.js?v=fix1" id="mobile-fix-runtime"></script></body>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1440">
+  <title>推荐与绑定｜运营后台</title>
+  <link rel="stylesheet" href="../shared/ops-module.css">
+  <style>
+    html{scroll-behavior:smooth}body{-webkit-text-size-adjust:100%}.ops-table td{font-variant-numeric:tabular-nums}.ops-boundary{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ops-boundary article{padding:14px;border:1px solid #eee8e7;border-radius:12px;background:#faf7f5}.ops-boundary h3{margin:0 0 6px;font-size:14px}.ops-boundary p{margin:0;color:#746b6d;font-size:12px;line-height:1.6}
+  </style>
+</head>
+<body data-screen-id="PC-STORE-01" data-page-kind="pc" data-module="bindings">
+  <aside class="ops-nav" data-ops-module-nav></aside>
+  <main class="ops-main">
+    <header class="ops-top">
+      <div><h1>推荐与绑定</h1><p>王阿姨与李伯伯 · 同一 DemoStore 转介绍关系证据</p></div>
+      <div class="ops-actions"><button data-demo-action data-action-title="导出本地关系记录">导出（演示）</button></div>
+    </header>
+    <div class="ops-notice">本页仅呈现小程序本地演示状态。联系人、CRM lead_id、授权时间、保护期和跟进人必须由 Amplifon IT / 群脉接口返回，当前不编造。</div>
+    <section class="ops-kpis" aria-label="推荐关系摘要">
+      <article class="ops-kpi"><small>本地推荐记录</small><b data-binding-kpi="record-count">—</b></article>
+      <article class="ops-kpi"><small>当前阶段</small><b data-binding-kpi="stage">—</b></article>
+      <article class="ops-kpi"><small>奖励状态</small><b data-binding-kpi="reward">—</b></article>
+      <article class="ops-kpi"><small>归属门店</small><b data-binding-kpi="scope">—</b></article>
+    </section>
+    <section class="ops-panel" style="margin-top:14px" data-binding-summary>
+      <h2>推荐关系证据</h2>
+      <table class="ops-table">
+        <thead><tr><th>referral_id</th><th>邀请人展示名</th><th>受邀人展示名 / 微信昵称</th><th>门店</th><th>阶段</th><th>奖励资格</th><th>CRM lead_id</th></tr></thead>
+        <tbody data-binding-records></tbody>
+      </table>
+    </section>
+    <section class="ops-boundary" aria-label="接口与业务边界">
+      <article><h3>显示名与存储名分离</h3><p>前端显示王阿姨、李伯伯和微信昵称“上善若水”；CRM 客户姓名不可由前端反推。</p></article>
+      <article><h3>门店归属统一</h3><p>使用统一门店编码 STORE-XUHUI-001，并由组织层级事实源解析为徐汇门店。</p></article>
+      <article><h3>绑定不等于成交</h3><p>BOUND 仅表示关系建立；奖励保持 NOT_ELIGIBLE，不自动生成到店、测听、购机或积分。</p></article>
+    </section>
+  </main>
+  <script src="../shared/demo-store.js"></script>
+  <script src="../shared/organization-hierarchy.js"></script>
+  <script src="../shared/ops-module.js"></script>
+  <script src="../shared/referral-ops.js"></script>
+</body>
 </html>

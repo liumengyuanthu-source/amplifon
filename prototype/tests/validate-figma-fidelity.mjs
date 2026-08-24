@@ -184,7 +184,7 @@ try {
   const secondaryPages = [
     {
       file: 'points.html', identity: 'member', requireIdentity: true, title: '积分明细',
-      required: ['定级积分', '43,000', '可用积分', '2,680', '兑换礼品不影响您的金卡等级', '积分商城', '8月', '查看全部'],
+      required: ['定级积分', '43,000', '可用积分', '2,680', '兑换礼品不影响您的金卡等级', '积分商城', '30 天后到期积分', '本地演示'],
       selectors: ['[data-tier-points]', '[data-points-summary]', '[data-points-program-note]', '[data-points-mall-card]', '[data-points-history]'],
     },
     {

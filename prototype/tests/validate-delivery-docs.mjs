@@ -229,17 +229,17 @@ const demoRoot = path.resolve(root, '..', '..', '..', 'demo');
 const voiceoverPath = path.join(docs, 'demo-voiceover-script.md');
 assert.ok(existsSync(voiceoverPath), 'tracked dual-video voiceover script exists');
 const voiceover = readFileSync(voiceoverPath, 'utf8');
-const mobileSection = voiceover.match(/## 视频一：移动端[\s\S]*?(?=## 视频二：PC Dashboard)/)?.[0] || '';
-const pcSection = voiceover.match(/## 视频二：PC Dashboard[\s\S]*/)?.[0] || '';
+const mobileSection = voiceover.match(/## 视频一：移动端[\s\S]*?(?=## 视频二：PC 运营后台全模块)/)?.[0] || '';
+const pcSection = voiceover.match(/## 视频二：PC 运营后台全模块[\s\S]*/)?.[0] || '';
 assert.match(voiceover, /王阿姨/, 'voiceover names Wang');
 assert.match(voiceover, /李伯伯/, 'voiceover names Li');
 assert.match(voiceover, /上善若水/, 'voiceover retains Li’s WeChat nickname');
 assert.match(voiceover, /进入现有门店预约流程/, 'voiceover names the appointment-entry boundary');
-assert.match(voiceover, /本次演示到预约页面/, 'voiceover stops the invitee at appointment entry');
+assert.match(voiceover, /本次演示只?到预约页面/, 'voiceover stops the invitee at appointment entry');
 assert.doesNotMatch(mobileSection, /继续.*听力测试|已到店|已购机|推荐奖励.*到账/, 'mobile narration excludes hearing progression and referral reward issuance');
 assert.doesNotMatch(pcSection, /积分奖励已发放|PURCHASED|ISSUED/, 'PC narration excludes issued reward and purchased claims');
-assert.match(mobileSection, /105[–-]120\s*秒/, 'mobile target duration is 105–120 seconds');
-assert.match(pcSection, /45[–-]60\s*秒/, 'PC target duration is 45–60 seconds');
+assert.match(mobileSection, /128\s*秒/, 'mobile target duration is 128 seconds');
+assert.match(pcSection, /140\s*秒/, 'PC target duration is 140 seconds');
 
 function parseSrt(source, label) {
   const entries = source.trim().split(/\n\s*\n/).map((block) => {
@@ -256,13 +256,15 @@ function parseSrt(source, label) {
   });
   return entries;
 }
-const mobileSrt = parseSrt(readFileSync(path.join(demoRoot, 'mobile', 'amplifon_referral2_mobile_demo.srt'), 'utf8'), 'mobile SRT');
-const pcSrt = parseSrt(readFileSync(path.join(demoRoot, 'pc', 'amplifon_referral2_pc_dashboard.srt'), 'utf8'), 'PC SRT');
-assert.ok(mobileSrt.at(-1).end >= 105 && mobileSrt.at(-1).end <= 120, 'mobile SRT is 105–120 seconds');
-assert.ok(pcSrt.at(-1).end >= 45 && pcSrt.at(-1).end <= 60, 'PC SRT is 45–60 seconds');
-assert.match(mobileSrt.map((entry) => entry.text).join('\n'), /门店预约/, 'mobile subtitles reach appointment entry');
+const v8Final = path.join(demoRoot, 'recordings', 'v8-final', 'final');
+const mobileSrt = parseSrt(readFileSync(path.join(v8Final, 'amplifon_mobile_v8_zh.srt'), 'utf8'), 'mobile SRT');
+const pcSrt = parseSrt(readFileSync(path.join(v8Final, 'amplifon_pc_v8_zh.srt'), 'utf8'), 'PC SRT');
+assert.ok(mobileSrt.at(-1).end >= 127 && mobileSrt.at(-1).end <= 128, 'mobile SRT ends within the 128-second master');
+assert.ok(pcSrt.at(-1).end >= 139 && pcSrt.at(-1).end <= 140, 'PC SRT ends within the 140-second master');
+assert.match(mobileSrt.map((entry) => entry.text).join('\n'), /预约页面/, 'mobile subtitles reach appointment entry');
 assert.doesNotMatch(mobileSrt.map((entry) => entry.text).join('\n'), /听力测试|已到店|已购机|奖励到账/, 'mobile subtitles respect the appointment-entry boundary');
-assert.match(pcSrt.map((entry) => entry.text).join('\n'), /BOUND/, 'PC subtitles show the BOUND record');
+assert.match(pcSrt.map((entry) => entry.text).join('\n'), /推荐关系与待补字段/, 'PC subtitles identify the referral relationship module');
+assert.match(pcSection, /BOUND/, 'PC narration keeps the shared record at BOUND');
 assert.doesNotMatch(pcSrt.map((entry) => entry.text).join('\n'), /PURCHASED|ISSUED|奖励已发放/, 'PC subtitles exclude reward issuance');
 
 // The external delivery mirror must remain an exact byte-for-byte copy, and
@@ -279,22 +281,25 @@ function assertOrderedMarkers(source, markers, label) {
   }
 }
 assertOrderedMarkers(mobileSrt.map((entry) => entry.text).join('\n'), [
-  '王阿姨进入推荐有礼', '生成旧版邀请海报', '王阿姨将海报发给微信好友', '上善若水',
-  '李伯伯确认邀请来源', '接受邀请后，选择服务门店', '选择徐汇门店', '进入门店预约页面',
-  '返回王阿姨会员端', '李伯伯已绑定', '浏览门店服务', '查看会员权益', '查看可用积分',
-  '在积分商城选择商品', '查看商品详情', '确认兑换', '兑换完成，余额已更新',
+  '从会员首页进入推荐有礼', '生成专属邀请海报', '分享给微信好友', '上善若水',
+  '确认邀请来源与服务说明', '接受邀请，建立推荐关系', '选择徐汇门店', '进入预约页面，不提交',
+  '返回王阿姨会员端', '已绑定｜待测听', '服务体验同步提升', '一页查看会员权益', '查看 2,680 积分明细',
+  '进入积分商城选品', '核对商品与积分', '确认兑换，余额更新', '完成后前往“我的”',
+  '所有个人信息集中查询', '推荐可追踪｜服务更清晰｜兑换成闭环',
 ], 'mobile SRT');
 assertOrderedMarkers(pcSrt.map((entry) => entry.text).join('\n'), [
-  '总部查看推荐数量与绑定情况', '五级组织范围逐级下钻', '徐汇门店账号只查看本店范围',
-  'REF-DEMO-001 记录停在 BOUND', '生产数据、权限和接口',
+  '统一入口与权限范围', '总部 Summary 与关键指标', '总部到门店五级下钻',
+  '从汇总回到单条证据', '分享渠道采用情况', '推荐关系与待补字段',
+  '奖励资格与流水对账', '身份映射与会员分层', '历史关系迁移风险',
+  '按需生成经营报告', '可解释规则与审批', '避免误报正常状态',
+  '门店权限锁定', '总部发现｜门店执行｜记录验证',
 ], 'PC SRT');
 
-const capturePath = path.join(demoRoot, 'tools', 'capture_v3_keyframes.mjs');
+const capturePath = path.join(demoRoot, 'tools', 'capture_v8_keyframes.mjs');
 const captureSource = readFileSync(capturePath, 'utf8');
 for (const selector of [
   '[data-referral-verify]', '[data-referral-store-entry]', '[data-store-action="select"]',
-  '[data-appointment-entry]', '[data-confirm]', '[data-evidence-referral-id="REF-DEMO-001"]',
-  '[data-evidence-body]',
+  '[data-appointment-entry]', '[data-confirm]', '[data-evidence-body]',
 ]) assert.ok(captureSource.includes(selector), `capture uses live selector ${selector}`);
 for (const deadSelector of [
   'AmplifonReferralDemo.advanceReferral', 'hearing-test.html', 'hearing_', '[data-referral-id="REF-DEMO-001"]',

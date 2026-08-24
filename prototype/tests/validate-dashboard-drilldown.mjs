@@ -57,7 +57,7 @@ function assertBoundOnlyEvidence(model, surface) {
 }
 
 async function visibleStoreActions(cdp) {
-  return cdp.evaluate(`(() => Array.from(document.querySelectorAll('a[href],button,[data-dashboard-action],[role="button"]'))
+  return cdp.evaluate(`(() => Array.from(document.querySelectorAll('button,[data-dashboard-action],[role="button"]'))
     .filter((node) => {
       const style = getComputedStyle(node); const rect = node.getBoundingClientRect();
       return !node.hidden && !node.disabled && style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;

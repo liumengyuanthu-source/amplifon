@@ -58,6 +58,14 @@ const cdp = await launchBrowser(root);
 try {
   console.log('INFO Chrome system Chrome');
 
+  await cdp.navigate('benefits.html', MOBILE_390);
+  await cdp.evaluate(`window.AmplifonDemoStore.reset(); window.AmplifonDemoStore.setIdentity('MEMBER'); window.AmplifonFigmaState.renderIdentity(window.AmplifonDemoStore.getDisplayIdentity());`);
+  check(await visible(cdp, '[data-points-entry]'), 'benefits should expose the 2,680-point summary as a real member action');
+  await cdp.clickAndWaitForFile('[data-points-entry]', 'points.html');
+  check(!/\+30,000|\+7,500|转介绍购机奖励（李叔叔）/.test(await cdp.evaluate('document.body.innerText')), 'BOUND demo should not expose invented referral rewards in points history');
+  check(await visible(cdp, '[data-points-mall-entry]'), 'points details should expose the member mall continuation');
+  await cdp.clickAndWaitForFile('[data-points-mall-entry]', 'mall.html');
+
   await resetAsMember(cdp);
   check(await text(cdp, '[data-demo-balance]') === '2,680', 'mall should show the 2,680 point member balance');
   await cdp.clickAndWaitForFile('[data-sku="SKU-DRYBOX-001"]', 'mall-product.html');
@@ -85,6 +93,11 @@ try {
       && completed.mall.orders[0]?.orderId === completed.points.transactions[0]?.orderId,
     `order and transaction should share the drybox SKU and order ID (got ${JSON.stringify({ order: completed.mall.orders[0], transaction: completed.points.transactions[0] })})`,
   );
+  check(await visible(cdp, '[data-redemption-next]'), 'successful redemption should expose a clear continuation to My');
+  await cdp.clickAndWaitForFile('[data-redemption-next]', 'me.html');
+  check(await text(cdp, '[data-demo-balance]') === '1,480', 'My should show the post-redemption balance');
+  check(await text(cdp, '[data-latest-order-id]') === 'ORDER-DEMO-001', 'My should expose the latest local redemption order ID');
+  check((await text(cdp, '[data-latest-order-status]')).includes('已记录'), 'My should explain the latest local redemption state');
   await cdp.navigate('mall-confirm.html', MOBILE_390);
   check(await text(cdp, '[data-after]') === '1,480', 'refresh or return should retain the post-redemption balance');
   check(await cdp.evaluate(`document.querySelector('[data-result]')?.dataset.result === 'success'`), 'refresh or return should render the existing successful redemption');

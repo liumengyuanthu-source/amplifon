@@ -26,7 +26,7 @@ PASS 20 mobile pages
 PASS 10 PC pages
 PASS index mobile/pc grouping
 PASS local QR
-PASS no missing local href/src (374 refs checked)
+PASS no missing local href/src (391 refs checked)
 PASS broken local links 0
 PASS external URLs 0
 [exit 0] validate-inventory.mjs
@@ -48,7 +48,7 @@ PASS me page gates order content and eight private modules without removing DOM 
 [exit 0] validate-me-experience.mjs
 
 $ node prototype/tests/validate-click-chains.mjs
-PASS click-chain graph (19 required edges)
+PASS click-chain graph (22 required edges)
 PASS QR fallback and local-only referral R1–R4 contracts
 [exit 0] validate-click-chains.mjs
 
@@ -117,6 +117,10 @@ PASS direct-child drilldown, CITY → REGION breadcrumb click, and return to CIT
 PASS scoped DemoStore record, KPI, funnel, and empty sibling behavior
 PASS BOUND-only HQ/store evidence is captured in the approved desktop screenshots
 [exit 0] validate-dashboard-drilldown.mjs
+
+$ node prototype/tests/validate-pc-clickable-runtime.mjs
+PASS PC HQ and store navigation are fully clickable and scope-safe
+[exit 0] validate-pc-clickable-runtime.mjs
 
 $ node prototype/tests/validate-business-runtime.mjs
 INFO Chrome system Chrome

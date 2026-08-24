@@ -44,13 +44,55 @@
       }).join('') : '<p class="empty">暂无本地分享事件</p>';
     }
   }
+  function storeLabel(state) {
+    var storeId = state.referral.storeId || state.store.selectedStoreId;
+    var hierarchy = global.AmplifonOrganizationHierarchy;
+    return hierarchy && hierarchy.nodes && hierarchy.nodes[storeId]
+      ? hierarchy.nodes[storeId].label
+      : '待 IT 接口确认';
+  }
+  function renderBindings(state) {
+    var body = by('[data-binding-records]');
+    if (!body) return;
+    var referral = state.referral;
+    var label = storeLabel(state);
+    body.innerHTML = '<tr data-binding-row data-referral-id="' + referral.referralId + '"><td>' + referral.referralId + '</td><td>王阿姨</td><td>' + referral.inviteeDisplaySalutation + ' / ' + referral.inviteeWechatNickname + '</td><td data-binding-store>' + label + '</td><td data-binding-stage>' + referral.currentStage + '</td><td data-binding-reward>' + referral.rewardStatus + '</td><td>待 IT 接口确认</td></tr>';
+    var recordCount = by('[data-binding-kpi="record-count"]');
+    var stage = by('[data-binding-kpi="stage"]');
+    var reward = by('[data-binding-kpi="reward"]');
+    var scope = by('[data-binding-kpi="scope"]');
+    if (recordCount) recordCount.textContent = '1';
+    if (stage) stage.textContent = referral.currentStage;
+    if (reward) reward.textContent = referral.rewardStatus;
+    if (scope) scope.textContent = label;
+  }
+  function renderExceptions(state) {
+    var body = by('[data-exception-records]');
+    if (!body) return;
+    var referral = state.referral;
+    var label = storeLabel(state);
+    var noManualAction = referral.currentStage === 'BOUND' && referral.rewardStatus === 'NOT_ELIGIBLE';
+    var outcome = noManualAction ? '无需人工处理' : '待人工核对';
+    body.innerHTML = '<tr data-exception-row data-referral-id="' + referral.referralId + '"><td>' + referral.referralId + '</td><td data-exception-store>' + label + '</td><td data-exception-stage>' + referral.currentStage + '</td><td>' + referral.rewardStatus + '</td><td data-exception-outcome><span class="tag ' + (noManualAction ? 'ok' : 'bad') + '">' + outcome + '</span></td><td>待 IT 接口确认</td></tr>';
+    var checks = by('[data-exception-kpi="checks"]');
+    var blocking = by('[data-exception-kpi="blocking"]');
+    var stage = by('[data-exception-kpi="stage"]');
+    var reward = by('[data-exception-kpi="reward"]');
+    if (checks) checks.textContent = '1';
+    if (blocking) blocking.textContent = noManualAction ? '0' : '1';
+    if (stage) stage.textContent = referral.currentStage;
+    if (reward) reward.textContent = referral.rewardStatus;
+  }
   function render() {
     var store = global.AmplifonDemoStore;
     if (!store) return;
     var state = store.getState();
     renderRewards(state);
     renderAnalytics(state);
+    renderBindings(state);
+    renderExceptions(state);
   }
+  global.AmplifonReferralOps = Object.freeze({ render: render });
   global.addEventListener('amplifon-demo-change', render);
   if (global.document.readyState === 'loading') global.document.addEventListener('DOMContentLoaded', render, { once: true }); else render();
 })(window);

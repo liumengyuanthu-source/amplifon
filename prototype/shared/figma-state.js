@@ -38,7 +38,22 @@
     setVisible('[data-guest-only]', isGuest);
     setVisible('[data-invitee-only]', isInvitee);
     setVisible('[data-nonmember-only]', !isMember);
+    if (global.AmplifonDemoStore) renderPersonalSummary(global.AmplifonDemoStore.getState());
     return identity;
+  }
+
+  function renderPersonalSummary(state) {
+    var card = global.document && global.document.querySelector('[data-latest-redemption]');
+    if (!card || !state) return;
+    var order = state.mall && state.mall.orders && state.mall.orders[0];
+    var visible = state.identity.mode === 'MEMBER' && Boolean(order);
+    card.hidden = !visible;
+    card.style.display = visible ? '' : 'none';
+    card.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    if (!visible) return;
+    setText('[data-latest-order-id]', order.orderId);
+    setText('[data-latest-order-status]', '兑换申请已记录（本地演示）');
+    setText('[data-latest-order-points]', '-' + formatPoints(order.points) + ' 积分');
   }
 
   function initializeIdentity() {
@@ -121,6 +136,8 @@
         button.disabled = true;
       }
       setCommerceResult('unauthorized', '请先验证会员身份，访客与受邀新客不能消费会员积分。');
+      var blockedNext = global.document && global.document.querySelector('[data-redemption-next]');
+      if (blockedNext) blockedNext.hidden = true;
       return state;
     }
 
@@ -165,6 +182,12 @@
       button.setAttribute('aria-disabled', 'false');
       button.disabled = Boolean(button.dataset.processing === 'true' || latestOrder);
     }
+    var next = global.document && global.document.querySelector('[data-redemption-next]');
+    if (next) {
+      next.hidden = !latestOrder;
+      next.setAttribute('aria-hidden', latestOrder ? 'false' : 'true');
+    }
+    renderPersonalSummary(state);
     if (latestOrder) setCommerceResult('success', '兑换申请已记录（演示）· 本地演示', latestOrder);
     return state;
   }

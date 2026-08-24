@@ -12,7 +12,7 @@ const BACK_TARGETS = {
   'code.html': 'home.html',
   'benefits.html': 'home.html',
   'me.html': 'home.html',
-  'points.html': 'me.html',
+  'points.html': 'benefits.html',
   'hearing-test.html': 'service.html',
   'stores.html': 'service.html',
   'appointment.html': 'stores.html?flow=referral&invitee=LEAD-DEMO-001',

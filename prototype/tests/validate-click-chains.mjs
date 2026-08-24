@@ -40,7 +40,7 @@ const requiredEdges = [
   ['service.html', 'stores.html'],
   ['me.html', 'hearing-test.html'],
   ['r1.html', 'r2.html'],
-  ['r1.html', 'r4.html'],
+  ['me.html', 'r4.html'],
   ['r3.html', 'stores.html'],
   ['mall.html', 'mall-product.html'],
   ['mall-product.html', 'mall-confirm.html'],

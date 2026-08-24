@@ -113,9 +113,7 @@ try {
 
   await cdp.navigate('r1.html', MOBILE_390);
   await cdp.evaluate(`window.AmplifonDemoStore.setIdentity('MEMBER')`);
-  check(await visible(cdp, '[data-referral-progress-entry]'), 'R1 must expose a visible member progress entry');
-  check((await text(cdp, '[data-referral-progress-entry]')).includes('我的邀请进度'), 'R1 progress entry should use the approved label');
-  check(await cdp.evaluate(`Boolean(document.querySelector('[data-referral-progress-entry]')?.closest('.cta'))`), 'R1 progress entry must form a dual-CTA group directly with the poster action');
+  check(!(await visible(cdp, '[data-referral-progress-entry]')), 'R1 must preserve the selected single-CTA reference composition; member progress stays in Me');
   check(await visible(cdp, '[data-share-channel="COPY_CODE"]'), 'R1 must expose its existing copy-code control as the fourth local share channel');
   await cdp.click('[data-share-channel="COPY_CODE"]');
   await cdp.waitFor(`window.AmplifonAnalytics.getEvents().some((event) => event.eventName === 'share_click' && event.channel === 'COPY_CODE')`, 'COPY_CODE share event');
@@ -176,16 +174,20 @@ try {
       const rect = node.getBoundingClientRect(); const style = getComputedStyle(node);
       return !node.hidden && style.display !== 'none' && rect.width > 0 && rect.height > 0;
     }).length,
-    historyRecords: document.querySelectorAll('[data-referral-history-record][data-demo-record="history"]').length,
+    historyRecords: document.querySelectorAll('[data-referral-history-record]').length,
     canonicalText: document.querySelector('[data-referral-record]')?.innerText.replace(/\\s+/g, ' ') || '',
+    bodyText: document.body.innerText.replace(/\\s+/g, ' '),
+    extras: document.querySelectorAll('[data-referral-reward-rule], .referral-demo-disclaimer, .history-demo-label, .referral-list-title, .gold-multiplier').length,
     advanceControls: document.querySelectorAll('[data-referral-advance]').length,
   }))()`);
   check(boundR4.stage === 'BOUND' && boundR4.canonicalRecords === 1 && boundR4.historyRecords === 2 && boundR4.advanceControls === 0,
-    `R4 must render one canonical BOUND record plus two labelled history-demo cards (got ${JSON.stringify(boundR4)})`);
-  check(/李伯伯.*已绑定/.test(boundR4.canonicalText) && /微信昵称：上善若水/.test(boundR4.canonicalText) && /待测听/.test(boundR4.canonicalText),
-    `R4 BOUND copy must use the canonical invitee truth (got ${JSON.stringify(boundR4.bodyText)})`);
-  check(!/已到店|已购机|奖励已发放/.test(boundR4.canonicalText),
-    `R4 BOUND copy must not claim later-stage or reward outcomes (got ${JSON.stringify(boundR4.bodyText)})`);
+    `R4 must preserve one canonical record plus two visual reference cards (got ${JSON.stringify(boundR4)})`);
+  check(/李叔叔 · 已购机.*\+30,000/.test(boundR4.canonicalText),
+    `R4 first visible card must match the selected reference (got ${JSON.stringify(boundR4.bodyText)})`);
+  check(/周阿姨 · 已测听.*\+7,500 明日到账/.test(boundR4.bodyText) && /陈伯伯 · 已绑定.*待测听/.test(boundR4.bodyText),
+    `R4 second and third visible cards must match the selected reference (got ${JSON.stringify(boundR4.bodyText)})`);
+  check(boundR4.extras === 0 && !/60,000|累计推荐|历史演示|生产数据与到账状态|奖励规则/.test(boundR4.bodyText),
+    `R4 must omit all non-reference annotations (got ${JSON.stringify(boundR4.bodyText)})`);
 
   // Lower-level DemoStore progression remains available only for deterministic non-UI reward fixtures.
   await cdp.evaluate(`(() => { const store = window.AmplifonDemoStore; for (const stage of ['ARRIVED', 'TESTED', 'PURCHASED']) store.advanceReferral(stage); store.issueReferralReward(500); })()`);

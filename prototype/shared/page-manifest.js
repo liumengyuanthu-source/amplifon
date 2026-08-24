@@ -19,7 +19,7 @@
     { file: 'r1.html', kind: 'mobile', title: '推荐有礼', backTarget: 'home.html', screenId: 'MP-REFERRAL-01', figmaNode: '2835:4904', sourceLevel: 'node-context' },
     { file: 'r2.html', kind: 'mobile', title: '邀请海报', backTarget: 'r1.html', screenId: 'MP-REFERRAL-02', figmaNode: '2838:5624', sourceLevel: 'section-overview' },
     { file: 'r3.html', kind: 'mobile', title: '接受邀请', backTarget: 'r1.html', screenId: 'MP-REFERRAL-03', figmaNode: '2844:86', sourceLevel: 'section-overview' },
-    { file: 'r4.html', kind: 'mobile', title: '推荐进度', backTarget: 'r1.html', screenId: 'MP-REFERRAL-04', figmaNode: 'user-reference:0824-referral-progress', sourceLevel: 'user-reference' },
+    { file: 'r4.html', kind: 'mobile', title: '我的邀请进度', backTarget: 'r1.html', screenId: 'MP-REFERRAL-04', figmaNode: 'user-reference:0824-referral-progress', sourceLevel: 'user-reference' },
     { file: 'dashboard.html', kind: 'pc', title: '驾驶舱', backTarget: '', screenId: 'PC-DASHBOARD-HQ', figmaNode: '2851:1961', sourceLevel: 'section-overview' },
     { file: 'dashboard_store.html', kind: 'pc', title: '门店驾驶舱', backTarget: '', screenId: 'PC-DASHBOARD-STORE', figmaNode: '2851:2695', sourceLevel: 'section-overview' },
     { file: 'analytics.html', kind: 'pc', title: '分析', backTarget: '', screenId: 'PC-ANALYTICS-01', figmaNode: 'existing:analytics', sourceLevel: 'existing-verified' },

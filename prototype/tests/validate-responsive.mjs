@@ -241,7 +241,7 @@ async function inspect(cdp, file, viewport, fontScale, kind) {
         stage: window.AmplifonDemoStore.getState().referral.currentStage,
         text: document.querySelector('[data-referral-record]')?.innerText.replace(/\\s+/g, ' ') || '',
         canonicalRecords: Array.from(document.querySelectorAll('[data-referral-record]')).filter(visible).length,
-        backgroundRecords: document.querySelectorAll('[data-referral-history-record][data-demo-record="history"]').length,
+        backgroundRecords: document.querySelectorAll('[data-referral-history-record]').length,
         referralId: document.querySelector('[data-referral-record]')?.dataset.referralId || '',
         advanceControls: document.querySelectorAll('[data-referral-advance]').length,
       } : null,
@@ -318,9 +318,8 @@ async function inspect(cdp, file, viewport, fontScale, kind) {
   if (file === 'r4.html') {
     check(result.r4Surface?.stage === 'BOUND', `${context}: R4 fixture must remain BOUND (${JSON.stringify(result.r4Surface)})`);
     check(result.r4Surface?.canonicalRecords === 1 && result.r4Surface?.referralId === 'REF-DEMO-001', `${context}: R4 must expose exactly one canonical REF-DEMO-001 record (${JSON.stringify(result.r4Surface)})`);
-    check(result.r4Surface?.backgroundRecords === 2, `${context}: R4 history-demo records must remain explicitly labelled and excluded from canonical state (${JSON.stringify(result.r4Surface)})`);
-    check(/李伯伯.*已绑定/.test(result.r4Surface?.text || '') && /微信昵称：上善若水/.test(result.r4Surface?.text || '') && /待测听/.test(result.r4Surface?.text || ''), `${context}: R4 must render the canonical BOUND copy (${JSON.stringify(result.r4Surface?.text)})`);
-    check(!/已到店|已测听|已购机|奖励已发放/.test(result.r4Surface?.text || ''), `${context}: R4 must not render post-BOUND outcomes (${JSON.stringify(result.r4Surface?.text)})`);
+    check(result.r4Surface?.backgroundRecords === 2, `${context}: R4 must retain exactly two additional selected-reference cards (${JSON.stringify(result.r4Surface)})`);
+    check(/李叔叔 · 已购机.*\+30,000/.test(result.r4Surface?.text || ''), `${context}: R4 first card must match the selected reference (${JSON.stringify(result.r4Surface?.text)})`);
     check(result.r4Surface?.advanceControls === 0, `${context}: R4 must expose no member-side advance control (${JSON.stringify(result.r4Surface)})`);
   }
   if (file === 'dashboard.html' && kind === 'pc') {

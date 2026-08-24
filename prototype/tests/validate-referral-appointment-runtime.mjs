@@ -200,16 +200,16 @@ try {
       bodyText: document.body.innerText.replace(/\\s+/g, ' '),
       referralId: document.querySelector('[data-referral-record]')?.dataset.referralId || '',
       records: Array.from(document.querySelectorAll('[data-referral-record]')).filter(${visible.toString()}).length,
-      histories: document.querySelectorAll('[data-referral-history-record][data-demo-record="history"]').length,
+      histories: document.querySelectorAll('[data-referral-history-record]').length,
       canonicalText: document.querySelector('[data-referral-record]')?.innerText.replace(/\\s+/g, ' ') || '',
       advanceControls: document.querySelectorAll('[data-referral-advance]').length,
     }))()`);
     check(surface.stage === 'BOUND' && surface.referralId === 'REF-DEMO-001' && surface.records === 1 && surface.histories === 2 && surface.advanceControls === 0,
       `R4 BOUND surface must contain one canonical record and no progression control (got ${JSON.stringify(surface)})`);
-    check(/李伯伯.*已绑定/.test(surface.canonicalText) && /微信昵称：上善若水/.test(surface.canonicalText) && /待测听/.test(surface.canonicalText),
-      `R4 BOUND surface must show canonical invitee copy (got ${JSON.stringify(surface.bodyText)})`);
-    check(!/已到店|已购机|奖励已发放/.test(surface.canonicalText),
-      `R4 BOUND surface must not claim later-stage or reward outcomes (got ${JSON.stringify(surface.bodyText)})`);
+    check(/李叔叔 · 已购机.*\+30,000/.test(surface.canonicalText) && /周阿姨 · 已测听.*\+7,500 明日到账/.test(surface.bodyText) && /陈伯伯 · 已绑定.*待测听/.test(surface.bodyText),
+      `R4 BOUND-backed demo surface must match the selected three-card reference (got ${JSON.stringify(surface.bodyText)})`);
+    check(!/历史演示|生产数据与到账状态|奖励规则|60,000|累计推荐/.test(surface.bodyText),
+      `R4 surface must not add non-reference annotations (got ${JSON.stringify(surface.bodyText)})`);
 
     const controlCount = await cdp.evaluate(`Array.from(document.querySelectorAll('button, a[href], [role="button"]')).filter(${visible.toString()}).length`);
     const afterEach = [];

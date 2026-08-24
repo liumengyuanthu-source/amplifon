@@ -83,29 +83,24 @@
     var currentState = store().getState();
     if (currentState.identity.mode !== 'MEMBER') { root.innerHTML = ''; return; }
     var referral = currentState.referral;
-    var boundStages = ['BOUND', 'ARRIVED', 'TESTED', 'PURCHASED'];
-    var isBound = boundStages.indexOf(referral.currentStage) >= 0;
-    var currentStages = '<ol class="referral-stage-list" aria-label="李伯伯推荐进度">'
-      + '<li class="' + (isBound ? 'is-done' : 'is-current') + '"><span>注册</span></li>'
-      + '<li class="' + (isBound ? 'is-current' : 'is-pending') + '"><span>测听</span></li>'
-      + '<li class="is-pending"><span>购机</span></li></ol>';
-    var historyCard = function (record) {
-      return '<article class="referral-record-card is-history" data-referral-history-record data-demo-record="history">'
-        + '<div class="referral-record-head"><i class="' + record.tone + '">' + record.surname + '</i><div><b>' + record.name + '</b><small>' + record.phone + ' · ' + record.date + ' 注册</small></div><strong class="' + record.statusTone + '">' + record.status + '</strong></div>'
-        + '<span class="history-demo-label">历史演示</span>'
-        + '<ol class="referral-stage-list" aria-label="历史演示推荐进度"><li class="is-done"><span>注册</span></li><li class="is-done"><span>测听</span></li><li class="' + (record.purchased ? 'is-done' : 'is-pending') + '"><span>购机</span></li></ol>'
-        + '<div class="referral-record-foot"><span>' + record.note + '</span><b>' + record.reward + '</b></div></article>';
+    var stages = function (label, states) {
+      return '<ol class="referral-stage-list" aria-label="' + label + '">'
+        + '<li class="' + states[0] + '"><span>绑定</span></li>'
+        + '<li class="' + states[1] + '"><span>测听</span></li>'
+        + '<li class="' + states[2] + '"><span>购机</span></li></ol>';
     };
     root.innerHTML = '<div class="referral-progress-stack">'
-      + '<section class="referral-summary-card" data-referral-summary-card aria-label="三条推荐演示汇总"><span class="gold-multiplier"><img src="../assets/gold-member/crown-simple.svg" alt="">金卡会员 · 奖励 ×1.5 倍</span><div class="summary-total"><b>60,000</b><span>累计获得推荐积分</span></div><div class="summary-metrics"><div><b>3</b><span>累计推荐</span></div><div><b>2</b><span>已测听</span></div><div><b>1</b><span>已购机</span></div></div></section>'
-      + '<h2 class="referral-list-title">我的好友 <small>（3位）</small></h2>'
+      + '<section class="referral-summary-grid" data-referral-summary-card aria-label="邀请进度汇总"><div><b>3</b><span>已邀请</span></div><div><b>2</b><span>已绑定</span></div><div><b>1</b><span>已测听</span></div><div><b>1</b><span>已购机</span></div></section>'
       + '<article class="referral-record-card" data-referral-record data-referral-id="' + referral.referralId + '" data-store-id="' + referral.storeId + '">'
-      + '<div class="referral-record-head"><i>李</i><div><b>李伯伯</b><small>微信昵称：上善若水 · 152****6755</small></div><strong>' + (isBound ? '已绑定 · 待测听' : '待绑定') + '</strong></div>'
-      + currentStages + '<div class="referral-record-foot"><span>' + (isBound ? '好友完成测听后可得 7,500 分' : '等待受邀人完成验证与绑定') + '</span><b class="is-pending">待获得</b></div></article>'
-      + historyCard({ surname: '李', name: '李叔叔', phone: '139****8821', date: '2026.07.12', status: '已购机', statusTone: 'is-success', tone: 'is-red', purchased: true, note: '测听 7,500 + 购机 45,000', reward: '已入账 +52,500' })
-      + historyCard({ surname: '陈', name: '陈阿姨', phone: '137****3345', date: '2026.08.02', status: '已测听 · 待购机', statusTone: 'is-warning', tone: 'is-gold', purchased: false, note: '测听奖励已到账，购机再得 45,000', reward: '已入账 +7,500' })
-      + '<section class="referral-reward-rule" data-referral-reward-rule><h2>奖励规则（金卡 ×1.5）</h2><div><span>好友完成听力检查</span><b>+7,500 分</b></div><div><span>好友完成购机（最高）</span><b>+45,000 分</b></div></section>'
-      + '<p class="referral-demo-disclaimer">页面汇总包含 2 条明确标记的历史演示记录；李伯伯为当前可交互记录。生产数据与到账状态以 SCRM／IT 接口为准。</p>'
+      + '<div class="referral-record-head"><i>李</i><div><b>李叔叔 · 已购机</b><small>8/10 取机 · 中档机型</small></div><strong class="is-success">+30,000</strong></div>'
+      + stages('李叔叔推荐进度', ['is-done','is-done','is-done'])
+      + '<div class="referral-record-foot"><img src="../assets/gold-member/check-circle.svg" alt=""><span>积分已于取机当日到账（金卡 x1.5 已计入）</span></div></article>'
+      + '<article class="referral-record-card" data-referral-history-record><div class="referral-record-head"><i class="is-gold">周</i><div><b>周阿姨 · 已测听</b><small>8/11 测听 · 有听损</small></div><strong>+7,500 明日到账</strong></div>'
+      + stages('周阿姨推荐进度', ['is-done','is-done','is-pending'])
+      + '<div class="referral-record-foot"><img src="../assets/gold-member/note.svg" alt=""><span>测听积分 T+1 到账 · 购机后另有分档奖励</span></div></article>'
+      + '<article class="referral-record-card" data-referral-history-record><div class="referral-record-head"><i>陈</i><div><b>陈伯伯 · 已绑定</b><small>8/12 接受邀请</small></div><strong>待测听</strong></div>'
+      + stages('陈伯伯推荐进度', ['is-done','is-current','is-pending'])
+      + '<div class="referral-record-foot"><img src="../assets/gold-member/shield-warning.svg" alt=""><span>保护期还剩 82 天 · 提醒好友到店测听</span></div></article>'
       + '</div>';
   }
   function bindEvents() {

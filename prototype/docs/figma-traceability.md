@@ -19,7 +19,7 @@ Figma section is `2813:4527`; selected asset provenance is in `prototype/assets/
 | MP-MALL-ADDRESS-01 | HTML `screens/mall-address.html` `[data-save-address]` | section overview `2831:3704` | masked address | TC-04/TC-15/TC-24 |
 | MP-PRODUCTS-01 | HTML `screens/products.html` `[data-product-card]` | node `2835:4070` | retained product list | TC-05/TC-23 |
 | MP-PRODUCT-DETAIL-01 | HTML `screens/product-detail.html` `[data-product-id="PRODUCT-DEMO-001"]` | node `2835:4633` | retained product detail/masking | TC-05/TC-15/TC-23 |
-| MP-REFERRAL-01 | HTML `screens/r1.html` `[data-referral-summary]` | node `2835:4904` | referral invitation/rules | TC-06/TC-07/TC-25 |
+| MP-REFERRAL-01 | HTML `screens/r1.html` `[data-nav="r2.html"]` | node `2835:4904` | referral invitation/rules | TC-06/TC-07/TC-25 |
 | MP-REFERRAL-02 | HTML `screens/r2.html` `[data-referral-poster]` | USER_REFERENCE; user-provided `referral-poster-legacy-target.png`; not Figma | local legacy poster/share display | TC-06/TC-07/TC-22 |
 | MP-REFERRAL-03 | HTML `screens/r3.html` `[data-referral-verify]` | USER_REFERENCE; user-provided `referral-invitee-legacy-target.png`; not Figma | eligibility/bind then referral store entry | TC-03/TC-08/TC-09/TC-25/TC-31 |
 | MP-REFERRAL-04 | RUNTIME `shared/referral-demo.js` `[data-referral-progress]` | USER_REFERENCE; user-provided `referral-progress-legacy-target.png`; not Figma | BOUND progress display; no advance/reward write | TC-10/TC-11/TC-26 |

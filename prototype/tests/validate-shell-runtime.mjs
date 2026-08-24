@@ -392,10 +392,10 @@ try {
     };
   })()`), {
     documentScroll: { height: 844, clientHeight: 844 },
-    scrollable: true,
+    scrollable: false,
     titleCount: 1,
     legacyTitleInScroll: false,
-  }, 'legacy-tab ptitle page should use app-scroll only and retain one header title');
+  }, 'reference-fit R1 should stay document-locked, fit one app-scroll viewport, and retain one header title');
 
   await navigate(cdp, 'code.html', mobileMetrics, true);
   assert.deepEqual(await evaluate(cdp, `(() => ({

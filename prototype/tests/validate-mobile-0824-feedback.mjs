@@ -58,17 +58,18 @@ try {
   await cdp.waitFor(`document.querySelectorAll('[data-referral-record]').length === 1`, 'canonical referral progress record');
   const progress = await cdp.evaluate(`(() => ({
     canonical: document.querySelectorAll('[data-referral-record]').length,
-    history: document.querySelectorAll('[data-referral-history-record][data-demo-record="history"]').length,
+    history: document.querySelectorAll('[data-referral-history-record]').length,
     summary: document.querySelector('[data-referral-summary-card]')?.innerText.replace(/\\s+/g, ' ') || '',
     current: document.querySelector('[data-referral-record]')?.innerText.replace(/\\s+/g, ' ') || '',
     historyText: Array.from(document.querySelectorAll('[data-referral-history-record]')).map((node) => node.innerText.replace(/\\s+/g, ' ')),
-    rule: document.querySelector('[data-referral-reward-rule]')?.innerText.replace(/\\s+/g, ' ') || '',
+    extras: document.querySelectorAll('[data-referral-reward-rule], .referral-demo-disclaimer, .history-demo-label, .referral-list-title, .gold-multiplier').length,
   }))()`);
-  check(progress.canonical === 1 && progress.history === 2, `R4 must render one canonical card plus two labelled history-demo cards (got ${JSON.stringify(progress)})`);
-  check(progress.current.includes('李伯伯') && progress.current.includes('上善若水') && progress.current.includes('待测听'), `R4 canonical card must show the current BOUND truth (got ${progress.current})`);
-  check(progress.historyText.every((text) => text.includes('历史演示')), `R4 history cards must be explicitly labelled as demo data (got ${JSON.stringify(progress.historyText)})`);
-  check(progress.summary.includes('60,000') && progress.summary.includes('3') && progress.summary.includes('2') && progress.summary.includes('1'), `R4 summary must match the three-card demo set (got ${progress.summary})`);
-  check(progress.rule.includes('+7,500') && progress.rule.includes('+45,000'), `R4 must retain the Gold reward-rule evidence (got ${progress.rule})`);
+  check(progress.canonical === 1 && progress.history === 2, `R4 must render exactly three reference cards (got ${JSON.stringify(progress)})`);
+  check(progress.current.includes('李叔叔 · 已购机') && progress.current.includes('+30,000'), `R4 first card must match the selected reference (got ${progress.current})`);
+  check(progress.historyText[0]?.includes('周阿姨 · 已测听') && progress.historyText[0]?.includes('+7,500 明日到账'), `R4 second card must match the selected reference (got ${JSON.stringify(progress.historyText)})`);
+  check(progress.historyText[1]?.includes('陈伯伯 · 已绑定') && progress.historyText[1]?.includes('待测听'), `R4 third card must match the selected reference (got ${JSON.stringify(progress.historyText)})`);
+  check(progress.summary.includes('3') && progress.summary.includes('已邀请') && progress.summary.includes('2') && progress.summary.includes('已绑定') && progress.summary.includes('1') && progress.summary.includes('已测听') && progress.summary.includes('已购机'), `R4 summary must match the selected four metrics (got ${progress.summary})`);
+  check(progress.extras === 0, `R4 must not add reward rules, history labels, list titles, disclaimers, or multiplier panels (got ${progress.extras})`);
 
   await cdp.navigate('service.html', MOBILE_390);
   await cdp.waitFor(`Boolean(window.AmplifonDemoStore)`, 'Service demo runtime');
@@ -86,7 +87,7 @@ try {
       cards: grid?.querySelectorAll('.benefit-item').length || 0,
     };
   })()`);
-  check(benefitSurface.cards === 3 && benefitSurface.actions === 0 && !benefitSurface.text.includes('去使用'), `Benefit entitlements must be display-only (got ${JSON.stringify(benefitSurface)})`);
+  check(benefitSurface.cards === 3 && benefitSurface.actions === 0 && !benefitSurface.text.includes('去使用') && !benefitSurface.text.includes('金卡权益'), `Benefit entitlements must be three display-only cards without extra tier or action copy (got ${JSON.stringify(benefitSurface)})`);
   check(await visible(cdp, '[data-points-entry]'), 'Points summary must remain actionable');
   check(await visible(cdp, '[data-benefit-referral] a') && await visible(cdp, '[data-benefit-mall] a'), 'Referral and mall journeys must remain actionable');
 

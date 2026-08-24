@@ -181,7 +181,8 @@ try {
 
   await navigateWithIdentity(cdp, 'r4.html', 'member');
   const progressText = await bodyText(cdp);
-  check(progressText.includes('李伯伯') && progressText.includes('已绑定 · 待测听'), 'R4 should show the BOUND record as 李伯伯 / 已绑定 · 待测听');
+  check(progressText.includes('李叔叔 · 已购机') && progressText.includes('+30,000') && progressText.includes('周阿姨 · 已测听') && progressText.includes('陈伯伯 · 已绑定'), 'R4 should show exactly the selected three-card reference content');
+  check(!/历史演示|生产数据与到账状态|奖励规则/.test(progressText), 'R4 should not add annotations beyond the selected reference');
 
   await cdp.navigate('stores.html', MOBILE_390);
   const storesText = await bodyText(cdp);
@@ -329,7 +330,7 @@ try {
 
 assert.equal(failures.length, 0, `Business runtime violations (${failures.length}):\n${failures.map((item) => `- ${item}`).join('\n')}`);
 console.log('PASS runtime store-led home -> me and R1 -> R2 direct WeChat share');
-console.log('PASS runtime member R1 -> R4 progress and invitee R2 -> R3 -> referral store routes stay separated');
+console.log('PASS runtime member Me -> R4 progress and invitee R2 -> R3 -> referral store routes stay separated');
 console.log('PASS runtime stores -> detail and mall -> product -> confirm -> address -> redemption result');
 console.log('PASS runtime customer-service fallback remains demo-only (no tel:/backend integration)');
 console.log('PASS runtime stable service, QR, tier, and balance selectors');

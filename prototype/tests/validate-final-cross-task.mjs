@@ -45,7 +45,7 @@ for (const [file, html] of [['products.html', productsHtml], ['product-detail.ht
 
 check(/screens\/r1\.html\?identity=member/.test(indexHtml), 'public index uses an explicit member fixture for R1');
 check(/screens\/r1\.html\?identity=member/.test(readme), 'README uses an explicit member fixture for R1');
-check(/data-nav="r4\.html"/.test(r1Html) && !/data-nav="r3\.html"/.test(r1Html), 'R1 progress goes to R4');
+check(!/data-referral-progress-entry/.test(r1Html) && /data-referral-progress-entry/.test(meHtml), 'R1 preserves the single-CTA reference while Me owns the R4 progress entry');
 check(/r3\.html\?invitee=1/.test(indexHtml), 'public index R3 entry uses the invitee fixture');
 check(/r3\.html\?invitee=1/.test(readme), 'README R3 entry uses the invitee fixture');
 check(/data-share-channel="WECHAT_FRIEND"/.test(r2Html), 'R2 exposes the direct WeChat friend share action');
@@ -160,8 +160,8 @@ try {
   }), `public index enumerates deterministic inviter R1/R2/R4 routes (got ${JSON.stringify(publicReferralHrefs)})`);
   await cdp.click('a[data-demo-route="member-referral"]');
   await cdp.waitFor(`location.pathname.endsWith('/r1.html') && document.body?.dataset.identityMode === 'member'`, 'index fresh member referral fixture');
-  const r1 = await cdp.evaluate(`({ mode: AmplifonDemoStore.getState().identity.mode, name: AmplifonDemoStore.getState().identity.displaySalutation, progress: document.querySelector('[data-referral-summary]')?.closest('[data-nav]')?.dataset.nav || '' })`);
-  check(JSON.stringify(r1) === JSON.stringify({ mode: 'MEMBER', name: '王阿姨', progress: 'r4.html' }), `fresh public R1 is deterministic MEMBER/王阿姨 and progress targets R4 (got ${JSON.stringify(r1)})`);
+  const r1 = await cdp.evaluate(`({ mode: AmplifonDemoStore.getState().identity.mode, name: AmplifonDemoStore.getState().identity.displaySalutation, progressEntries: document.querySelectorAll('[data-referral-progress-entry]').length })`);
+  check(JSON.stringify(r1) === JSON.stringify({ mode: 'MEMBER', name: '王阿姨', progressEntries: 0 }), `fresh public R1 is deterministic MEMBER/王阿姨 and preserves the selected single-CTA reference (got ${JSON.stringify(r1)})`);
   await cdp.click('[data-nav="r2.html"]');
   await cdp.waitFor(`location.pathname.endsWith('/r2.html')`, 'R1 to R2');
   const inviterR2 = await cdp.evaluate(`(() => { const state = AmplifonDemoStore.getState(); return {
@@ -177,15 +177,17 @@ try {
     && document.readyState === 'complete'
     && document.documentElement.dataset.shellReady === 'true'
     && Boolean(window.AmplifonReferralDemo)`, 'R2 returns to initialized R1');
-  await cdp.click('[data-nav="r4.html"]');
-  await cdp.waitFor(`location.pathname.endsWith('/r4.html')`, 'R1 progress to R4');
+  await cdp.send('Page.navigate', { url: `${pageUrl('screens/me.html')}?identity=member` });
+  await cdp.waitFor(`location.pathname.endsWith('/me.html') && document.body?.dataset.identityMode === 'member' && document.documentElement.dataset.shellReady === 'true'`, 'member Me progress entry');
+  await cdp.click('[data-referral-progress-entry]');
+  await cdp.waitFor(`location.pathname.endsWith('/r4.html')`, 'Me progress to R4');
   const inviterR4 = await cdp.evaluate(`({
     mode: AmplifonDemoStore.getState().identity.mode,
     name: AmplifonDemoStore.getState().identity.displaySalutation,
     privateVisible: Array.from(document.querySelectorAll('[data-member-private="referral-progress"]')).some((node) => !node.hidden && getComputedStyle(node).display !== 'none'),
     records: Array.from(document.querySelectorAll('[data-referral-record]')).filter((node) => !node.closest('[hidden]') && getComputedStyle(node).display !== 'none').length,
   })`);
-  check(JSON.stringify(inviterR4) === JSON.stringify({ mode: 'MEMBER', name: '王阿姨', privateVisible: true, records: 1 }), `R1 progress stays in the member-owned R4 view (got ${JSON.stringify(inviterR4)})`);
+  check(JSON.stringify(inviterR4) === JSON.stringify({ mode: 'MEMBER', name: '王阿姨', privateVisible: true, records: 1 }), `Me progress stays in the member-owned R4 view (got ${JSON.stringify(inviterR4)})`);
 
   // Direct public inviter entries must behave the same with fresh storage.
   await openFreshPublicIndex(cdp);
@@ -271,11 +273,11 @@ try {
   await cdp.evaluate(`(() => { const s = AmplifonDemoStore; s.reset(); s.setIdentity('MEMBER'); for (const stage of ['SHARED','VIEWED','AUTHORIZED','BOUND']) s.advance(stage); })()`);
   await cdp.waitFor(`document.body.innerText.includes('待测听')`, 'R4 canonical BOUND record');
   const r4Text = await cdp.evaluate(`document.body.innerText.replace(/\\s+/g, ' ')`);
-  check(/李伯伯.*已绑定/.test(r4Text) && /微信昵称：上善若水/.test(r4Text) && /待测听/.test(r4Text), `R4 renders the canonical BOUND record (got ${JSON.stringify(r4Text)})`);
-  check(/60,000.*累计获得推荐积分/.test(r4Text) && /李叔叔.*历史演示/.test(r4Text) && /陈阿姨.*历史演示/.test(r4Text), 'R4 reproduces the three-card reference treatment with two visibly labelled history demos');
-  check(/生产数据与到账状态以 SCRM／IT 接口为准/.test(r4Text), 'R4 does not present demo history as production interface data');
+  check(/李叔叔 · 已购机.*\+30,000/.test(r4Text), `R4 first card matches the selected reference (got ${JSON.stringify(r4Text)})`);
+  check(/周阿姨 · 已测听.*\+7,500 明日到账/.test(r4Text) && /陈伯伯 · 已绑定.*待测听/.test(r4Text), 'R4 renders the selected second and third cards without added annotations');
+  check(!/60,000|累计获得推荐积分|历史演示|生产数据与到账状态|奖励规则/.test(r4Text), 'R4 omits extra summary, history, interface, and rule annotations');
   check((await visibleSummary(cdp, '[data-referral-record]')).length === 1, 'R4 renders exactly one DemoStore referral record');
-  check((await visibleSummary(cdp, '[data-referral-history-record][data-demo-record="history"]')).length === 2, 'R4 keeps two explicitly labelled history-demo cards');
+  check((await visibleSummary(cdp, '[data-referral-history-record]')).length === 2, 'R4 keeps exactly two additional cards from the selected reference');
 
   await cdp.send('Page.navigate', { url: `${pageUrl('screens/stores.html')}?identity=member` });
   await cdp.waitFor(`document.body?.dataset.identityMode === 'member'`, 'member stores fixture');

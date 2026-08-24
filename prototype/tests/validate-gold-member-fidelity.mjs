@@ -59,7 +59,7 @@ try {
       points: document.querySelector('[data-demo-balance]')?.textContent?.trim() || '',
       loyaltyBackground: loyaltyStyle.backgroundImage || loyaltyStyle.backgroundColor,
       itemCount: items.filter(visible).length,
-      actions: actions.map((node) => ({ visible: visible(node), height: node.getBoundingClientRect().height })),
+      actions: actions.map((node) => ({ text: node.textContent.trim(), visible: visible(node), height: node.getBoundingClientRect().height })),
       activeTab,
       oldTierVisible: text.includes('玲珑会员') || text.includes('有效期至 2025.12.31'),
       scrollWidth: document.scrollingElement.scrollWidth,
@@ -72,7 +72,9 @@ try {
   if (benefits.points !== '2,680') fail(`benefits.html 积分应动态显示 2,680，实际 ${benefits.points}`);
   if (!/rgb\((?:3[0-9]|4[0-9]),/.test(benefits.loyaltyBackground)) fail(`benefits.html 会员卡不是深棕金卡色：${benefits.loyaltyBackground}`);
   if (benefits.itemCount !== 3) fail(`benefits.html 应显示 3 项可用权益，实际 ${benefits.itemCount}`);
-  if (benefits.actions.length !== 0) fail('benefits.html 三项会员权益应为只读展示，不应伪装成可执行操作');
+  if (benefits.actions.length !== 0) fail(`benefits.html 三项会员权益本轮只做展示，不应显示操作按钮，实际 ${JSON.stringify(benefits.actions)}`);
+  if (benefits.text.includes('金卡权益')) fail('benefits.html 三项会员权益不应重复显示“金卡权益”');
+  if (benefits.text.includes('去使用')) fail('benefits.html 三项会员权益不应显示“去使用”');
   if (benefits.activeTab !== '权益') fail(`benefits.html 底部应高亮权益，实际 ${benefits.activeTab || '缺失'}`);
   if (benefits.scrollWidth !== viewport.width) fail(`benefits.html 横向溢出：${benefits.scrollWidth}`);
   await cdp.screenshot(path.join(screenshotDirectory, 'gold-benefits-390x844.png'));

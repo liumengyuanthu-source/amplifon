@@ -26,7 +26,7 @@ PASS 20 mobile pages
 PASS 10 PC pages
 PASS index mobile/pc grouping
 PASS local QR
-PASS no missing local href/src (420 refs checked)
+PASS no missing local href/src (419 refs checked)
 PASS broken local links 0
 PASS external URLs 0
 [exit 0] validate-inventory.mjs
@@ -121,6 +121,10 @@ INFO Chrome system Chrome
 PASS 0824 referral, store, service, benefits, and profile requirements
 [exit 0] validate-mobile-0824-feedback.mjs
 
+$ node prototype/tests/validate-ui-reference-fidelity.mjs
+PASS R1, R4, and gold benefits match the selected mobile references
+[exit 0] validate-ui-reference-fidelity.mjs
+
 $ node prototype/tests/validate-dashboard-drilldown.mjs
 INFO Chrome system Chrome
 PASS HQ/store desktop scope roots and no store-to-HQ promotion path
@@ -136,7 +140,7 @@ PASS PC HQ and store navigation are fully clickable and scope-safe
 $ node prototype/tests/validate-business-runtime.mjs
 INFO Chrome system Chrome
 PASS runtime store-led home -> me and R1 -> R2 direct WeChat share
-PASS runtime member R1 -> R4 progress and invitee R2 -> R3 -> referral store routes stay separated
+PASS runtime member Me -> R4 progress and invitee R2 -> R3 -> referral store routes stay separated
 PASS runtime stores -> detail and mall -> product -> confirm -> address -> redemption result
 PASS runtime customer-service fallback remains demo-only (no tel:/backend integration)
 PASS runtime stable service, QR, tier, and balance selectors

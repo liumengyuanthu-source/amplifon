@@ -29,7 +29,7 @@ R2, R3, R4, and the appointment entry are `USER_REFERENCE` screens. The latest R
 | Publication safety / outbound | LOCAL PASS | `validate-publication-safety.mjs`, `validate-outbound-scanner.mjs`, and `git diff --check` exited 0; diff scan found no machine paths, credentials, outbound resources, or forbidden PPT/PPTX/XLS/XLSX/MOV/ZIP files. |
 | Inventory / identity / shell | LOCAL PASS | 20 mobile, 10 PC, 420 local references, 0 broken links, 0 external URLs; GUEST/MEMBER/INVITEE privacy and mobile shell contracts passed. |
 | Referral / appointment | LOCAL PASS | Legacy R2/R3/R4 browser fidelity and 预约入口 `LOCAL PASS`; full R1→appointment route, BOUND state, privacy, ordinary-store isolation, and no-submit boundary passed. |
-| PC shared evidence | LOCAL PASS | HQ and Store views consume the same BOUND-only referral fact; `HQ → REGION → CITY → STORE`（总部 → 大区 → 城市 → 门店）drilldown and Store authorization lock passed. |
+| PC shared evidence | LOCAL PASS | HQ and Store views consume the same BOUND-only referral fact; `HQ → REGION → CITY → STORE`（总部 → 大区 → 城市 → 门店）scope tabs and Store authorization lock passed. |
 | Delivery documentation | LOCAL PASS | Seven Phase 1 handoff documents passed field/API/test/traceability gates. |
 | Gate G publication / physical devices | PENDING | Publish and smoke the new verified SHA. Physical iOS and Android records are still absent; emulation is not reported as device PASS. |
 

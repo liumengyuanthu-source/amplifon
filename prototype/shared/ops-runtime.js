@@ -7,6 +7,7 @@
   var ORG = hierarchy.nodes;
   var ROOTS = hierarchy.roots;
   var STAGES = Object.freeze(['CREATED', 'SHARED', 'VIEWED', 'AUTHORIZED', 'BOUND', 'ARRIVED', 'TESTED', 'PURCHASED']);
+  var LEVEL_NODES = Object.freeze({ HQ: 'CN', REGION: 'EAST', CITY: 'SHANGHAI', STORE: 'STORE-XUHUI-001' });
 
   function error(code) { return { ok: false, code: code }; }
   function root() { return global.document && global.document.querySelector('[data-dashboard-root]'); }
@@ -30,6 +31,12 @@
   function state() { return global.AmplifonDemoStore?.getState?.() || {}; }
   function stageAtLeast(stage, threshold) { return STAGES.indexOf(stage) >= STAGES.indexOf(threshold); }
   function inviterName(memberId) { return memberId === 'MEM-WANG-001' ? '王阿姨' : '待 IT 接口确认'; }
+  function inviteeName(record) { return record?.inviteeDisplaySalutation || record?.inviteeWechatNickname || '待 IT 接口确认'; }
+  function hasAppointmentReceipt(record) {
+    return (state().analytics?.events || []).some(function (event) {
+      return event?.referralId === record.referralId && event?.eventCode === 'referral_appointment_submitted';
+    });
+  }
   function scopedRecords(nodeId) {
     var referral = state().referral;
     if (!referral?.referralId || !referral.storeId || !descendantsOf(nodeId).includes(referral.storeId)) return [];
@@ -37,35 +44,24 @@
   }
   function modelFor(nodeId) {
     var records = scopedRecords(nodeId);
-    var referral = records[0];
-    var pointsEntry = referral && state().points?.transactions?.find(function (entry) {
-      return entry?.referralId === referral.referralId && (entry.type === 'referral_reward' || entry.reason === 'referral_reward');
-    });
+    var total = records.length;
+    var appointment = records.filter(hasAppointmentReceipt).length;
+    var arrival = records.filter(function (record) { return stageAtLeast(record.currentStage, 'ARRIVED'); }).length;
+    var test = records.filter(function (record) { return stageAtLeast(record.currentStage, 'TESTED'); }).length;
+    var purchase = records.filter(function (record) { return stageAtLeast(record.currentStage, 'PURCHASED'); }).length;
     return {
       records: records,
-      count: records.length,
-      stage: referral?.currentStage || '待 IT 接口确认',
-      rewardStatus: referral?.rewardStatus || '待 IT 接口确认',
-      rewardPoints: pointsEntry?.points ?? 0,
-      funnel: {
-        invite: records.filter(function (record) { return stageAtLeast(record.currentStage, 'CREATED'); }).length,
-        bind: records.filter(function (record) { return stageAtLeast(record.currentStage, 'BOUND'); }).length,
-        test: records.filter(function (record) { return stageAtLeast(record.currentStage, 'TESTED'); }).length,
-        purchase: records.filter(function (record) { return stageAtLeast(record.currentStage, 'PURCHASED'); }).length,
-      },
+      count: total,
+      metrics: { referral: total, appointment: appointment, arrival: arrival, test: test, purchase: purchase },
     };
   }
-  function renderMetrics(model, node) {
-    setText('[data-dashboard-kpi="record-count"]', String(model.count));
-    setText('[data-dashboard-kpi="stage"]', model.stage);
-    setText('[data-dashboard-kpi="reward-status"]', model.rewardStatus);
-    setText('[data-dashboard-kpi="reward-points"]', model.rewardPoints === null ? '待 IT 接口确认' : String(model.rewardPoints) + ' 积分');
-    setText('[data-dashboard-kpi="level"]', node.level);
-    setText('[data-dashboard-kpi="followup"]', '待 IT 接口确认');
-    Object.entries(model.funnel).forEach(function (entry) {
-      var stage = entry[0]; var value = entry[1];
-      setText('[data-dashboard-funnel-value="' + stage + '"]', String(value));
-      global.document.querySelectorAll('[data-dashboard-funnel-bar="' + stage + '"]').forEach(function (bar) { bar.style.width = value ? '100%' : '0%'; });
+  function renderMetrics(model) {
+    Object.entries(model.metrics).forEach(function (entry) {
+      setText('[data-dashboard-kpi="' + entry[0] + '"]', String(entry[1]));
+    });
+    ['appointment', 'arrival', 'test', 'purchase'].forEach(function (key) {
+      var rate = model.metrics.referral ? Math.round(model.metrics[key] / model.metrics.referral * 100) + '%' : '0%';
+      setText('[data-dashboard-rate="' + key + '"]', rate);
     });
   }
   function cell(text, attribute) {
@@ -81,36 +77,38 @@
     if (!model.records.length) {
       var empty = global.document.createElement('tr');
       var emptyCell = global.document.createElement('td');
-      emptyCell.colSpan = 5; emptyCell.className = 'ops-empty-evidence';
-      emptyCell.textContent = '当前范围无本地推荐记录；聚合数据待 IT 接口确认。';
+      emptyCell.colSpan = 9; emptyCell.className = 'ops-empty-evidence';
+      emptyCell.textContent = '当前筛选范围无推荐记录。';
       empty.append(emptyCell); body.append(empty); return;
     }
     model.records.forEach(function (record) {
       var row = global.document.createElement('tr');
       row.dataset.evidenceReferralId = record.referralId;
+      row.dataset.currentStage = record.currentStage;
+      row.dataset.rewardStatus = record.rewardStatus;
       row.append(
         cell(record.referralId, 'referralId'),
         cell(inviterName(record.inviterMemberId), 'inviter'),
-        cell(record.currentStage, 'stage'),
-        cell(record.rewardStatus, 'rewardStatus'),
+        cell(inviteeName(record), 'invitee'),
+        cell('微信好友', 'channel'),
+        cell(hasAppointmentReceipt(record) ? '已预约' : '未提交', 'appointment'),
+        cell(stageAtLeast(record.currentStage, 'ARRIVED') ? '已进店' : '待进店', 'arrival'),
+        cell(stageAtLeast(record.currentStage, 'TESTED') ? '已测听' : '待测听', 'test'),
+        cell(stageAtLeast(record.currentStage, 'PURCHASED') ? '已购机' : '待购机', 'purchase'),
         cell(scopeLabel, 'dashboardScope'),
       );
       body.append(row);
     });
   }
-  function renderHierarchy() {
-    var container = global.document.querySelector('[data-org-children]');
-    if (!container || activeView() !== 'hq') return;
-    container.replaceChildren();
-    var children = childrenOf(currentNode());
-    if (!children.length) { container.textContent = '当前已到叶节点；无下一级组织。'; return; }
-    children.forEach(function (childId) {
-      var child = ORG[childId];
-      var button = global.document.createElement('button');
-      button.type = 'button'; button.className = 'ops-org-row';
-      button.dataset.orgNode = childId; button.dataset.orgLevel = child.level;
-      button.innerHTML = '<span>' + child.label + '</span><small>' + child.level + ' · 仅直接子级</small><b>下钻</b>';
-      container.append(button);
+  function detailRecords(model) {
+    var stage = global.document.querySelector('[data-dashboard-filter="stage"]')?.value || 'all';
+    var channel = global.document.querySelector('[data-dashboard-filter="channel"]')?.value || 'all';
+    var tier = global.document.querySelector('[data-dashboard-filter="tier"]')?.value || 'all';
+    return model.records.filter(function (record) {
+      if (stage !== 'all' && record.currentStage !== stage) return false;
+      if (channel !== 'all' && channel !== 'WECHAT_FRIEND') return false;
+      if (tier !== 'all' && tier !== 'GOLD') return false;
+      return true;
     });
   }
   function render() {
@@ -124,17 +122,11 @@
     dashboard.dataset.scopePath = path.join('/'); dashboard.dataset.dashboardRecordCount = String(model.count);
     dashboard.dataset.drillError = '';
     setText('[data-dashboard-scope]', scopeLabel);
-    var breadcrumb = global.document.querySelector('[data-dashboard-breadcrumb]');
-    if (breadcrumb) {
-      breadcrumb.replaceChildren();
-      path.forEach(function (id, index) {
-        var crumb = global.document.createElement('button');
-        crumb.type = 'button'; crumb.dataset.dashboardBreadcrumbNode = id;
-        crumb.textContent = ORG[id].label; crumb.disabled = index === path.length - 1;
-        breadcrumb.append(crumb);
-      });
-    }
-    renderMetrics(model, node); renderEvidence(model, scopeLabel); renderHierarchy();
+    global.document.querySelectorAll('[data-dashboard-scope-tab]').forEach(function (tab) {
+      tab.setAttribute('aria-pressed', String(tab.dataset.dashboardScopeTab === node.level));
+    });
+    renderMetrics(model);
+    renderEvidence(Object.assign({}, model, { records: detailRecords(model) }), scopeLabel);
   }
   function drillTo(nodeId) {
     var dashboard = root();
@@ -153,19 +145,39 @@
     if (!dashboard || view !== activeView()) return error('DASHBOARD_SCOPE_FORBIDDEN');
     dashboard.dataset.currentNode = ROOTS[view]; render(); return { ok: true, view: view };
   }
+  function selectLevel(level) {
+    var dashboard = root();
+    if (!dashboard) return error('DASHBOARD_SCOPE_FORBIDDEN');
+    if (activeView() === 'store' && level !== 'STORE') return error('DASHBOARD_SCOPE_FORBIDDEN');
+    var nodeId = activeView() === 'store' ? ROOTS.store : LEVEL_NODES[level];
+    if (!nodeId) return error('DASHBOARD_LEVEL_UNKNOWN');
+    dashboard.dataset.currentNode = nodeId; render(); return { ok: true, nodeId: nodeId, level: level };
+  }
   function getAllowedChildren(nodeId) { return activeView() === 'hq' ? childrenOf(nodeId) : []; }
   function attach() {
     var dashboard = root(); if (!dashboard) return;
     dashboard.dataset.currentNode = ROOTS[activeView()] || ROOTS.hq;
+    dashboard.dataset.currentPeriod = 'week';
     dashboard.addEventListener('click', function (event) {
       var node = event.target.closest('[data-org-node]'); if (node) drillTo(node.dataset.orgNode);
       var crumb = event.target.closest('[data-dashboard-breadcrumb-node]'); if (crumb && !crumb.disabled) navigateUp(crumb.dataset.dashboardBreadcrumbNode);
+      var scopeTab = event.target.closest('[data-dashboard-scope-tab]'); if (scopeTab) selectLevel(scopeTab.dataset.dashboardScopeTab);
+      var period = event.target.closest('[data-dashboard-period]');
+      if (period) {
+        dashboard.dataset.currentPeriod = period.dataset.dashboardPeriod;
+        global.document.querySelectorAll('[data-dashboard-period]').forEach(function (button) {
+          button.setAttribute('aria-pressed', String(button === period));
+        });
+      }
+    });
+    dashboard.addEventListener('change', function (event) {
+      if (event.target.closest('[data-dashboard-filter]')) render();
     });
     global.addEventListener('amplifon-demo-change', render); render();
   }
   global.AmplifonOps = Object.assign(global.AmplifonOps || {}, {
     ORG: ORG, hierarchyLevels: hierarchy.levels, hierarchyContractId: hierarchy.contractId,
-    setDashboardView: setDashboardView, drillTo: drillTo, getAllowedChildren: getAllowedChildren,
+    setDashboardView: setDashboardView, selectLevel: selectLevel, drillTo: drillTo, getAllowedChildren: getAllowedChildren,
   });
   if (global.document) {
     if (global.document.readyState === 'loading') global.document.addEventListener('DOMContentLoaded', attach);

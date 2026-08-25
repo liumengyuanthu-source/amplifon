@@ -130,18 +130,21 @@ async function dashboardEvidenceModel(cdp) {
   return cdp.evaluate(`(() => ({
     records: Array.from(document.querySelectorAll('[data-evidence-referral-id]')).map((row) => ({
       referralId: row.dataset.evidenceReferralId,
-      currentStage: row.querySelector('[data-stage]')?.textContent.trim(),
+      currentStage: row.dataset.currentStage,
+      appointment: row.querySelector('[data-appointment]')?.textContent.trim(),
+      arrival: row.querySelector('[data-arrival]')?.textContent.trim(),
+      test: row.querySelector('[data-test]')?.textContent.trim(),
+      purchase: row.querySelector('[data-purchase]')?.textContent.trim(),
     })),
-    rewardPoints: Number(document.querySelector('[data-dashboard-kpi="reward-points"]')?.textContent.trim().replace(/\\s*积分$/, '')),
-    rewardStatus: document.querySelector('[data-dashboard-kpi="reward-status"]')?.textContent.trim(),
+    metrics: Object.fromEntries(Array.from(document.querySelectorAll('[data-dashboard-kpi]')).map((node) => [node.dataset.dashboardKpi, node.textContent.trim()])),
     renderedText: document.body.innerText,
   }))()`);
 }
 
 function assertBoundOnlyEvidence(model, surface) {
   assert.deepEqual(model.records.map((record) => [record.referralId, record.currentStage]), [['REF-DEMO-001', 'BOUND']], `${surface} must bind the one DemoStore referral at BOUND`);
-  assert.equal(model.rewardPoints, 0, `${surface} must show zero issued referral points at BOUND`);
-  assert.equal(model.rewardStatus, 'NOT_ELIGIBLE', `${surface} must retain the non-eligible reward status at BOUND`);
+  assert.deepEqual(model.metrics, { referral: '1', appointment: '0', arrival: '0', test: '0', purchase: '0' }, `${surface} must derive the five cumulative referral metrics from BOUND state`);
+  assert.deepEqual(model.records.map((record) => [record.appointment, record.arrival, record.test, record.purchase]), [['未提交', '待进店', '待测听', '待购机']], `${surface} must keep appointment and downstream stages pending at BOUND`);
   assert.doesNotMatch(model.renderedText, /预约已提交|已到店|PURCHASED|ISSUED|\\+500/, `${surface} must not claim an appointment, arrival, purchase, issued reward, or +500 points`);
 }
 

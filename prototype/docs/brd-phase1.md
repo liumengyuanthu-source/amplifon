@@ -9,7 +9,7 @@
 | 产品、门店、听力测试、积分商城/积分 | 保留并复用现有域 | 原型保留入口和演示闭环，不新建产品、门店、测听、商城、库存或积分后台。|
 | 会员身份、会员码、权益、服务摘要 | 保留展示 | 真实会员/权益身份和会员码刷新依赖接口；昵称只用于展示。|
 | 转介绍 R1–R4 | 新增 Phase 1 能力 | 邀请、资格校核、绑定、阶段与奖励的真实规则及事实事件需接口联调。|
-| PC 总部/门店驾驶舱 | 可交互演示 | 仅消费同一 DemoStore；总部逐级下钻，门店锁定本店。|
+| PC 总部/门店驾驶舱 | 可交互演示 | 仅消费同一 DemoStore；总部用右侧组织 Tab 切换范围，门店锁定本店。|
 | 预约入口 | 仅到达现有流程 | R3 `BOUND` 后可选择门店并到达 `appointment.html`；页面仅展示既有流程字段，绝不创建预约对象、预约 ID、写状态、提交或同步。预约提交/同步：OUT OF SCOPE。|
 | 家庭协同、家庭成员授权 | 不在本期 | 不展示、不存储、不同步。|
 | 定期推送、订阅、自动报告推送 | 不在本期 | 报告仅允许用户按需生成/导出；不得自动触达。|
@@ -29,7 +29,7 @@ PC 组织层级的 canonical runtime path 为 `HQ → REGION → CITY → STORE`
 | BRD-07 | 门店/服务诉求 | 任何身份进入服务、门店、听力测试 | 浏览现有产品/门店/听力测试入口；选择徐汇门店统一写入 canonical `STORE-XUHUI-001`，并与会员、推荐范围和 PC 门店一致 | 普通服务链路不被 referral 上下文改写；电话/导航仅记录本地意图；旧 `STORE-XH-001` 仅由状态迁移 crosswalk 接受 | LOCAL PASS / I-02 | TC-16/TC-23；`validate-business-runtime.mjs` |
 | BRD-10 | 李伯伯从 R3 进入预约入口 | R3 本地授权完成；`REF-DEMO-001` 为 `BOUND` | **R3 BOUND → 门店列表 → 预约入口**：`stores.html?flow=referral&invitee=LEAD-DEMO-001` 选择门店后到达 `appointment.html?flow=referral&store=STORE-XUHUI-001`；保留 `referral_id`、`invitee_lead_id`、`store_id` 与 `source=referral` 本地上下文 | 到达页面仍为 `BOUND`；仅显示既有预约流程字段。无预约写状态、字段、事件、对象、ID、API；预约提交/同步：OUT OF SCOPE。生产接口、鉴权和字段以 IT 证据为准 | LOCAL PASS / I-02 | TC-31/TC-32/TC-33/TC-34；`validate-referral-runtime.mjs` / `validate-business-runtime.mjs` |
 | BRD-08 | 门店员工处理本店 | 打开 `PC-DASHBOARD-STORE` | 读取同一 referral 记录，按 `STORE-XUHUI-001` 范围渲染 | 无总部入口、无跨店切换；服务端是最终权限控制点 | LOCAL PASS / I-05 | TC-19/TC-20；`validate-dashboard-drilldown.mjs` |
-| BRD-09 | 总部运营分析 | 打开 `PC-DASHBOARD-HQ` | 总部（HQ）→ 大区（REGION）→ 城市（CITY）→ 门店（STORE）仅直接子级下钻，面包屑返回上级 | 层级来自 `shared/organization-hierarchy.js`；禁止跳级和前端拼接未授权节点；真实 KPI/组织树/审计未接入 | LOCAL PASS / I-05 | TC-18/TC-20/TC-27；`validate-dashboard-drilldown.mjs` |
+| BRD-09 | 总部运营分析 | 打开 `PC-DASHBOARD-HQ` | 通过右侧 `总部 / 大区 / 城市 / 门店` Tab 切换组织范围；按近一周、近一月或自定义周期查看累计转介绍、预约、进店、测听、购机及转化比例，并筛选推荐明细 | 层级映射来自 `shared/organization-hierarchy.js`；范围必须经过服务端授权；进入预约页面不计为预约成功；真实 KPI、时间口径、组织树和审计未接入 | LOCAL PASS / I-05 | TC-18/TC-20/TC-27；`validate-dashboard-drilldown.mjs` / `validate-dashboard-summary-runtime.mjs` |
 | BRD-11 | 小程序监测 | 总部运营进入 `PC-ANALYTICS-01` | 使用微信 We分析原生后台查看访问人数、打开次数、访问页面数、趋势与页面分析；原型仅还原其信息结构并列出 Amplifon 事件码 | 不自建分析 Dashboard；分享事件只代表发起/点击，不代表实际转发成功；生产事件、导出与 API 待 IT 确认 | INTEGRATION REQUIRED / I-06 | TC-35；`validate-pc-operations-restructure.mjs` |
 | BRD-12 | SCRM 运营与按需报告 | 总部或门店运营进入推荐、奖励、会员和报告模块 | 奖励按组织/等级/时间/类型筛选；会员按玲珑、银卡、金卡、复聪大使统计；报告按组织多选、时间、活动与指标生成 Excel | 推荐、奖励、会员、规则事实源属于群脉 SCRM；规则与异常仅 IT 角色；复聪大使迁移只保留一次性报告；不提供定期推送 | INTEGRATION REQUIRED / I-06 | TC-36/TC-37；I-04/I-05/I-06；`validate-pc-operations-restructure.mjs` |
 
@@ -44,7 +44,7 @@ PC 组织层级的 canonical runtime path 为 `HQ → REGION → CITY → STORE`
 | FR-05 | 推荐邀请 | R1、R2 | 可查看规则、海报和四种分享意图；四渠道均有本地事件证据。|
 | FR-06 | 被介绍人绑定 | R3 | 先校验后绑定；错误不产生关系；真实授权、保护期、重复规则不由客户端判断。|
 | FR-07 | 进度与奖励 | R1、R2 分享反馈、“我的”、R4、积分、PC 奖励/分析 | 会员可从移动端入口回到同一 R4；当前关系 ID、阶段和 PC 证据保持一致。R4 的两条历史卡必须持续标识为演示，不得进入 PC 统计或奖励流水；真实奖励金额、时效、扣回待确认。|
-| FR-08 | PC 权限与下钻 | HQ/Store dashboard、PC 模块页 | 总部只直接下钻，门店锁定；所有真实审核、异常、导出均需服务端鉴权/审计。|
+| FR-08 | PC 权限与组织范围 | HQ/Store dashboard、PC 模块页 | 总部通过右侧四级组织 Tab 切换授权范围，门店锁定本店；所有真实导出均需服务端鉴权与审计。|
 | FR-09 | PC 四层运营架构 | 经营 Dashboard、We分析、SCRM 推荐/奖励/会员、报告中心、IT 规则/异常 | 总部看到四类工作台；门店只看到本店 Dashboard、SCRM 运营与报告；We分析标记微信原生能力；规则/异常标记 IT 授权；报告只按需生成，绝无定期推送。|
 | FR-10 | 转介绍预约入口交接 | R3、门店列表、预约入口 | R3 BOUND → 门店列表 → 预约入口；只传递转介绍/门店上下文并记录页面到达，不提交或同步预约。|
 

@@ -26,7 +26,7 @@ PASS 20 mobile pages
 PASS 10 PC pages
 PASS index mobile/pc grouping
 PASS local QR
-PASS no missing local href/src (407 refs checked)
+PASS no missing local href/src (405 refs checked)
 PASS broken local links 0
 PASS external URLs 0
 [exit 0] validate-inventory.mjs
@@ -127,11 +127,16 @@ PASS R1, R4, and gold benefits match the selected mobile references
 
 $ node prototype/tests/validate-dashboard-drilldown.mjs
 INFO Chrome system Chrome
-PASS HQ/store desktop scope roots and no store-to-HQ promotion path
-PASS direct-child drilldown, CITY → REGION breadcrumb click, and return to CITY
-PASS scoped DemoStore record, KPI, funnel, and empty sibling behavior
-PASS BOUND-only HQ/store evidence is captured in the approved desktop screenshots
+PASS HQ right-side scope tabs select HQ, region, city, and store
+PASS cumulative referral metrics and zero-state sibling scope
+PASS store dashboard remains permission-locked with no HQ drill controls
 [exit 0] validate-dashboard-drilldown.mjs
+
+$ node prototype/tests/validate-dashboard-summary-runtime.mjs
+PASS dashboard five-stage cumulative KPI and ratio contract
+PASS dashboard period controls, detail filters, and referral records
+PASS HQ right-side scope tabs and store permission-safe tab
+[exit 0] validate-dashboard-summary-runtime.mjs
 
 $ node prototype/tests/validate-pc-clickable-runtime.mjs
 PASS PC HQ and store navigation are fully clickable and scope-safe

@@ -29,6 +29,7 @@ const validators = [
   'validate-mobile-0824-feedback.mjs',
   'validate-ui-reference-fidelity.mjs',
   'validate-dashboard-drilldown.mjs',
+  'validate-dashboard-summary-runtime.mjs',
   'validate-pc-clickable-runtime.mjs',
   'validate-pc-operations-restructure.mjs',
   'validate-business-runtime.mjs',

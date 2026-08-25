@@ -186,7 +186,7 @@ async function inspect(cdp, file, viewport, fontScale, kind) {
     const pcMain = document.querySelector('.ops-main,.main');
     const pcNavRect = pcNav ? rectOf(pcNav) : null;
     const pcMainRect = pcMain ? rectOf(pcMain) : null;
-    const svgText = document.querySelector('svg text,svg tspan');
+    const dashboardKpi = document.querySelector('[data-dashboard-kpi]');
     const typographyNodes = Array.from(document.querySelectorAll('.app-shell *'))
       .filter((node) => {
         const rect = node.getBoundingClientRect();
@@ -224,7 +224,7 @@ async function inspect(cdp, file, viewport, fontScale, kind) {
         main: pcMainRect,
         navLinks: pcNav.querySelectorAll('a,.ni').length,
       } : null,
-      svgTextFontSize: svgText ? Number.parseFloat(getComputedStyle(svgText).fontSize) : null,
+      dashboardKpiFontSize: dashboardKpi ? Number.parseFloat(getComputedStyle(dashboardKpi).fontSize) : null,
       typography: {
         moduleTitles: typographyNodes.filter((entry) => entry.selector === '.module b'),
         coreCopy: typographyNodes.filter((entry) => entry.selector === 'core-copy'),
@@ -323,12 +323,12 @@ async function inspect(cdp, file, viewport, fontScale, kind) {
     check(result.r4Surface?.advanceControls === 0, `${context}: R4 must expose no member-side advance control (${JSON.stringify(result.r4Surface)})`);
   }
   if (file === 'dashboard.html' && kind === 'pc') {
-    if (fontScale === 1) svgTextBaselines.set(file, result.svgTextFontSize);
+    if (fontScale === 1) svgTextBaselines.set(file, result.dashboardKpiFontSize);
     else {
       const baseline = svgTextBaselines.get(file);
-      const ratio = result.svgTextFontSize / baseline;
+      const ratio = result.dashboardKpiFontSize / baseline;
       check(Number.isFinite(ratio) && Math.abs(ratio - 1.25) <= 0.03,
-        `${context}: dashboard SVG text font ratio must be ~1.25, got ${ratio} (${baseline} -> ${result.svgTextFontSize})`);
+        `${context}: dashboard KPI font ratio must be ~1.25, got ${ratio} (${baseline} -> ${result.dashboardKpiFontSize})`);
     }
   }
 }

@@ -7,14 +7,14 @@
   <link rel="stylesheet" href="../shared/ops-module.css">
   <style>html{scroll-behavior:smooth}body{-webkit-text-size-adjust:100%}.ops-table td{font-variant-numeric:tabular-nums}.ops-checks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}</style>
 </head>
-<body data-screen-id="PC-EXCEPTION-01" data-page-kind="pc" data-module="exceptions">
+<body data-screen-id="PC-EXCEPTION-01" data-page-kind="pc" data-module="exceptions" data-ops-role="it">
   <aside class="ops-nav" data-ops-module-nav></aside>
   <main class="ops-main">
     <header class="ops-top">
-      <div><h1>异常与人工核对</h1><p>只标记可由现有本地证据判断的状态；未知接口字段保持待确认。</p></div>
+      <div><h1>异常与人工核对</h1><p>IT 管理视角 · 只标记可由现有本地证据判断的状态；未知接口字段保持待确认。</p></div>
       <div class="ops-actions"><button data-demo-action data-action-title="查看核对说明">核对说明</button></div>
     </header>
-    <div class="ops-notice">BOUND + NOT_ELIGIBLE 是正常业务状态，不是奖励异常。只有阶段、奖励或门店证据冲突时才进入人工处理。</div>
+    <div class="ops-notice">仅 IT 授权角色可查看。BOUND + NOT_ELIGIBLE 是正常业务状态，不是奖励异常；只有阶段、奖励或门店证据冲突时才进入人工处理。</div>
     <section class="ops-kpis" aria-label="异常核对摘要">
       <article class="ops-kpi"><small>本地核对记录</small><b data-exception-kpi="checks">—</b></article>
       <article class="ops-kpi"><small>需人工处理</small><b data-exception-kpi="blocking">—</b></article>

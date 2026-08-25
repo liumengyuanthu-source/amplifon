@@ -56,6 +56,11 @@ const expectedSourceLevels = {
   'r4.html': ['user-reference:0824-referral-progress', 'user-reference'],
   'dashboard.html': ['2851:1961', 'section-overview'],
   'dashboard_store.html': ['2851:2695', 'section-overview'],
+  'analytics.html': ['user-reference:we-analysis', 'user-reference'],
+  'members.html': ['pc-redesign:members', 'approved-brief'],
+  'ambassadors.html': ['pc-redesign:superseded', 'approved-brief'],
+  'rewards.html': ['pc-redesign:rewards', 'approved-brief'],
+  'reports.html': ['pc-redesign:reports', 'approved-brief'],
 };
 
 function sha256(file) {
@@ -106,8 +111,9 @@ for (const entry of manifest) {
 }
 assert.equal(manifest.filter((entry) => entry.sourceLevel === 'node-context').length, 15, '15 full-context mobile frames');
 assert.equal(manifest.filter((entry) => entry.sourceLevel === 'section-overview').length, 5, 'three mobile and two dashboard overview frames');
-assert.equal(manifest.filter((entry) => entry.sourceLevel === 'existing-verified').length, 8, 'eight existing PC pages');
-assert.equal(manifest.filter((entry) => entry.sourceLevel === 'user-reference').length, 2, 'two user-reference mobile frames');
+assert.equal(manifest.filter((entry) => entry.sourceLevel === 'existing-verified').length, 3, 'three retained existing PC pages');
+assert.equal(manifest.filter((entry) => entry.sourceLevel === 'approved-brief').length, 4, 'four approved PC redesign pages');
+assert.equal(manifest.filter((entry) => entry.sourceLevel === 'user-reference').length, 3, 'three user-reference frames');
 assert.deepEqual(sourceMap.excludedFrames, [{ page: '首页-2', nodeId: '2807:1892', reason: 'stale appointment frame conflicts with Phase 1 scope' }]);
 assert.doesNotMatch(homeHtml, /首页-2|下一次预约|预约时间/);
 

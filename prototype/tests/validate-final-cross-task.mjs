@@ -12,7 +12,7 @@ const read = (relativePath) => readFileSync(path.join(root, relativePath), 'utf8
 
 const canonicalStoreId = 'STORE-XUHUI-001';
 const legacyStoreId = 'STORE-XH-001';
-const canonicalLevels = ['HQ', 'REGION_GROUP', 'REGION', 'CITY', 'STORE'];
+const canonicalLevels = ['HQ', 'REGION', 'CITY', 'STORE'];
 
 const runAll = read('tests/run-all.mjs');
 const indexHtml = read('index.html');

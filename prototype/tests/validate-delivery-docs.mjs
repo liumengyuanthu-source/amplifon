@@ -81,7 +81,7 @@ for (const marker of ['群脉客户直签', '预约提交/同步：OUT OF SCOPE'
 for (const marker of ['GET / POST', 'PENDING_INTEGRATION', 'Idempotency-Key', 'IT 确认 Owner']) {
   assert.ok(contract.includes(marker), `contract retains ${marker}`);
 }
-assert.deepEqual(organizationHierarchy.levels, ['HQ', 'REGION_GROUP', 'REGION', 'CITY', 'STORE'], 'machine-readable hierarchy uses the runtime five-level model');
+assert.deepEqual(organizationHierarchy.levels, ['HQ', 'REGION', 'CITY', 'STORE'], 'machine-readable hierarchy uses the runtime four-level model');
 for (const [label, source] of [
   ['BRD', brd], ['front/back contract', contract], ['field mapping', fieldMap],
   ['test cases', testCases], ['verification report', verificationReport],
@@ -283,7 +283,7 @@ function assertOrderedMarkers(source, markers, label) {
 assertOrderedMarkers(mobileSrt.map((entry) => entry.text).join('\n'), [
   '从会员首页进入推荐有礼', '生成专属邀请海报', '分享后直接打开受邀页', '上善若水',
   '确认邀请来源与服务说明', '接受邀请，建立推荐关系', '优先选择王阿姨服务门店', '进入预约页面，不提交',
-  '返回王阿姨会员端', '当前记录 + 历史演示，口径清晰', '服务体验同步提升', '一页查看金卡会员权益', '查看 2,680 积分明细',
+  '从“我的”进入推荐进度', '三种推荐进度，一页可查', '服务体验同步提升', '金卡权益集中展示', '查看 2,680 积分明细',
   '进入积分商城选品', '核对商品与积分', '确认兑换，余额更新', '完成后前往“我的”',
   '所有个人信息集中查询', '推荐可追踪｜服务更清晰｜兑换成闭环',
 ], 'mobile SRT');

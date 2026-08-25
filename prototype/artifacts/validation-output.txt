@@ -26,7 +26,7 @@ PASS 20 mobile pages
 PASS 10 PC pages
 PASS index mobile/pc grouping
 PASS local QR
-PASS no missing local href/src (419 refs checked)
+PASS no missing local href/src (407 refs checked)
 PASS broken local links 0
 PASS external URLs 0
 [exit 0] validate-inventory.mjs
@@ -136,6 +136,12 @@ PASS BOUND-only HQ/store evidence is captured in the approved desktop screenshot
 $ node prototype/tests/validate-pc-clickable-runtime.mjs
 PASS PC HQ and store navigation are fully clickable and scope-safe
 [exit 0] validate-pc-clickable-runtime.mjs
+
+$ node prototype/tests/validate-pc-operations-restructure.mjs
+PASS PC four-layer information architecture and role-safe navigation
+PASS native We分析 framing and Amplifon event-code mapping
+PASS SCRM reward/member operations and on-demand report interactions
+[exit 0] validate-pc-operations-restructure.mjs
 
 $ node prototype/tests/validate-business-runtime.mjs
 INFO Chrome system Chrome

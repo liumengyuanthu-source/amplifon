@@ -1,1 +1,30 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=1440"><title>转介绍埋点监测</title><link rel="stylesheet" href="../shared/ops-module.css"><style>html{scroll-behavior:smooth}body{-webkit-text-size-adjust:100%}.ops-main{min-width:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.channels,.events{display:grid;gap:10px}.ch{display:grid;grid-template-columns:190px 1fr 34px;gap:8px;align-items:center}.track{height:10px;border-radius:99px;background:#f3eeec}.fill{height:100%;background:#c51632;border-radius:99px}.event{display:grid;grid-template-columns:150px 130px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid #eee8e7;font-size:12px}.empty{color:#8a8284}</style></head><body data-screen-id="PC-ANALYTICS-01" data-page-kind="pc" data-module="analytics"><aside class="ops-nav" data-ops-module-nav></aside><main class="ops-main"><header class="ops-top"><div><h1>转介绍埋点监测</h1><p>四个分享渠道直接读取同一 AmplifonDemoStore.shareEvents。</p></div></header><div class="ops-notice">所有事件均为 local-only 演示：不会调用微信、相册、剪贴板或任何外部分析服务。</div><section class="ops-kpis" data-kpis></section><section class="grid"><article class="ops-panel"><h2>分享渠道（canonical channel）</h2><div class="channels" data-channels></div></article><article class="ops-panel"><h2>本地分享事件</h2><div class="events" data-events></div></article></section></main><script src="../shared/demo-store.js"></script><script src="../shared/ops-module.js"></script><script src="../shared/referral-ops.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=1440"><title>小程序监测 · We分析</title><link rel="stylesheet" href="../shared/ops-module.css"></head>
+<body data-screen-id="PC-ANALYTICS-01" data-page-kind="pc" data-module="analytics" data-platform-native="we-analysis">
+  <aside class="ops-nav" data-ops-module-nav></aside>
+  <main class="ops-main">
+    <header class="ops-top"><div><h1>小程序监测</h1><p>使用微信 We分析原生后台 · 本项目不重复建设分析 Dashboard</p></div><div class="ops-actions"><button data-demo-action data-action-title="在微信后台查看" data-action-body="生产环境需要使用已授权微信账号进入 We分析；本原型不跳转、不登录，也不读取真实数据。">在微信后台查看</button></div></header>
+    <div class="ops-notice">以下界面用于说明 We分析原生能力与 Amplifon 事件码接入方式。访问指标、生产事件结果、导出权限及 API 取得方式均待 IT 确认。</div>
+    <section class="we-shell" aria-label="We分析原生平台能力示意">
+      <header class="we-topbar"><div class="we-logo">We分析 <span>平台数据 · Amplifon 小程序</span></div><span class="tag ok">微信原生后台</span><div class="we-date">2026-08-01 — 2026-08-25</div></header>
+      <nav class="we-tabs" aria-label="We分析栏目"><span class="on">核心数据</span><span>实时数据</span><span>访问分析</span><span>留存分析</span><span>页面分析</span></nav>
+      <div class="we-content">
+        <h2 class="we-section-title">今日访问数据</h2>
+        <section class="we-kpis"><article class="we-kpi"><span>访问人数</span><b>—</b><small>生产数据待 We分析授权</small></article><article class="we-kpi"><span>打开次数</span><b>—</b><small>生产数据待 We分析授权</small></article><article class="we-kpi"><span>访问页面数</span><b>—</b><small>生产数据待 We分析授权</small></article></section>
+        <section class="we-chart-card"><h3 data-we-chart-label>访问人数趋势（演示布局）</h3><p class="ops-boundary">曲线仅用于还原 We分析的信息结构，不代表 Amplifon 真实流量。</p><div class="we-metrics" aria-label="指标筛选"><button type="button" data-we-metric="visitor-count" aria-pressed="true">访问人数</button><button type="button" data-we-metric="open-count" aria-pressed="false">打开次数</button><button type="button" data-we-metric="page-count" aria-pressed="false">访问页面数</button></div><div class="we-chart" data-we-chart data-active-metric="visitor-count" role="img" aria-label="访问趋势演示图"><i class="we-line one"></i><i class="we-line two"></i><i class="we-line three"></i></div></section>
+      </div>
+    </section>
+    <section class="ops-panel event-map"><h2>Amplifon 转介绍事件码映射</h2><p>自定义事件建议通过微信小程序事件分析接入。分享渠道指标只代表用户发起/点击分享动作，不代表好友端实际转发成功。</p><div class="event-map-grid">
+      <article class="event-map-item" data-event-code="referral_entry_view"><code>referral_entry_view</code><span>进入推荐有礼</span><small>页面访问</small></article>
+      <article class="event-map-item" data-event-code="referral_poster_generated"><code>referral_poster_generated</code><span>生成邀请海报</span><small>转介绍事件</small></article>
+      <article class="event-map-item" data-event-code="referral_share_click"><code>referral_share_click</code><span>发起分享</span><small>含 share_channel</small></article>
+      <article class="event-map-item" data-event-code="invite_landing_view"><code>invite_landing_view</code><span>受邀好友打开落地页</span><small>页面访问</small></article>
+      <article class="event-map-item" data-event-code="invite_bind_success"><code>invite_bind_success</code><span>手机号验证并绑定</span><small>转化事件</small></article>
+      <article class="event-map-item" data-event-code="referral_store_selected"><code>referral_store_selected</code><span>选择服务门店</span><small>门店意向</small></article>
+      <article class="event-map-item" data-event-code="appointment_page_view"><code>appointment_page_view</code><span>到达门店预约页</span><small>本期链路终点</small></article>
+      <article class="event-map-item" data-event-code="member_points_view"><code>member_points_view</code><span>查看积分明细</span><small>会员运营</small></article>
+    </div></section>
+    <section class="ops-panel" style="margin-top:14px"><h2>本地事件接入验证</h2><p>只用于核对四个分享渠道是否按 canonical channel 写入 DemoStore；不等同于 We分析生产报表。</p><div class="ops-kpis" data-kpis></div><div class="ops-grid"><div><h3>分享渠道</h3><div class="channels" data-channels></div></div><div><h3>事件明细</h3><div class="events" data-events></div></div></div></section>
+  </main>
+  <script src="../shared/demo-store.js"></script><script src="../shared/ops-module.js"></script><script src="../shared/referral-ops.js"></script>
+</body></html>

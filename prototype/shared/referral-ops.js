@@ -14,18 +14,18 @@
   function renderRewards(state) {
     var kpis = by('[data-reward-kpis]');
     var records = by('[data-reward-records]');
-    if (!kpis && !records) return;
+    var relationships = by('[data-reward-relationships]');
+    if (!kpis && !records && !relationships) return;
     var rewards = rewardTransactions(state);
     var total = rewards.reduce(function (sum, entry) { return sum + Number(entry.points || 0); }, 0);
-    if (kpis) kpis.innerHTML = '<div class="ops-kpi"><small>本地推荐奖励</small><b>+' + total.toLocaleString('zh-CN') + '</b></div><div class="ops-kpi"><small>奖励记录</small><b>' + rewards.length + '</b></div><div class="ops-kpi"><small>当前状态</small><b>' + (rewards.length ? '已发放' : '待确认') + '</b></div>';
-    if (!records) return;
-    if (!rewards.length) {
-      records.innerHTML = '<p class="ops-empty">暂无已发放的本地推荐奖励；完成成交后将在同一积分流水中确认。</p>';
-      return;
+    if (kpis) kpis.innerHTML = '<article class="ops-kpi" data-reward-summary="points"><small>所选周期积分</small><b>' + total.toLocaleString('zh-CN') + '</b><em>DemoStore 演示流水</em></article><article class="ops-kpi" data-reward-summary="records"><small>奖励记录</small><b>' + rewards.length + '</b><em>生产汇总待 SCRM 接口</em></article><article class="ops-kpi" data-reward-summary="members"><small>获奖会员</small><b>' + (rewards.length ? '1' : '0') + '</b><em>去重口径待确认</em></article><article class="ops-kpi" data-reward-summary="pending"><small>待处理</small><b>' + (rewards.length ? '0' : '1') + '</b><em>当前推荐尚未达奖励条件</em></article>';
+    if (records) {
+      if (!rewards.length) records.innerHTML = '<tr><td colspan="8" class="ops-empty">暂无已发放奖励；当前 BOUND 状态不满足奖励条件。</td></tr>';
+      else records.innerHTML = rewards.map(function (entry) {
+        return '<tr data-referral-id="' + entry.referralId + '" data-transaction-id="' + entry.transactionId + '" data-reward-id="' + entry.rewardId + '"><td>王阿姨</td><td>推荐有礼奖励</td><td>+' + Number(entry.points).toLocaleString('zh-CN') + '</td><td>' + entry.transactionId + '</td><td>' + entry.referralId + '</td><td>' + (entry.rewardId || '待确认') + '</td><td>' + (entry.orderId || '待确认（无兑换订单）') + '</td><td><span class="tag ok">已发放</span></td></tr>';
+      }).join('');
     }
-    records.innerHTML = rewards.map(function (entry) {
-      return '<tr data-referral-id="' + entry.referralId + '" data-transaction-id="' + entry.transactionId + '" data-reward-id="' + entry.rewardId + '"><td>王阿姨</td><td>推荐有礼奖励</td><td>+' + Number(entry.points).toLocaleString('zh-CN') + '</td><td>' + entry.transactionId + '</td><td>' + entry.referralId + '</td><td>' + (entry.rewardId || '待确认') + '</td><td>' + (entry.orderId || '待确认（无兑换订单）') + '</td><td><span class="tag ok">已发放</span></td></tr>';
-    }).join('');
+    if (relationships) relationships.innerHTML = '<tr data-referral-id="' + state.referral.referralId + '"><td>' + state.referral.referralId + '</td><td>王阿姨</td><td>' + state.referral.inviteeDisplaySalutation + ' / ' + state.referral.inviteeWechatNickname + '</td><td>' + storeLabel(state) + '</td><td>' + state.referral.currentStage + '</td><td>' + state.referral.rewardStatus + '</td></tr>';
   }
   function renderAnalytics(state) {
     var kpis = by('[data-kpis]');

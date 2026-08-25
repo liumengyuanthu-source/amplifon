@@ -4,7 +4,8 @@ import { DESKTOP_1440, launchBrowser } from './browser-harness.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
-const expectedKeys = ['dashboard', 'bindings', 'analytics', 'rewards', 'members', 'ambassadors', 'reports', 'rules', 'exceptions'];
+const hqKeys = ['dashboard', 'analytics', 'bindings', 'rewards', 'members', 'reports', 'rules', 'exceptions'];
+const storeKeys = ['dashboard', 'bindings', 'rewards', 'members', 'reports'];
 
 function check(condition, message) {
   if (!condition) failures.push(message);
@@ -23,7 +24,7 @@ const cdp = await launchBrowser(root);
 try {
   await cdp.navigate('dashboard.html', DESKTOP_1440);
   const hq = await readNavigation(cdp);
-  check(JSON.stringify(hq.map((item) => item.key)) === JSON.stringify(expectedKeys), 'HQ navigation exposes nine ordered semantic module links');
+  check(JSON.stringify(hq.map((item) => item.key)) === JSON.stringify(hqKeys), 'HQ navigation exposes the four-layer semantic module links');
   check(hq.every((item) => item.visible && item.href && !item.href.startsWith('#')), 'HQ navigation links are visible and use real local routes');
   check(hq.find((item) => item.key === 'dashboard')?.current === 'page', 'HQ dashboard exposes aria-current=page');
   check(hq.find((item) => item.key === 'rewards')?.href === 'rewards.html', 'HQ rewards route is canonical');
@@ -37,7 +38,7 @@ try {
 
   await cdp.navigate('dashboard_store.html', DESKTOP_1440);
   const store = await readNavigation(cdp);
-  check(JSON.stringify(store.map((item) => item.key)) === JSON.stringify(expectedKeys), 'store navigation exposes the same nine ordered semantic module links');
+  check(JSON.stringify(store.map((item) => item.key)) === JSON.stringify(storeKeys), 'store navigation exposes only store-authorized operation modules');
   check(store.find((item) => item.key === 'dashboard')?.href === 'dashboard_store.html', 'store dashboard route stays inside the authorized store view');
   check(!store.some((item) => item.href === 'dashboard.html'), 'store navigation never exposes an HQ dashboard route');
   check(store.filter((item) => item.key !== 'dashboard').every((item) => new URL(item.href, 'https://local.invalid/').searchParams.get('scope') === 'store'), 'store module routes preserve scope=store');
@@ -58,7 +59,7 @@ try {
     hasRenderer: Boolean(window.AmplifonReferralOps)
   })`);
   check(bindingRuntime.hasStore, 'binding workbench loads the shared DemoStore');
-  check(bindingRuntime.hierarchy === 'AMPLIFON-CN-ORG-V1', 'binding workbench loads the canonical organization hierarchy');
+  check(bindingRuntime.hierarchy === 'AMPLIFON-CN-ORG-V2', 'binding workbench loads the canonical four-level organization hierarchy');
   check(bindingRuntime.hasRenderer, 'binding workbench loads the shared referral renderer');
   if (bindingRuntime.hasStore) {
     await cdp.evaluate(`(() => {

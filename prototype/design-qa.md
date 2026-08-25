@@ -44,4 +44,52 @@ Local comparison outputs are `r1-comparison.png`, `benefits-comparison.png`, and
 
 Local review only. No GitHub push or Pages publication was performed in this round.
 
+## PC operations restructure QA — 2026-08-25
+
+### Scope and reference inputs
+
+- HQ dashboard: `screens/dashboard.html`, 1440 × 900.
+- Store dashboard: `screens/dashboard_store.html`, 1440 × 900.
+- We分析 adaptation: `screens/analytics.html`, compared in the same visual review against:
+  - User-supplied `平台数据-核心数据截图.png`, 2560 × 1508.
+  - User-supplied `平台数据-核心数据截图2.png`, 2560 × 1513.
+- SCRM operations: `screens/rewards.html` and `screens/members.html`, 1440 × 900.
+- On-demand reporting: `screens/reports.html`, 1440 × 900.
+
+Implementation captures used in the simultaneous reference review:
+
+- `/private/tmp/amplifon-pc-dashboard-1440.png`
+- `/private/tmp/amplifon-pc-we-analysis-1440.png`
+- `/private/tmp/amplifon-pc-rewards-1440.png`
+- `/private/tmp/amplifon-pc-members-1440.png`
+- `/private/tmp/amplifon-pc-reports-1440.png`
+- `/private/tmp/amplifon-pc-dashboard-store-1440.png`
+
+### Review findings
+
+1. Information architecture is now four layers: 经营 Dashboard, 微信原生能力, 群脉 SCRM 运营, and 按需报告; IT-only rule and exception views remain separated by role.
+2. HQ hierarchy is exactly 总部 → 大区 → 城市 → 门店. Store scope exposes no We分析, rule, exception, HQ promotion, or cross-store drilldown entry.
+3. We分析 retains the supplied platform-data hierarchy, KPI labels, trend area, and metric switching. All production values display `—` or `待授权`; the chart is explicitly marked as an information-structure demonstration.
+4. Amplifon event codes are separated from native KPIs. Share events mean user intent/click, not verified WeChat delivery.
+5. Rewards provides organization, city, tier, time, and reward filters, summary KPIs, plus separate ledger and relationship views with deliberate spacing.
+6. Members contains exactly 玲珑会员、银卡会员、金卡会员、复聪大使, with totals, today metrics, detail, and latest-update tabs. No field-rule UI is shown.
+7. Reports supports date/activity, multi-select organization scope, default-selected metrics, template download, and on-demand Excel generation feedback. No scheduled push feature exists.
+8. All six reviewed PC pages have `scrollWidth === viewportWidth` at 1024px and 1440px; no horizontal overflow or console warning/error was found.
+
+### PC verification
+
+- `validate-pc-operations-restructure.mjs`: PASS.
+- `validate-dashboard-drilldown.mjs`: PASS.
+- `validate-pc-clickable-runtime.mjs`: PASS.
+- `validate-business-runtime.mjs`: PASS.
+- `validate-final-cross-task.mjs`: PASS.
+- `validate-delivery-docs.mjs`: PASS.
+- `validate-inventory.mjs`: PASS, 20 mobile / 10 PC / 407 local references / 0 broken / 0 external.
+- `validate-outbound-scanner.mjs`: PASS.
+- `git diff --check`: PASS.
+
+### PC publication state
+
+Local preview only. No GitHub push, Pages publication, PC recording, or video render was performed in this round.
+
 final result: passed

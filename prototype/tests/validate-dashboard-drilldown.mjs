@@ -7,8 +7,7 @@ import { DESKTOP_1440, launchBrowser } from './browser-harness.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const screenshots = path.join(root, 'artifacts', 'screenshots');
 const hierarchy = [
-  ['EAST', 'REGION_GROUP'],
-  ['EAST-1', 'REGION'],
+  ['EAST', 'REGION'],
   ['SHANGHAI', 'CITY'],
   ['STORE-XUHUI-001', 'STORE'],
 ];
@@ -88,11 +87,10 @@ try {
 
   await cdp.navigate('dashboard.html', DESKTOP_1440);
   await cdp.click('[data-org-node="EAST"]');
-  await cdp.click('[data-org-node="EAST-1"]');
   await cdp.click('[data-org-node="SHANGHAI"]');
   check((await dashboardState(cdp))?.level === 'CITY', 'HQ must reach CITY through visible direct-child controls');
-  await cdp.click('[data-dashboard-breadcrumb-node="EAST-1"]');
-  check((await dashboardState(cdp))?.node === 'EAST-1', 'breadcrumb click must return CITY → REGION');
+  await cdp.click('[data-dashboard-breadcrumb-node="EAST"]');
+  check((await dashboardState(cdp))?.node === 'EAST', 'breadcrumb click must return CITY → REGION');
   await cdp.click('[data-org-node="SHANGHAI"]');
   check((await dashboardState(cdp))?.level === 'CITY', 'direct-child control must allow REGION → CITY again after breadcrumb return');
 
@@ -101,7 +99,7 @@ try {
   const emptyScope = await dashboardState(cdp);
   check(sibling.children.includes('SOUTH') && sibling.result?.ok === true, `HQ must expose the no-record sibling fixture as a direct child (got ${JSON.stringify(sibling)})`);
   check(
-    JSON.stringify(emptyScope) === JSON.stringify({ view: 'hq', scope: 'hq', node: 'SOUTH', level: 'REGION_GROUP', path: 'CN/SOUTH', records: '0', rows: 0, count: '0', purchase: '0' }),
+    JSON.stringify(emptyScope) === JSON.stringify({ view: 'hq', scope: 'hq', node: 'SOUTH', level: 'REGION', path: 'CN/SOUTH', records: '0', rows: 0, count: '0', purchase: '0' }),
     `no-record sibling scope must render zero count, empty evidence, and zero funnel instead of global data (got ${JSON.stringify(emptyScope)})`,
   );
 

@@ -30,6 +30,7 @@ const validators = [
   'validate-ui-reference-fidelity.mjs',
   'validate-dashboard-drilldown.mjs',
   'validate-pc-clickable-runtime.mjs',
+  'validate-pc-operations-restructure.mjs',
   'validate-business-runtime.mjs',
   'validate-delivery-docs.mjs',
   'validate-final-cross-task.mjs',

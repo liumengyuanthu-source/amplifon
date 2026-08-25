@@ -21,7 +21,7 @@
 | TC-15 | LOCAL PASS | 任何身份 | 检查地址/手机号/序列号 UI | 只使用掩码展示；无外部资源 | local | `validate-commerce-runtime.mjs` |
 | TC-16 | LOCAL PASS | 服务/门店页 | 点击电话、导航、选择徐汇门店 | 只给本地意图/反馈，不创建预约、电话或地图调用；移动选择、member home store、referral scope 与 PC 均为 `STORE-XUHUI-001` | local | `validate-business-runtime.mjs` / `validate-final-cross-task.mjs` |
 | TC-17 | OUT OF SCOPE | 首页/服务/我的 | 搜索预约相关 UI 与状态 | 无下次预约/同步成功；常规服务链不新增预约流程或同步 | scope | `validate-business-runtime.mjs` |
-| TC-18 | LOCAL PASS | HQ dashboard | 按 HQ → REGION_GROUP → REGION → CITY → STORE 逐级点击，再点面包屑 | 只显示 machine-readable contract 的直接子级，禁止跳级 | local | `validate-dashboard-drilldown.mjs` / `validate-final-cross-task.mjs` |
+| TC-18 | LOCAL PASS | HQ dashboard | 按 HQ → REGION → CITY → STORE（总部 → 大区 → 城市 → 门店）逐级点击，再点面包屑 | 只显示 machine-readable contract 的直接子级，禁止跳级 | local | `validate-dashboard-drilldown.mjs` / `validate-final-cross-task.mjs` |
 | TC-19 | LOCAL PASS | Store dashboard | 尝试进入 HQ/换门店 | 无总部入口、无跨店数据；范围锁定 | local | `validate-dashboard-drilldown.mjs` |
 | TC-20 | LOCAL PASS | 手机 R4 后打开 HQ/Store | 对比 referral/奖励 | PC 与移动端消费同一 DemoStore，范围过滤正确 | local | `validate-dashboard-drilldown.mjs` |
 | TC-21 | LOCAL PASS | 375/390/430 与 1440 | 运行布局检查 | shell、触控、桌面布局与点击链稳定 | local | `validate-responsive.mjs` + screenshot artifacts |
@@ -38,6 +38,9 @@
 | TC-32 | INTEGRATION REQUIRED | 现有预约流程测试账号与字段样本 | 将 store/name/masked phone/date/time/staff display 与预约入口逐项比对 | production appointment interface/field evidence 验证每个 display-only existing-flow field 的 SoT、授权、掩码、empty/error；不把本地显示当生产数据 | I-02 / Amplifon IT 确认 Owner | 脱敏请求/响应、字段字典、授权与 empty/error 截图 |
 | TC-33 | OUT OF SCOPE | 预约入口 | 点击“确认预约”、检查 DemoStore、事件和网络 | appointment submit/sync remains OUT OF SCOPE：只显示边界反馈；不创建预约对象、ID、状态、写字段、API 或 submit/confirmed/synced event | scope | `validate-business-runtime.mjs` / static event inventory |
 | TC-34 | LOCAL PASS | referral entry chain | 到达门店列表、选择门店、到达预约页 | 本地按顺序记录 `store_list_view`、`store_selected`、`appointment_page_view`；每项包含 referral context，且无预约写事件 | local | `validate-referral-runtime.mjs` / `validate-business-runtime.mjs` |
+| TC-35 | LOCAL PASS / INTEGRATION REQUIRED | 总部运营进入小程序监测 | 切换访问人数/打开次数/访问页面数并查看事件码映射 | 原型明确 We分析原生能力和演示布局；至少 8 个唯一 Amplifon 事件码；不将分享点击解释为转发成功；真实事件/导出/API 待 IT | I-06 | `validate-pc-operations-restructure.mjs` |
+| TC-36 | LOCAL PASS / INTEGRATION REQUIRED | 总部/门店运营进入奖励和会员 | 组合筛选，切换奖励流水/推荐关系、会员明细/等级更新 | 奖励摘要与明细分层；会员等级为玲珑/银卡/金卡/复聪大使；生产汇总待 SCRM | I-04/I-05 | `validate-pc-operations-restructure.mjs` |
+| TC-37 | LOCAL PASS / INTEGRATION REQUIRED | 进入报告中心 | 多选组织、取消默认指标、生成报告和下载模板 | 本地反馈明确；真实 Excel 待接口；无定期推送、订阅或自动邮件 | I-06 | `validate-pc-operations-restructure.mjs` |
 
 ## 接口联调关闭规则
 
